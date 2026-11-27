@@ -20,7 +20,7 @@
 ## 실패 정보
 
 - 종류: `download_failed`
-- 내용: <user-home>/.local/bin/uvx --from huggingface_hub[hf_xet] hf rc=2 error: Request failed after 3 retries in 46.0s
+- 내용: <user-home>/.local/bin/uvx --from huggingface_hub[hf_xet] hf rc=2 error: Request failed after 3 retries in 47.8s
   cause: Failed to fetch: https://pypi.org/simple/huggingface-hub/
   cause: error sending request for url (https://pypi.org/simple/huggingface-hub/)
   cause: client error (Connect)
