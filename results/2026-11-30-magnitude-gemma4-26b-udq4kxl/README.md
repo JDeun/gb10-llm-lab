@@ -20,12 +20,13 @@
 ## 실패 정보
 
 - 종류: `command_failed`
-- 내용: <user-home>/.magnitude/bin/magnitude models load hf:unsloth/gemma-4-26B-A4B-it-GGUF/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf rc=1 model not found: hf:unsloth/gemma-4-26B-A4B-it-GGUF/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf
+- 내용: <user-home>/.magnitude/bin/magnitude models load hf:unsloth/gemma-4-26B-A4B-it-GGUF/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf rc=1 Magnitude can't run hf:unsloth/gemma-4-26B-A4B-it-GGUF/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf: Has parts Magnitude doesn't recognize (blk.0.ffn_gate_inp.scale).
 
 
 엔진 로그 끝부분:
 
 ```
+Another `magnitude serve` command is already running. Stop it before starting another.
 
 ```
 
