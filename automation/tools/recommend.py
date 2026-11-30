@@ -64,8 +64,23 @@ def fmt(v) -> str:
     return f"{v:.3f}" if isinstance(v, float) and v <= 1 else (f"{v:,.1f}" if isinstance(v, float) else f"{v:,}")
 
 
+def usable_bundles() -> list[Path]:
+    """One bundle per entry, newest first, skipping any marked EXCLUDED.
+
+    A re-measured entry leaves several dated bundles (same id, different dates); counting them all would
+    weight that config more than once and keep superseded numbers in the tables. An EXCLUDED file holds
+    the reason a bundle must not be aggregated (e.g. a leftover server answered for the wrong model).
+    """
+    newest: dict[str, Path] = {}
+    for bundle in sorted(RESULTS.glob("2026-*")):
+        if not (bundle / "runs").exists() or (bundle / "EXCLUDED").exists():
+            continue
+        newest[bundle.name[11:]] = bundle  # later dates overwrite earlier ones
+    return sorted(newest.values())
+
+
 def main() -> None:
-    rows = [bundle_metrics(b) for b in sorted(RESULTS.glob("2026-*")) if (b / "runs").exists()]
+    rows = [bundle_metrics(b) for b in usable_bundles()]
     for r in rows:
         r["coding_score"] = (sum(v for v in r["coding"] if v is not None) / len([v for v in r["coding"] if v is not None])
                              if any(v is not None for v in r["coding"]) else None)
