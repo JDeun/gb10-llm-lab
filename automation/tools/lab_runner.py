@@ -31,7 +31,7 @@ STRATA_MODELS = HOME / ".local/share/strata/Strata-data/models"
 INFERSSD_MODELS = HOME / ".local/share/inferssd/models"
 COLI_MODELS = HOME / "llm/colibri-models"  # small per-entry model dirs made by `coli import` (point at the GGUF)
 DELETE_ROOTS = (HF_HUB, STRATA_MODELS, INFERSSD_MODELS, COLI_MODELS)
-HF_ENGINES = ("vllm", "llamacpp", "ikllama", "colibri", "prism", "nariq")  # engines whose weights the runner downloads into the HF cache
+HF_ENGINES = ("vllm", "llamacpp", "ikllama", "colibri", "prism", "nariq", "magnitude")  # engines whose weights the runner downloads into the HF cache
 TRANSIENT = {"timeout", "command_failed", "server_down", "server_exited", "start_timeout", "network_down"}
 MAX_ATTEMPTS = 2
 DOWNLOAD_TIMEOUT_S = 14 * 86400  # ~1 MB/s company network: a 500 GB model needs about 6 days
@@ -40,7 +40,7 @@ KEEP_DIRS = {HF_HUB / "models--nvidia--Qwen3.6-35B-A3B-NVFP4"}
 EVICTABLE = {"strata-qwen38fn-iq3s": [STRATA_MODELS / "IQ3_S"]}
 RESERVE_BYTES = 64 * 2**30
 PORTS = {"vllm": 8001, "strata": 8080, "llamacpp": 8002, "ikllama": 8003, "inferssd": 8080, "colibri": 8005, "prism": 8006,
-         "nariq": 8007}
+         "nariq": 8007, "magnitude": 10100}
 VLLM_IMAGE = "vllm/vllm-openai:v0.32.0"
 LLAMA_SERVER = LLM / "src/llama.cpp/build/bin/llama-server"
 STRATA = HOME / ".local/bin/strata"
@@ -49,6 +49,9 @@ PRISM_SERVER = LLM / "src/prism-llama.cpp/build/bin/llama-server"  # Prism ML fo
 NARI_SERVER = LLM / "src/nari-llama.cpp/build/bin/llama-server"  # Nari Labs fork (NariQ trellis-coded tensor types)
 INFERSSD = HOME / ".local/bin/inferssd"
 COLI = LLM / "src/colibri/c/coli"
+MAGNITUDE = HOME / ".magnitude/bin/magnitude"  # Nari-style tiered engine: GPU -> RAM -> SSD expert streaming
+# engines whose OpenAI-compatible API does not sit at the server root
+ENGINE_BASE_PATH = {"magnitude": "/inference"}
 CUDA_ENV = {**os.environ, "PATH": f"/usr/local/cuda/bin:{os.environ.get('PATH', '/usr/bin:/bin')}"}
 
 
@@ -226,16 +229,16 @@ def digests(entry: dict, new_dirs: set[Path]) -> str:
 
 # ---------- servers ----------
 
-def http_ok(port: int) -> bool:
+def http_ok(port: int, base_path: str = "") -> bool:
     try:
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}/v1/models", timeout=10) as resp:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}{base_path}/v1/models", timeout=10) as resp:
             return resp.status == 200
     except OSError:
         return False
 
 
-def served_alias(port: int) -> str:
-    with urllib.request.urlopen(f"http://127.0.0.1:{port}/v1/models", timeout=10) as resp:
+def served_alias(port: int, base_path: str = "") -> str:
+    with urllib.request.urlopen(f"http://127.0.0.1:{port}{base_path}/v1/models", timeout=10) as resp:
         return json.load(resp)["data"][0]["id"]
 
 
@@ -303,6 +306,25 @@ def start_gguf_server(entry: dict, binary: Path, port: int):
     return lambda: proc.poll() is None
 
 
+def start_magnitude(entry: dict):
+    """Magnitude keeps one long-lived service and swaps the loaded model, so only the model changes per entry.
+
+    Model ids are "hf:<repo>/<file>" for a GGUF found in the shared Hugging Face cache, which is where the
+    runner already downloads them, so nothing is fetched twice.
+    """
+    require(MAGNITUDE)
+    base = ENGINE_BASE_PATH["magnitude"]
+    if not http_ok(PORTS["magnitude"], base):
+        subprocess.Popen([str(MAGNITUDE), "serve"], stdout=server_log(entry), stderr=subprocess.STDOUT)
+        for _ in range(120):
+            if http_ok(PORTS["magnitude"], base):
+                break
+            time.sleep(5)
+    model_id = f"hf:{entry['repository']}/{first_shard(entry).name}"
+    run([str(MAGNITUDE), "models", "load", model_id], timeout=4 * 3600)
+    return lambda: http_ok(PORTS["magnitude"], base)
+
+
 def start_inferssd(entry: dict):
     """With hf_include InferSSD reads the shared HF-cache GGUF (-m); otherwise it downloads its own copy (-hf)."""
     require(INFERSSD)
@@ -337,6 +359,7 @@ STARTERS = {
     "ikllama": lambda e: start_gguf_server(e, IK_SERVER, PORTS["ikllama"]),
     "prism": lambda e: start_gguf_server(e, PRISM_SERVER, PORTS["prism"]),
     "nariq": lambda e: start_gguf_server(e, NARI_SERVER, PORTS["nariq"]),
+    "magnitude": lambda e: start_magnitude(e),
     "inferssd": start_inferssd,
     "colibri": start_colibri,
 }
@@ -348,6 +371,8 @@ def stop_servers() -> None:
     run([str(STRATA), "launch", "--stop"], check=False, timeout=300)
     if COLI.exists():
         run(["python3", str(COLI), "stop"], check=False, timeout=120)
+    if MAGNITUDE.exists():  # unload the model but leave the service up: loading is the expensive part
+        run([str(MAGNITUDE), "models", "stop"], check=False, timeout=300)
     for binary in (LLAMA_SERVER, IK_SERVER, PRISM_SERVER, NARI_SERVER, INFERSSD, COLI.parent):
         run(["pkill", "-f", str(binary)], check=False)
     time.sleep(10)
@@ -404,8 +429,9 @@ def run_entry(entry: dict, defaults: dict, state: dict) -> None:
             hf_download(entry)
         alive = STARTERS[entry["engine"]](entry)
         wait_until_up(PORTS[entry["engine"]], entry.get("start_timeout_s", defaults["start_timeout_s"]), alive)
-        alias = served_alias(PORTS[entry["engine"]])
-        lab_suite.run_suite(entry, alias, PORTS[entry["engine"]], defaults["step_timeout_s"])
+        base_path = ENGINE_BASE_PATH.get(entry["engine"], "")
+        alias = served_alias(PORTS[entry["engine"]], base_path)
+        lab_suite.run_suite(entry, alias, PORTS[entry["engine"]], defaults["step_timeout_s"], base_path)
     except EntryFailed as exc:
         failure = {"kind": exc.kind, "detail": exc.detail[:600], "engine_log_tail": engine_log_tail(entry)}
         log(f"{eid} FAILED {exc}")
@@ -452,7 +478,7 @@ def finish_queue() -> None:
 
 
 ENGINE_BINARIES = {"strata": STRATA, "llamacpp": LLAMA_SERVER, "ikllama": IK_SERVER, "prism": PRISM_SERVER, "inferssd": INFERSSD,
-                   "colibri": COLI, "nariq": NARI_SERVER}
+                   "colibri": COLI, "nariq": NARI_SERVER, "magnitude": MAGNITUDE}
 
 
 def engine_ready(entry: dict) -> bool:
