@@ -4257,6 +4257,160 @@
     "Reuses the GGUF in the shared Hugging Face cache, so no extra download when it follows another engine's entry for the same file.",
     "193.8 GB against 121.6 GiB of memory: the SSD-streaming case, head to head with colibri."
    ]
+  },
+  {
+   "id": "llamacpp-gemma4-31b-qat-q4_0",
+   "engine": "llamacpp",
+   "profile": "standard",
+   "vision": false,
+   "repository": "google/gemma-4-31B-it-qat-q4_0-gguf",
+   "size_bytes": 18900000000,
+   "context": [
+    "512",
+    "2k",
+    "8k",
+    "32k",
+    "60k"
+   ],
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "extra_body": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "notes": [
+    "Gemma 4 31B dense (Apache 2.0), the counterpart of the 26B-A4B MoE already measured.",
+    "Google's own QAT quant, so 4-bit quality should sit close to BF16.",
+    "Thinking off: the 26B-A4B went from 0.689 to 0.905 with the same change on llama.cpp.",
+    "Official QAT q4_0 (18.9 GB); same engine and settings as the 26B-A4B run."
+   ],
+   "hf_include": [
+    "gemma-4-31B_q4_0-it.gguf"
+   ],
+   "llama_args": [
+    "-c",
+    "65536"
+   ],
+   "keep_for": [
+    "ikllama",
+    "magnitude"
+   ]
+  },
+  {
+   "id": "ikllama-gemma4-31b-qat-q4_0",
+   "engine": "ikllama",
+   "profile": "standard",
+   "vision": false,
+   "repository": "google/gemma-4-31B-it-qat-q4_0-gguf",
+   "size_bytes": 18900000000,
+   "context": [
+    "512",
+    "2k",
+    "8k",
+    "32k"
+   ],
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "extra_body": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "notes": [
+    "Gemma 4 31B dense (Apache 2.0), the counterpart of the 26B-A4B MoE already measured.",
+    "Google's own QAT quant, so 4-bit quality should sit close to BF16.",
+    "Thinking off: the 26B-A4B went from 0.689 to 0.905 with the same change on llama.cpp.",
+    "Same file on ik_llama.cpp."
+   ],
+   "hf_include": [
+    "gemma-4-31B_q4_0-it.gguf"
+   ],
+   "llama_args": [
+    "-c",
+    "65536"
+   ],
+   "keep_for": [
+    "magnitude"
+   ]
+  },
+  {
+   "id": "magnitude-gemma4-31b-qat-q4_0",
+   "engine": "magnitude",
+   "profile": "standard",
+   "vision": false,
+   "repository": "google/gemma-4-31B-it-qat-q4_0-gguf",
+   "size_bytes": 18900000000,
+   "context": [
+    "512",
+    "2k",
+    "8k",
+    "32k"
+   ],
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "extra_body": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "notes": [
+    "Gemma 4 31B dense (Apache 2.0), the counterpart of the 26B-A4B MoE already measured.",
+    "Google's own QAT quant, so 4-bit quality should sit close to BF16.",
+    "Thinking off: the 26B-A4B went from 0.689 to 0.905 with the same change on llama.cpp.",
+    "Same file on Magnitude; gemma4 is a supported family."
+   ],
+   "hf_include": [
+    "gemma-4-31B_q4_0-it.gguf"
+   ],
+   "start_timeout_s": 21600
+  },
+  {
+   "id": "vllm-gemma4-31b-qat-w4a16",
+   "engine": "vllm",
+   "profile": "full",
+   "vision": true,
+   "repository": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "size_bytes": 23300000000,
+   "context": [
+    "512",
+    "2k",
+    "8k",
+    "32k",
+    "60k"
+   ],
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "extra_body": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "notes": [
+    "Gemma 4 31B dense (Apache 2.0), the counterpart of the 26B-A4B MoE already measured.",
+    "Google's own QAT quant, so 4-bit quality should sit close to BF16.",
+    "Thinking off: the 26B-A4B went from 0.689 to 0.905 with the same change on llama.cpp.",
+    "Google's compressed-tensors W4A16 build (23.3 GB) for vLLM; the concurrency axis the GGUF engines cannot show."
+   ],
+   "vllm_args": [
+    "--max-model-len",
+    "65536",
+    "--gpu-memory-utilization",
+    "0.6",
+    "--max-num-seqs",
+    "16",
+    "--enable-prefix-caching"
+   ],
+   "concurrency_levels": [
+    1,
+    4,
+    8,
+    16
+   ]
   }
  ],
  "excluded": [
