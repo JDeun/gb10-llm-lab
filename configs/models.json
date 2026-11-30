@@ -1068,6 +1068,36 @@
         "llama.cpp support merged 2026-11-25 (PR #32176); our build is 11-21, so entries are on hold until the engine is updated.",
         "vLLM needs KRAFTON's fork, so the NVFP4 entry stays on hold."
       ]
+    },
+    {
+      "id": "memt-1.0-nano",
+      "name": "MemTensor/MemT-1.0-Nano",
+      "role": "queued_candidate",
+      "total_parameters_billion_approx": 36,
+      "active_parameters_billion_approx": 3,
+      "checkpoint_bytes_estimate": 70300000000,
+      "additional_preparation_bytes_estimate": null,
+      "checkpoint_revision": null,
+      "engine_revision": null,
+      "license_class": "free",
+      "planned_engines": [
+        "vllm"
+      ],
+      "queue_entries": [
+        "vllm-memt-1.0-nano-transformers"
+      ],
+      "excluded_from_current_scope": false,
+      "added_on": "2026-11-30",
+      "sources": [
+        "https://huggingface.co/MemTensor/MemT-1.0-Nano",
+        "https://huggingface.co/MemTensor/MemT-1.0-Pro",
+        "https://arxiv.org/pdf/2610.26825"
+      ],
+      "notes": [
+        "Qwen3.6-35B-A3B(현 추천 조합의 기반)에 기억 블록을 더한 모델. 같은 기반이라 기억 구조의 효과만 분리해 볼 수 있다.",
+        "Transformers 전용이라 속도는 느릴 것이며, 품질 측정이 목적이다.",
+        "MemT-1.0-Pro(554B, 1,129 GB)는 GB10 메모리·디스크 모두 초과하여 제외."
+      ]
     }
   ],
   "excluded": [
