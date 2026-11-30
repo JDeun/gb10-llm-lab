@@ -8,6 +8,7 @@ When every entry is done or failed, the default server is restored and the
 runner service disables itself.
 """
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -30,8 +31,8 @@ STRATA_MODELS = HOME / ".local/share/strata/Strata-data/models"
 INFERSSD_MODELS = HOME / ".local/share/inferssd/models"
 COLI_MODELS = HOME / "llm/colibri-models"  # small per-entry model dirs made by `coli import` (point at the GGUF)
 DELETE_ROOTS = (HF_HUB, STRATA_MODELS, INFERSSD_MODELS, COLI_MODELS)
-HF_ENGINES = ("vllm", "llamacpp", "ikllama", "colibri", "prism", "nariq")  # engines whose weights the runner downloads into the HF cache
-TRANSIENT = {"timeout", "command_failed", "server_down", "server_exited", "start_timeout"}
+HF_ENGINES = ("vllm", "llamacpp", "ikllama", "colibri", "prism", "nariq", "magnitude")  # engines whose weights the runner downloads into the HF cache
+TRANSIENT = {"timeout", "command_failed", "server_down", "server_exited", "start_timeout", "network_down"}
 MAX_ATTEMPTS = 2
 DOWNLOAD_TIMEOUT_S = 14 * 86400  # ~1 MB/s company network: a 500 GB model needs about 6 days
 MAX_DOWNLOAD_ATTEMPTS = 6
@@ -39,7 +40,7 @@ KEEP_DIRS = {HF_HUB / "models--nvidia--Qwen3.6-35B-A3B-NVFP4"}
 EVICTABLE = {"strata-qwen38fn-iq3s": [STRATA_MODELS / "IQ3_S"]}
 RESERVE_BYTES = 64 * 2**30
 PORTS = {"vllm": 8001, "strata": 8080, "llamacpp": 8002, "ikllama": 8003, "inferssd": 8080, "colibri": 8005, "prism": 8006,
-         "nariq": 8007}
+         "nariq": 8007, "magnitude": 10100}
 VLLM_IMAGE = "vllm/vllm-openai:v0.32.0"
 LLAMA_SERVER = LLM / "src/llama.cpp/build/bin/llama-server"
 STRATA = HOME / ".local/bin/strata"
@@ -48,6 +49,9 @@ PRISM_SERVER = LLM / "src/prism-llama.cpp/build/bin/llama-server"  # Prism ML fo
 NARI_SERVER = LLM / "src/nari-llama.cpp/build/bin/llama-server"  # Nari Labs fork (NariQ trellis-coded tensor types)
 INFERSSD = HOME / ".local/bin/inferssd"
 COLI = LLM / "src/colibri/c/coli"
+MAGNITUDE = HOME / ".magnitude/bin/magnitude"  # Nari-style tiered engine: GPU -> RAM -> SSD expert streaming
+# engines whose OpenAI-compatible API does not sit at the server root
+ENGINE_BASE_PATH = {"magnitude": "/inference"}
 CUDA_ENV = {**os.environ, "PATH": f"/usr/local/cuda/bin:{os.environ.get('PATH', '/usr/bin:/bin')}"}
 
 
@@ -187,7 +191,20 @@ def hf_download(entry: dict) -> None:
     try:
         run(cmd, timeout=DOWNLOAD_TIMEOUT_S)
     except EntryFailed as exc:  # slow/flaky network: resumable, retried separately from engine failures
+        if not internet_up():
+            # the whole network is down (2026-11-27: a 3-day outage burned 16 entries and 478 GB of
+            # weekly budget on downloads that never arrived). Wait it out instead of spending a retry.
+            log("network down; waiting 30 min without counting a download attempt")
+            time.sleep(1800)
+            raise EntryFailed("network_down", exc.detail) from exc
         raise EntryFailed("download_failed", exc.detail) from exc
+    record_download(entry)  # charge the weekly budget only for bytes that actually arrived
+
+
+def internet_up() -> bool:
+    """True when huggingface.co answers; used to tell an outage apart from a real download failure."""
+    return run(["curl", "-sfI", "--max-time", "20", "https://huggingface.co/api/models/gpt2"],
+               check=False).returncode == 0
 
 
 def hf_snapshot(repo: str) -> Path:
@@ -212,16 +229,16 @@ def digests(entry: dict, new_dirs: set[Path]) -> str:
 
 # ---------- servers ----------
 
-def http_ok(port: int) -> bool:
+def http_ok(port: int, base_path: str = "") -> bool:
     try:
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}/v1/models", timeout=10) as resp:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}{base_path}/v1/models", timeout=10) as resp:
             return resp.status == 200
     except OSError:
         return False
 
 
-def served_alias(port: int) -> str:
-    with urllib.request.urlopen(f"http://127.0.0.1:{port}/v1/models", timeout=10) as resp:
+def served_alias(port: int, base_path: str = "") -> str:
+    with urllib.request.urlopen(f"http://127.0.0.1:{port}{base_path}/v1/models", timeout=10) as resp:
         return json.load(resp)["data"][0]["id"]
 
 
@@ -247,7 +264,8 @@ def start_vllm(entry: dict):
     # same ceiling as the runner unit: an oversized model is OOM-killed inside the container, not the host
     run(["docker", "run", "-d", "--name", "lab-vllm", "--gpus", "all", "--ipc=host", "--memory", "108g", "--memory-swap", "112g",
          "-v", f"{HOME}/.cache/huggingface:/root/.cache/huggingface",
-         "-p", f"127.0.0.1:{PORTS['vllm']}:8000", VLLM_IMAGE, entry["repository"],
+         # a model whose support is not in a vLLM release yet can name its own image (see docs/automation.md)
+         "-p", f"127.0.0.1:{PORTS['vllm']}:8000", entry.get("vllm_image", VLLM_IMAGE), entry["repository"],
          "--served-model-name", entry["id"], "--host", "0.0.0.0", "--port", "8000", *entry.get("vllm_args", [])])
     inspect = ["docker", "inspect", "-f", "{{.State.Running}}", "lab-vllm"]
     return lambda: run(inspect, check=False).stdout.strip() == "true"
@@ -288,6 +306,25 @@ def start_gguf_server(entry: dict, binary: Path, port: int):
     return lambda: proc.poll() is None
 
 
+def start_magnitude(entry: dict):
+    """Magnitude keeps one long-lived service and swaps the loaded model, so only the model changes per entry.
+
+    Model ids are "hf:<repo>/<file>" for a GGUF found in the shared Hugging Face cache, which is where the
+    runner already downloads them, so nothing is fetched twice.
+    """
+    require(MAGNITUDE)
+    base = ENGINE_BASE_PATH["magnitude"]
+    if not http_ok(PORTS["magnitude"], base):
+        subprocess.Popen([str(MAGNITUDE), "serve"], stdout=server_log(entry), stderr=subprocess.STDOUT)
+        for _ in range(120):
+            if http_ok(PORTS["magnitude"], base):
+                break
+            time.sleep(5)
+    model_id = f"hf:{entry['repository']}/{first_shard(entry).name}"
+    run([str(MAGNITUDE), "models", "load", model_id], timeout=4 * 3600)
+    return lambda: http_ok(PORTS["magnitude"], base)
+
+
 def start_inferssd(entry: dict):
     """With hf_include InferSSD reads the shared HF-cache GGUF (-m); otherwise it downloads its own copy (-hf)."""
     require(INFERSSD)
@@ -322,6 +359,7 @@ STARTERS = {
     "ikllama": lambda e: start_gguf_server(e, IK_SERVER, PORTS["ikllama"]),
     "prism": lambda e: start_gguf_server(e, PRISM_SERVER, PORTS["prism"]),
     "nariq": lambda e: start_gguf_server(e, NARI_SERVER, PORTS["nariq"]),
+    "magnitude": lambda e: start_magnitude(e),
     "inferssd": start_inferssd,
     "colibri": start_colibri,
 }
@@ -333,9 +371,30 @@ def stop_servers() -> None:
     run([str(STRATA), "launch", "--stop"], check=False, timeout=300)
     if COLI.exists():
         run(["python3", str(COLI), "stop"], check=False, timeout=120)
-    for binary in (LLAMA_SERVER, IK_SERVER, PRISM_SERVER, INFERSSD, COLI.parent):
+    if MAGNITUDE.exists():  # unload the model but leave the service up: loading is the expensive part
+        run([str(MAGNITUDE), "models", "stop"], check=False, timeout=300)
+    for binary in (LLAMA_SERVER, IK_SERVER, PRISM_SERVER, NARI_SERVER, INFERSSD, COLI.parent):
         run(["pkill", "-f", str(binary)], check=False)
     time.sleep(10)
+    free_engine_ports()
+
+
+def free_engine_ports() -> None:
+    """Kill anything still listening on an engine port.
+
+    A leftover server answers the health check of the next entry, which then measures the previous
+    model under the new entry's name (2026-11-26: the NariQ binary was missing from the list above,
+    so 2.5bpw and 3.0bpw were both measured against the 2.0bpw server). Killing by port does not
+    depend on remembering to add each new engine's binary here.
+    """
+    listening = run(["ss", "-ltnpH"], check=False).stdout
+    for port in set(PORTS.values()):
+        for line in listening.splitlines():
+            if f"127.0.0.1:{port} " in line or f"0.0.0.0:{port} " in line:
+                for pid in re.findall(r"pid=(\d+)", line):
+                    log(f"stale server on port {port} (pid {pid}); killing")
+                    run(["kill", "-9", pid], check=False)
+    time.sleep(2)
 
 
 def engine_log_tail(entry: dict) -> str:
@@ -370,8 +429,9 @@ def run_entry(entry: dict, defaults: dict, state: dict) -> None:
             hf_download(entry)
         alive = STARTERS[entry["engine"]](entry)
         wait_until_up(PORTS[entry["engine"]], entry.get("start_timeout_s", defaults["start_timeout_s"]), alive)
-        alias = served_alias(PORTS[entry["engine"]])
-        lab_suite.run_suite(entry, alias, PORTS[entry["engine"]], defaults["step_timeout_s"])
+        base_path = ENGINE_BASE_PATH.get(entry["engine"], "")
+        alias = served_alias(PORTS[entry["engine"]], base_path)
+        lab_suite.run_suite(entry, alias, PORTS[entry["engine"]], defaults["step_timeout_s"], base_path)
     except EntryFailed as exc:
         failure = {"kind": exc.kind, "detail": exc.detail[:600], "engine_log_tail": engine_log_tail(entry)}
         log(f"{eid} FAILED {exc}")
@@ -390,6 +450,11 @@ def run_entry(entry: dict, defaults: dict, state: dict) -> None:
     attempts = record.get("attempts", 0) + (0 if download_failure else 1)
     dl_attempts = record.get("download_attempts", 0) + (1 if download_failure else 0)
     record["download_attempts"] = dl_attempts
+    if failure and failure["kind"] == "network_down":
+        # not the entry's fault: leave the counters alone so it is picked again when the link returns
+        record.update(status="retry", failure=failure, finished=datetime.now().isoformat(timespec="seconds"))
+        save_record(eid, record)
+        return
     retry = bool(failure) and ((failure["kind"] in TRANSIENT and attempts < MAX_ATTEMPTS)
                                or (download_failure and dl_attempts < MAX_DOWNLOAD_ATTEMPTS))
     # keep files for a retry, or for a following entry that reuses them on another engine (if installed)
@@ -413,7 +478,7 @@ def finish_queue() -> None:
 
 
 ENGINE_BINARIES = {"strata": STRATA, "llamacpp": LLAMA_SERVER, "ikllama": IK_SERVER, "prism": PRISM_SERVER, "inferssd": INFERSSD,
-                   "colibri": COLI, "nariq": NARI_SERVER}
+                   "colibri": COLI, "nariq": NARI_SERVER, "magnitude": MAGNITUDE}
 
 
 def engine_ready(entry: dict) -> bool:
@@ -503,8 +568,6 @@ def main() -> None:
             log(f"waiting: engines/budget for {len(pending)} entries")
             time.sleep(6 * 3600)
             continue
-        if needs_download(entry):
-            record_download(entry)
         log(f"=== {entry['id']} ({entry['engine']}) ===")
         run_entry(entry, queue["defaults"], state)
     finish_queue()
