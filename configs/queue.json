@@ -4021,7 +4021,6 @@
     "ikllama",
     "inferssd"
    ],
-   "hold": "llama.cpp build after 2026-11-25 (PR #32176 adds the Raon architecture); current build 44c20b1 (11-21)",
    "notes": [
     "Raon-1 mini (KRAFTON, 2026-11-24, Apache 2.0): 28.8B total / 4.3B active MoE trained from scratch, hybrid Raon Delta Attention, 262K context.",
     "Vendor benchmarks put it far ahead on internal Korean chat (92.7 vs Qwen3.6-35B 74.5) and ahead on MultiChallenge, while trailing on MMLU-Pro.",
@@ -4050,7 +4049,6 @@
    "extra_body": {
     "reasoning_effort": "none"
    },
-   "hold": "llama.cpp build after 2026-11-25 (PR #32176 adds the Raon architecture); current build 44c20b1 (11-21)",
    "notes": [
     "Raon-1 mini (KRAFTON, 2026-11-24, Apache 2.0): 28.8B total / 4.3B active MoE trained from scratch, hybrid Raon Delta Attention, 262K context.",
     "Vendor benchmarks put it far ahead on internal Korean chat (92.7 vs Qwen3.6-35B 74.5) and ahead on MultiChallenge, while trailing on MMLU-Pro.",
@@ -4079,7 +4077,6 @@
    "extra_body": {
     "reasoning_effort": "medium"
    },
-   "hold": "llama.cpp build after 2026-11-25 (PR #32176 adds the Raon architecture); current build 44c20b1 (11-21)",
    "notes": [
     "Raon-1 mini (KRAFTON, 2026-11-24, Apache 2.0): 28.8B total / 4.3B active MoE trained from scratch, hybrid Raon Delta Attention, 262K context.",
     "Vendor benchmarks put it far ahead on internal Korean chat (92.7 vs Qwen3.6-35B 74.5) and ahead on MultiChallenge, while trailing on MMLU-Pro.",
@@ -4125,6 +4122,36 @@
     "Vendor benchmarks put it far ahead on internal Korean chat (92.7 vs Qwen3.6-35B 74.5) and ahead on MultiChallenge, while trailing on MMLU-Pro.",
     "reasoning_effort has six levels (none/low/medium/high/xhigh/max); 'none' or enable_thinking=false turns thinking off.",
     "Native NVFP4 (17.6 GB). Needs the KRAFTON vLLM fork, so this stays on hold until that engine is built."
+   ]
+  },
+  {
+   "id": "vllm-memt-1.0-nano-transformers",
+   "engine": "vllm",
+   "profile": "quality",
+   "repository": "MemTensor/MemT-1.0-Nano",
+   "vision": false,
+   "size_bytes": 70300000000,
+   "context": [],
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "vllm_args": [
+    "--max-model-len",
+    "32768",
+    "--trust-remote-code",
+    "--gpu-memory-utilization",
+    "0.75",
+    "--max-num-seqs",
+    "4",
+    "--model-impl",
+    "transformers"
+   ],
+   "notes": [
+    "MemT-1.0-Nano (MemTensor, Apache 2.0): Qwen3.6-35B-A3B with a native memory block bolted on (451M trainable memory params, 10M dynamic state).",
+    "The point is persistent memory, not speed: the vendor claims a fixed-size state replaces about 66x the KV cache at 128K history.",
+    "Same backbone as our current recommendation, so this isolates what the memory block changes.",
+    "Transformers only (custom_code): no vLLM or llama.cpp support, so it is served the way HyperCLOVAX was and will be slow.",
+    "MemT-1.0-Pro (554B, 1,129 GB) and Flash (288B) do not fit this machine and are not queued."
    ]
   }
  ],

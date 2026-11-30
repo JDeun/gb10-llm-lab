@@ -227,3 +227,4 @@ colibri 전용 극한 후보: Mistral-Large-4 1T (233 GB), GLM-5.3 744B (217 GB)
 
 > **라이선스:** 모델별 라이선스와 출처 URL은 [licenses.md](licenses.md)에 정리했습니다. EXAONE 4.5는 상업적 사용이 금지돼 납품 후보가 아닙니다.
 - 2026-11-26: **Raon-1 mini**(KRAFTON, Apache 2.0) 추가. 크래프톤이 처음부터 학습한 한국어 중심 MoE입니다(총 28.8B, 활성 4.3B, 컨텍스트 262K). 제조사 표에서 자체 한국어 대화 평가 92.7로, Qwen3.6-35B(74.5)와 Inkling 2 Mini(81.9)를 크게 앞섭니다. 다만 MMLU-Pro는 82.7로 Qwen3.6(85.9)보다 낮습니다. GGUF Q4_K_M(19.7 GB)로 llama.cpp에서 재고, 생각 끔·중간 변형도 함께 넣었습니다. llama.cpp 지원이 11-25에 들어가서(PR #32176) 우리 빌드(11-21)보다 최신이라 모두 `hold` 상태입니다. 원본 NVFP4(17.6 GB)는 크래프톤 vLLM 포크가 필요해 따로 대기합니다.
+- 2026-11-30: **MemT-1.0-Nano**(MemTensor, Apache 2.0) 추가. **Qwen3.6-35B-A3B에 기억(memory) 블록을 더한** 모델로, 기반이 우리 현 추천 조합과 같아 기억 구조의 효과만 분리해 볼 수 있습니다. 크기가 고정된 기억 상태로 128K 기록 기준 KV 캐시의 약 1/66만 쓴다고 주장합니다(70.3 GB). Transformers 전용이라 vLLM `--model-impl transformers`로 돌리며 속도는 느릴 것으로 봅니다. 목적은 품질 비교입니다. 같은 계열 **MemT-1.0-Pro는 1,129 GB로 GB10의 메모리와 디스크를 모두 넘어 제외**했고, Flash(288B)도 범위 밖입니다.

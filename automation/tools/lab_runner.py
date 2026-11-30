@@ -32,7 +32,7 @@ INFERSSD_MODELS = HOME / ".local/share/inferssd/models"
 COLI_MODELS = HOME / "llm/colibri-models"  # small per-entry model dirs made by `coli import` (point at the GGUF)
 DELETE_ROOTS = (HF_HUB, STRATA_MODELS, INFERSSD_MODELS, COLI_MODELS)
 HF_ENGINES = ("vllm", "llamacpp", "ikllama", "colibri", "prism", "nariq")  # engines whose weights the runner downloads into the HF cache
-TRANSIENT = {"timeout", "command_failed", "server_down", "server_exited", "start_timeout"}
+TRANSIENT = {"timeout", "command_failed", "server_down", "server_exited", "start_timeout", "network_down"}
 MAX_ATTEMPTS = 2
 DOWNLOAD_TIMEOUT_S = 14 * 86400  # ~1 MB/s company network: a 500 GB model needs about 6 days
 MAX_DOWNLOAD_ATTEMPTS = 6
@@ -188,7 +188,20 @@ def hf_download(entry: dict) -> None:
     try:
         run(cmd, timeout=DOWNLOAD_TIMEOUT_S)
     except EntryFailed as exc:  # slow/flaky network: resumable, retried separately from engine failures
+        if not internet_up():
+            # the whole network is down (2026-11-27: a 3-day outage burned 16 entries and 478 GB of
+            # weekly budget on downloads that never arrived). Wait it out instead of spending a retry.
+            log("network down; waiting 30 min without counting a download attempt")
+            time.sleep(1800)
+            raise EntryFailed("network_down", exc.detail) from exc
         raise EntryFailed("download_failed", exc.detail) from exc
+    record_download(entry)  # charge the weekly budget only for bytes that actually arrived
+
+
+def internet_up() -> bool:
+    """True when huggingface.co answers; used to tell an outage apart from a real download failure."""
+    return run(["curl", "-sfI", "--max-time", "20", "https://huggingface.co/api/models/gpt2"],
+               check=False).returncode == 0
 
 
 def hf_snapshot(repo: str) -> Path:
@@ -411,6 +424,11 @@ def run_entry(entry: dict, defaults: dict, state: dict) -> None:
     attempts = record.get("attempts", 0) + (0 if download_failure else 1)
     dl_attempts = record.get("download_attempts", 0) + (1 if download_failure else 0)
     record["download_attempts"] = dl_attempts
+    if failure and failure["kind"] == "network_down":
+        # not the entry's fault: leave the counters alone so it is picked again when the link returns
+        record.update(status="retry", failure=failure, finished=datetime.now().isoformat(timespec="seconds"))
+        save_record(eid, record)
+        return
     retry = bool(failure) and ((failure["kind"] in TRANSIENT and attempts < MAX_ATTEMPTS)
                                or (download_failure and dl_attempts < MAX_DOWNLOAD_ATTEMPTS))
     # keep files for a retry, or for a following entry that reuses them on another engine (if installed)
@@ -524,8 +542,6 @@ def main() -> None:
             log(f"waiting: engines/budget for {len(pending)} entries")
             time.sleep(6 * 3600)
             continue
-        if needs_download(entry):
-            record_download(entry)
         log(f"=== {entry['id']} ({entry['engine']}) ===")
         run_entry(entry, queue["defaults"], state)
     finish_queue()
