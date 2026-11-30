@@ -34,6 +34,7 @@ ENGINE_REVISIONS = {
     "inferssd": "InferSSD 0.1.4 (261109.216.02ed6a8)",
     "colibri": "colibri main (0a5504a), coli build --gpu auto",
     "prism": "PrismML-Eng/llama.cpp prism branch, CUDA sm_121",
+    "magnitude": "magnitudedev/magnitude CLI 0.3.8 (tiered GPU/RAM/SSD expert streaming)",
     "nariq": "nari-labs/nari-llama.cpp b12431-nariv0, CUDA sm_121 (built from source: no arm64 release)",
 }
 
@@ -50,9 +51,9 @@ def log(msg: str) -> None:
     print(f"[{datetime.now():%m-%d %H:%M:%S}] {msg}", flush=True)
 
 
-def server_up(port: int) -> bool:
+def server_up(port: int, base_path: str = "") -> bool:
     try:
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}/v1/models", timeout=15) as resp:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}{base_path}/v1/models", timeout=15) as resp:
             return resp.status == 200
     except OSError:
         return False
@@ -99,8 +100,8 @@ def write_manifest(entry: dict, alias: str | None) -> Path:
 
 # ---------- suite ----------
 
-def bench(port: int, alias: str, out: Path, args: list[str], timeout_s: int) -> str:
-    cmd = ["python3", str(LAB / "benchmarks/bench.py"), "run", "--base-url", f"http://127.0.0.1:{port}",
+def bench(port: int, alias: str, out: Path, args: list[str], timeout_s: int, base_path: str = "") -> str:
+    cmd = ["python3", str(LAB / "benchmarks/bench.py"), "run", "--base-url", f"http://127.0.0.1:{port}{base_path}",
            "--model", alias, "--manifest", str(manifest_path(out.parent.name)), "--timeout", "1800",
            "--output-dir", str(out), *args]
     try:
@@ -126,11 +127,11 @@ def plan_steps(entry: dict) -> list[tuple[str, list[str]]]:
     return steps
 
 
-def run_concurrency(port: int, alias: str, base: Path, timeout_s: int, clients: int = 4, extra: list | None = None) -> str:
+def run_concurrency(port: int, alias: str, base: Path, timeout_s: int, clients: int = 4, extra: list | None = None, base_path: str = "") -> str:
     procs = []
     tag = f"concurrency{clients}"
     for c in range(1, clients + 1):
-        cmd = ["python3", str(LAB / "benchmarks/bench.py"), "run", "--base-url", f"http://127.0.0.1:{port}",
+        cmd = ["python3", str(LAB / "benchmarks/bench.py"), "run", "--base-url", f"http://127.0.0.1:{port}{base_path}",
                "--model", alias, "--manifest", str(manifest_path(base.name)), "--prompt-file", str(THROUGHPUT),
                "--max-tokens", "256", "--repeats", "2", "--case-label", f"{tag}-client{c}",
                "--output-dir", str(base / f"{tag}-client{c}"), *(extra or [])]
@@ -162,12 +163,12 @@ def quality_wanted(entry: dict) -> bool:
     return entry.get("quality", entry["profile"] in ("full", "standard", "quality", "confirm")) and (QUALITY_DIR / "gsm8k.jsonl").exists()
 
 
-def run_quality(entry: dict, alias: str, port: int, base: Path, step_timeout_s: int) -> str:
+def run_quality(entry: dict, alias: str, port: int, base: Path, step_timeout_s: int, base_path: str = "") -> str:
     """Answer-quality subsets (zero-shot) + open Korean prompts; see quality_eval.py and docs/quality.md."""
     default = CONFIRM_SETS if entry["profile"] == "confirm" else QUALITY_SETS
     sets = [s for s in entry.get("quality_sets", default) if (QUALITY_DIR / f"{s}.jsonl").exists()
             and (s != "tools-ko" or tools_supported(entry))]
-    cmd = ["python3", str(TOOLS / "quality_eval.py"), "run", "--base-url", f"http://127.0.0.1:{port}", "--model", alias,
+    cmd = ["python3", str(TOOLS / "quality_eval.py"), "run", "--base-url", f"http://127.0.0.1:{port}{base_path}", "--model", alias,
            "--sets", *sets, "--out-dir", str(base), "--workers", str(entry.get("quality_workers", 4))]
     if entry.get("extra_body"):
         cmd += ["--extra-body", str(base / "extra_body.json")]
@@ -183,7 +184,7 @@ def run_quality(entry: dict, alias: str, port: int, base: Path, step_timeout_s: 
         return f"step_timeout_{limit_s}s"
 
 
-def run_suite(entry: dict, alias: str, port: int, step_timeout_s: int) -> None:
+def run_suite(entry: dict, alias: str, port: int, step_timeout_s: int, base_path: str = "") -> None:
     base = LAB / "local" / entry["id"]
     if base.exists():
         base.rename(base.with_name(f"{base.name}-partial-{datetime.now():%m%d%H%M}"))
@@ -196,20 +197,20 @@ def run_suite(entry: dict, alias: str, port: int, step_timeout_s: int) -> None:
     outcomes = {}
     try:
         for name, args in plan_steps(entry):
-            if not server_up(port):
+            if not server_up(port, base_path):
                 outcomes[name] = "server_down_before_step"
                 raise EntryFailed("server_down", f"server stopped answering before step {name}")
             log(f"{entry['id']} step {name}")
-            outcomes[name] = bench(port, alias, base / name, args + extra, step_timeout_s)
+            outcomes[name] = bench(port, alias, base / name, args + extra, step_timeout_s, base_path)
         levels = entry.get("concurrency_levels", [4] if PROFILES[entry["profile"]]["conc"] else [])
         for n in levels:
-            if server_up(port):
-                outcomes[f"concurrency{n}"] = run_concurrency(port, alias, base, step_timeout_s, n, extra)
-        if quality_wanted(entry) and server_up(port):
+            if server_up(port, base_path):
+                outcomes[f"concurrency{n}"] = run_concurrency(port, alias, base, step_timeout_s, n, extra, base_path)
+        if quality_wanted(entry) and server_up(port, base_path):
             log(f"{entry['id']} step quality")
-            outcomes["quality"] = run_quality(entry, alias, port, base, step_timeout_s)
-        if entry.get("vision") and server_up(port):
-            subprocess.run(["python3", str(TOOLS / "vision_check.py"), "--base-url", f"http://127.0.0.1:{port}",
+            outcomes["quality"] = run_quality(entry, alias, port, base, step_timeout_s, base_path)
+        if entry.get("vision") and server_up(port, base_path):
+            subprocess.run(["python3", str(TOOLS / "vision_check.py"), "--base-url", f"http://127.0.0.1:{port}{base_path}",
                             "--model", alias, "--out", str(base / "vision-check.json"),
                             "--max-tokens", str(entry.get("vision_max_tokens", 1024))],
                            capture_output=True, timeout=step_timeout_s, check=False)
