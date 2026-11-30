@@ -3196,11 +3196,12 @@
     "--gpu-memory-utilization",
     "0.7"
    ],
-   "hold": "vLLM PR #69028 (Add Inkling 2 Mini) not merged; current vLLM v0.32.0",
    "notes": [
-    "Native checkpoint: NVFP4 weights, MXFP8 in the last 4 layers (20.2 GB)."
+    "Native checkpoint: NVFP4 weights, MXFP8 in the last 4 layers (20.2 GB).",
+    "2026-11-26: PR #69028 merged 11-21; using the purpose-built arm64 image vllm/vllm-openai:inkling-2-mini-arm64-7cb5dae (11.3 GB) since no release carries it yet."
    ],
-   "license_class": "free"
+   "license_class": "free",
+   "vllm_image": "vllm/vllm-openai:inkling-2-mini-arm64-7cb5dae"
   },
   {
    "id": "llamacpp-inkling2small-iq1s",
@@ -3761,7 +3762,8 @@
     "Needs the nari-llama.cpp fork (b12431-nariv0); stock llama.cpp cannot load the tensor types.",
     "Vision (mmproj) not measured: the runner's GGUF server does not pass --mmproj yet.",
     "Default file (10.12 GB). Sampling flags are the vendor's thinking-mode settings.",
-    "2026-11-25: -c 65536 rejected the 60K case (82,071-token prompt); raised to the model full 262K."
+    "2026-11-25: -c 65536 rejected the 60K case (82,071-token prompt); raised to the model full 262K.",
+    "2026-11-26: the first run measured the leftover 2.0bpw server (the NariQ binary was missing from stop_servers), so it is being re-measured."
    ],
    "license_class": "free"
   },
@@ -3804,7 +3806,8 @@
     "Vendor claims 3.0/2.5bpw match BF16 on long-horizon agent tasks, math and image understanding.",
     "Needs the nari-llama.cpp fork (b12431-nariv0); stock llama.cpp cannot load the tensor types.",
     "Vision (mmproj) not measured: the runner's GGUF server does not pass --mmproj yet.",
-    "8.44 GB; vendor reports BF16-level agent scores at this size."
+    "8.44 GB; vendor reports BF16-level agent scores at this size.",
+    "2026-11-26: the first run measured the leftover 2.0bpw server (the NariQ binary was missing from stop_servers), so it is being re-measured."
    ],
    "license_class": "free"
   },
@@ -3989,6 +3992,271 @@
     "Same settings as the Qwen3.6 confirm run with thinking off (the best setting found for this model family)."
    ],
    "license_class": "conditional"
+  },
+  {
+   "id": "llamacpp-raon1-mini-q4km",
+   "engine": "llamacpp",
+   "profile": "standard",
+   "vision": false,
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "repository": "KRAFTON/Raon-1-mini-gguf",
+   "hf_include": [
+    "raon-1-mini-Q4_K_M.gguf"
+   ],
+   "size_bytes": 19700000000,
+   "context": [
+    "512",
+    "2k",
+    "8k",
+    "32k",
+    "60k"
+   ],
+   "llama_args": [
+    "-c",
+    "65536"
+   ],
+   "keep_for": [
+    "ikllama",
+    "inferssd"
+   ],
+   "notes": [
+    "Raon-1 mini (KRAFTON, 2026-11-24, Apache 2.0): 28.8B total / 4.3B active MoE trained from scratch, hybrid Raon Delta Attention, 262K context.",
+    "Vendor benchmarks put it far ahead on internal Korean chat (92.7 vs Qwen3.6-35B 74.5) and ahead on MultiChallenge, while trailing on MMLU-Pro.",
+    "reasoning_effort has six levels (none/low/medium/high/xhigh/max); 'none' or enable_thinking=false turns thinking off.",
+    "Q4_K_M (19.7 GB). Korean-first candidate for the in-house chatbot use case."
+   ]
+  },
+  {
+   "id": "quality-llamacpp-raon1-mini-q4km-nothink",
+   "engine": "llamacpp",
+   "profile": "quality",
+   "vision": false,
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "repository": "KRAFTON/Raon-1-mini-gguf",
+   "hf_include": [
+    "raon-1-mini-Q4_K_M.gguf"
+   ],
+   "size_bytes": 19700000000,
+   "context": [],
+   "llama_args": [
+    "-c",
+    "65536"
+   ],
+   "extra_body": {
+    "reasoning_effort": "none"
+   },
+   "notes": [
+    "Raon-1 mini (KRAFTON, 2026-11-24, Apache 2.0): 28.8B total / 4.3B active MoE trained from scratch, hybrid Raon Delta Attention, 262K context.",
+    "Vendor benchmarks put it far ahead on internal Korean chat (92.7 vs Qwen3.6-35B 74.5) and ahead on MultiChallenge, while trailing on MMLU-Pro.",
+    "reasoning_effort has six levels (none/low/medium/high/xhigh/max); 'none' or enable_thinking=false turns thinking off.",
+    "Thinking off, to pair with the other nothink runs."
+   ]
+  },
+  {
+   "id": "quality-llamacpp-raon1-mini-q4km-effort-medium",
+   "engine": "llamacpp",
+   "profile": "quality",
+   "vision": false,
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "repository": "KRAFTON/Raon-1-mini-gguf",
+   "hf_include": [
+    "raon-1-mini-Q4_K_M.gguf"
+   ],
+   "size_bytes": 19700000000,
+   "context": [],
+   "llama_args": [
+    "-c",
+    "65536"
+   ],
+   "extra_body": {
+    "reasoning_effort": "medium"
+   },
+   "notes": [
+    "Raon-1 mini (KRAFTON, 2026-11-24, Apache 2.0): 28.8B total / 4.3B active MoE trained from scratch, hybrid Raon Delta Attention, 262K context.",
+    "Vendor benchmarks put it far ahead on internal Korean chat (92.7 vs Qwen3.6-35B 74.5) and ahead on MultiChallenge, while trailing on MMLU-Pro.",
+    "reasoning_effort has six levels (none/low/medium/high/xhigh/max); 'none' or enable_thinking=false turns thinking off.",
+    "Middle reasoning effort; Bonsai showed the middle setting can beat both extremes."
+   ]
+  },
+  {
+   "id": "vllm-raon1-mini-nvfp4",
+   "engine": "vllm",
+   "profile": "full",
+   "vision": false,
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "repository": "KRAFTON/Raon-1-mini-nvfp4",
+   "size_bytes": 17600000000,
+   "context": [
+    "512",
+    "2k",
+    "8k",
+    "32k",
+    "60k"
+   ],
+   "vllm_args": [
+    "--max-model-len",
+    "65536",
+    "--trust-remote-code",
+    "--gpu-memory-utilization",
+    "0.6",
+    "--max-num-seqs",
+    "16"
+   ],
+   "concurrency_levels": [
+    1,
+    4,
+    8,
+    16
+   ],
+   "hold": "needs KRAFTON's vLLM fork (github.com/krafton-ai/vllm); stock vLLM v0.32.0 cannot load raon1_mini",
+   "notes": [
+    "Raon-1 mini (KRAFTON, 2026-11-24, Apache 2.0): 28.8B total / 4.3B active MoE trained from scratch, hybrid Raon Delta Attention, 262K context.",
+    "Vendor benchmarks put it far ahead on internal Korean chat (92.7 vs Qwen3.6-35B 74.5) and ahead on MultiChallenge, while trailing on MMLU-Pro.",
+    "reasoning_effort has six levels (none/low/medium/high/xhigh/max); 'none' or enable_thinking=false turns thinking off.",
+    "Native NVFP4 (17.6 GB). Needs the KRAFTON vLLM fork, so this stays on hold until that engine is built."
+   ]
+  },
+  {
+   "id": "vllm-memt-1.0-nano-transformers",
+   "engine": "vllm",
+   "profile": "quality",
+   "repository": "MemTensor/MemT-1.0-Nano",
+   "vision": false,
+   "size_bytes": 70300000000,
+   "context": [],
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "vllm_args": [
+    "--max-model-len",
+    "32768",
+    "--trust-remote-code",
+    "--gpu-memory-utilization",
+    "0.75",
+    "--max-num-seqs",
+    "4",
+    "--model-impl",
+    "transformers"
+   ],
+   "notes": [
+    "MemT-1.0-Nano (MemTensor, Apache 2.0): Qwen3.6-35B-A3B with a native memory block bolted on (451M trainable memory params, 10M dynamic state).",
+    "The point is persistent memory, not speed: the vendor claims a fixed-size state replaces about 66x the KV cache at 128K history.",
+    "Same backbone as our current recommendation, so this isolates what the memory block changes.",
+    "Transformers only (custom_code): no vLLM or llama.cpp support, so it is served the way HyperCLOVAX was and will be slow.",
+    "MemT-1.0-Pro (554B, 1,129 GB) and Flash (288B) do not fit this machine and are not queued."
+   ]
+  },
+  {
+   "id": "magnitude-gemma4-26b-udq4kxl",
+   "engine": "magnitude",
+   "profile": "standard",
+   "vision": false,
+   "repository": "unsloth/gemma-4-26B-A4B-it-GGUF",
+   "hf_include": [
+    "gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf"
+   ],
+   "size_bytes": 16500000000,
+   "context": [
+    "512",
+    "2k",
+    "8k",
+    "32k",
+    "60k"
+   ],
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "start_timeout_s": 21600,
+   "notes": [
+    "Magnitude 0.3.8 (Apache 2.0): tiers a model across GPU, RAM and SSD and prefetches the experts it predicts will be needed; vendor benchmarks include the DGX Spark.",
+    "Reuses the GGUF in the shared Hugging Face cache, so no extra download when it follows another engine's entry for the same file.",
+    "Same file as llamacpp/ikllama/inferssd: the engine is the only variable."
+   ]
+  },
+  {
+   "id": "magnitude-qwen36-35b-udq4kxl",
+   "engine": "magnitude",
+   "profile": "standard",
+   "vision": false,
+   "repository": "unsloth/Qwen3.6-35B-A3B-GGUF",
+   "hf_include": [
+    "Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf"
+   ],
+   "size_bytes": 22400000000,
+   "context": [
+    "512",
+    "2k",
+    "8k",
+    "32k",
+    "60k"
+   ],
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "start_timeout_s": 21600,
+   "notes": [
+    "Magnitude 0.3.8 (Apache 2.0): tiers a model across GPU, RAM and SSD and prefetches the experts it predicts will be needed; vendor benchmarks include the DGX Spark.",
+    "Reuses the GGUF in the shared Hugging Face cache, so no extra download when it follows another engine's entry for the same file.",
+    "Same file the Strata run used; the backbone of the current recommendation."
+   ]
+  },
+  {
+   "id": "magnitude-qwen38fn-iq4xs",
+   "engine": "magnitude",
+   "profile": "slow",
+   "vision": false,
+   "repository": "bartowski/Qwen3.8-Flash-Next-GGUF",
+   "hf_include": [
+    "Qwen3.8-Flash-Next-IQ4_XS/*"
+   ],
+   "size_bytes": 97700000000,
+   "context": [
+    "512",
+    "2k",
+    "8k",
+    "32k"
+   ],
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "start_timeout_s": 21600,
+   "notes": [
+    "Magnitude 0.3.8 (Apache 2.0): tiers a model across GPU, RAM and SSD and prefetches the experts it predicts will be needed; vendor benchmarks include the DGX Spark.",
+    "Reuses the GGUF in the shared Hugging Face cache, so no extra download when it follows another engine's entry for the same file.",
+    "Quality leader's family at a larger quant than the Strata IQ3_S run; tests tiering above GPU memory."
+   ]
+  },
+  {
+   "id": "magnitude-nemotron3-ultra-550b-udiq2xxs",
+   "engine": "magnitude",
+   "profile": "capacity",
+   "vision": false,
+   "repository": "unsloth/NVIDIA-Nemotron-3-Ultra-550B-A55B-GGUF",
+   "hf_include": [
+    "UD-IQ2_XXS/*"
+   ],
+   "size_bytes": 193800000000,
+   "context": [
+    "512",
+    "2k"
+   ],
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "start_timeout_s": 21600,
+   "notes": [
+    "Magnitude 0.3.8 (Apache 2.0): tiers a model across GPU, RAM and SSD and prefetches the experts it predicts will be needed; vendor benchmarks include the DGX Spark.",
+    "Reuses the GGUF in the shared Hugging Face cache, so no extra download when it follows another engine's entry for the same file.",
+    "193.8 GB against 121.6 GiB of memory: the SSD-streaming case, head to head with colibri."
+   ]
   }
  ],
  "excluded": [

@@ -9,8 +9,10 @@ online() {
   local gw; gw=$(ip route show default | awk '{print $3; exit}')
   { [ -n "$gw" ] && ping -c 1 -W 3 "$gw" >/dev/null 2>&1; } || ping -c 1 -W 3 1.1.1.1 >/dev/null 2>&1
 }
-wifi_profile() {
-  nmcli -t -f NAME,TYPE connection show | awk -F: '$2=="802-11-wireless"{print $1; exit}'
+wifi_profiles() {
+  # most recently used first: this machine has two office profiles (KAILOSLAB_5G_0/_1) and roams between them
+  nmcli -t -f TIMESTAMP,TYPE,NAME connection show | awk -F: '$2=="802-11-wireless"{print $1":"$3}' \
+    | sort -rn -t: -k1 | cut -d: -f2-
 }
 fails=$(cat "$STATE" 2>/dev/null || echo 0)
 if online; then
@@ -23,7 +25,11 @@ if online; then
 fi
 fails=$((fails + 1)); echo "$fails" > "$STATE"
 case $((fails % 9)) in
-  3) p=$(wifi_profile); log "down ${fails} min: reconnecting '${p}'"; [ -n "$p" ] && nmcli connection up "$p" >/dev/null 2>&1 ;;
+  3) wifi_profiles | while IFS= read -r p; do
+       [ -n "$p" ] || continue
+       log "down ${fails} min: reconnecting '${p}'"
+       nmcli connection up "$p" >/dev/null 2>&1 && break
+     done ;;
   6) log "down ${fails} min: toggling Wi-Fi radio"; nmcli radio wifi off; sleep 5; nmcli radio wifi on ;;
   0) log "down ${fails} min: restarting NetworkManager"; systemctl restart NetworkManager ;;
 esac
