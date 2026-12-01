@@ -26,17 +26,17 @@
 
 ```
 n  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
-0.00.314.231 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
-0.00.316.413 I srv    load_model: loading model '<user-home>/.cache/huggingface/hub/models--KRAFTON--Raon-1-mini-gguf/snapshots/5369b6d7a035fb68a6122297cbf2fa56d9dd3a6d/raon-1-mini-Q4_K_M.gguf'
-0.00.565.036 E llama_model_load: error loading model: done_getting_tensors: wrong number of tensors; expected 736, got 731
-0.00.565.048 E llama_model_load_from_file_impl: failed to load model
-0.00.565.082 E common_fit_params: encountered an error while trying to fit params to free device memory: failed to load model
-0.00.783.242 E llama_model_load: error loading model: done_getting_tensors: wrong number of tensors; expected 736, got 731
-0.00.783.249 E llama_model_load_from_file_impl: failed to load model
-0.00.783.256 E cmn  common_init_: failed to load model '<user-home>/.cache/huggingface/hub/models--KRAFTON--Raon-1-mini-gguf/snapshots/5369b6d7a035fb68a6122297cbf2fa56d9dd3a6d/raon-1-mini-Q4_K_M.gguf'
-0.00.783.261 E srv    load_model: failed to load model, '<user-home>/.cache/huggingface/hub/models--KRAFTON--Raon-1-mini-gguf/snapshots/5369b6d7a035fb68a6122297cbf2fa56d9dd3a6d/raon-1-mini-Q4_K_M.gguf'
-0.00.783.275 I srv    operator(): operator(): cleaning up before exit...
-0.00.785.878 E srv  server_run_i: exiting due to model loading error
+0.00.297.494 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.299.652 I srv    load_model: loading model '<user-home>/.cache/huggingface/hub/models--KRAFTON--Raon-1-mini-gguf/snapshots/5369b6d7a035fb68a6122297cbf2fa56d9dd3a6d/raon-1-mini-Q4_K_M.gguf'
+0.00.551.531 E llama_model_load: error loading model: done_getting_tensors: wrong number of tensors; expected 736, got 731
+0.00.551.545 E llama_model_load_from_file_impl: failed to load model
+0.00.551.578 E common_fit_params: encountered an error while trying to fit params to free device memory: failed to load model
+0.00.777.806 E llama_model_load: error loading model: done_getting_tensors: wrong number of tensors; expected 736, got 731
+0.00.777.814 E llama_model_load_from_file_impl: failed to load model
+0.00.777.820 E cmn  common_init_: failed to load model '<user-home>/.cache/huggingface/hub/models--KRAFTON--Raon-1-mini-gguf/snapshots/5369b6d7a035fb68a6122297cbf2fa56d9dd3a6d/raon-1-mini-Q4_K_M.gguf'
+0.00.777.824 E srv    load_model: failed to load model, '<user-home>/.cache/huggingface/hub/models--KRAFTON--Raon-1-mini-gguf/snapshots/5369b6d7a035fb68a6122297cbf2fa56d9dd3a6d/raon-1-mini-Q4_K_M.gguf'
+0.00.777.838 I srv    operator(): operator(): cleaning up before exit...
+0.00.779.257 E srv  server_run_i: exiting due to model loading error
 
 ```
 
