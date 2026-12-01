@@ -4159,11 +4159,11 @@
    "engine": "magnitude",
    "profile": "standard",
    "vision": false,
-   "repository": "unsloth/gemma-4-26B-A4B-it-GGUF",
+   "repository": "google/gemma-4-26B-A4B-it-qat-q4_0-gguf",
    "hf_include": [
-    "gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf"
+    "gemma-4-26B_q4_0-it.gguf"
    ],
-   "size_bytes": 16500000000,
+   "size_bytes": 14400000000,
    "context": [
     "512",
     "2k",
@@ -4178,7 +4178,8 @@
    "notes": [
     "Magnitude 0.3.8 (Apache 2.0): tiers a model across GPU, RAM and SSD and prefetches the experts it predicts will be needed; vendor benchmarks include the DGX Spark.",
     "Reuses the GGUF in the shared Hugging Face cache, so no extra download when it follows another engine's entry for the same file.",
-    "Same file as llamacpp/ikllama/inferssd: the engine is the only variable."
+    "Same file as llamacpp/ikllama/inferssd: the engine is the only variable.",
+    "2026-12-01: unsloth's UD quant was refused (blk.0.ffn_gate_inp.scale is a tensor Magnitude does not know), so this uses Google's official QAT q4_0 (14.4 GB) instead. The llama.cpp entries keep the unsloth file, so the two are not byte-identical."
    ]
   },
   {
