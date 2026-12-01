@@ -1165,6 +1165,40 @@
         "대신 품질은 Gemma 4 26B-A4B보다 전 항목에서 낮다(MMLU-Pro 77.6 대 82.6).",
         "NVFP4(18.9 GB)가 우리 vLLM v0.32.0에서 바로 동작한다(레지스트리에 이미 등록)."
       ]
+    },
+    {
+      "id": "step-5-preview",
+      "name": "stepfun-ai/Step-5-Preview",
+      "role": "queued_candidate",
+      "total_parameters_billion_approx": null,
+      "active_parameters_billion_approx": null,
+      "checkpoint_bytes_estimate": 286000000000,
+      "additional_preparation_bytes_estimate": null,
+      "checkpoint_revision": null,
+      "engine_revision": null,
+      "license_class": "conditional",
+      "planned_engines": [
+        "llamacpp",
+        "ikllama",
+        "colibri"
+      ],
+      "queue_entries": [
+        "llamacpp-step5-preview-q3km",
+        "ikllama-step5-preview-q3km",
+        "colibri-step5-preview-q3km"
+      ],
+      "excluded_from_current_scope": false,
+      "added_on": "2026-12-01",
+      "sources": [
+        "https://huggingface.co/stepfun-ai/Step-5-Preview",
+        "https://huggingface.co/SHSLab/Step-5-Preview-GGUF"
+      ],
+      "notes": [
+        "MoE 95블록 352전문가(8 활성), 에이전트 코딩·1M 컨텍스트 지향. GGUF 아키텍처는 step35.",
+        "Q3_K_M 286 GB(7조각)로 메모리(121.6 GiB)를 크게 넘어 SSD 스트리밍 한계 측정 대상.",
+        "BF16 1,215 GB·NVFP4 394 GB는 디스크/메모리 초과로 제외.",
+        "라이선스가 StepFun Community(조건부)라 납품 후보가 아니다."
+      ]
     }
   ],
   "excluded": [
