@@ -1,0 +1,52 @@
+{
+ "cases": 3,
+ "passed": 0,
+ "errors": 0,
+ "rows": [
+  {
+   "case_id": "solid-red",
+   "expected": "red",
+   "response": "the user asks what single color fills this image. the image appears to be a solid red square. need answer one lowercase english word. ensure no extra. the color is red. need final only.red",
+   "passed": false,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 43,
+    "total_tokens": 93,
+    "completion_tokens": 50,
+    "completion_tokens_details": null
+   },
+   "elapsed_s": 2.43,
+   "error": null
+  },
+  {
+   "case_id": "split-blue-left",
+   "expected": "left",
+   "response": "we need answer image question. need inspect image. it shows two vertical halves: left appears blue, right green. user asks which side is blue, left or right? answer one lowercase word. so final: left.",
+   "passed": false,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 50,
+    "total_tokens": 108,
+    "completion_tokens": 58,
+    "completion_tokens_details": null
+   },
+   "elapsed_s": 1.67,
+   "error": null
+  },
+  {
+   "case_id": "three-squares",
+   "expected": "3",
+   "response": "we need answer only digit. need inspect image. it shows three black squares? let's analyze visually: image 136x136 maybe. black squares at top-left around (18,18), top-right around (119,24), center-lo",
+   "passed": false,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 42,
+    "total_tokens": 143,
+    "completion_tokens": 101,
+    "completion_tokens_details": null
+   },
+   "elapsed_s": 2.79,
+   "error": null
+  }
+ ]
+}
