@@ -20,7 +20,7 @@
 ## 실패 정보
 
 - 종류: `command_failed`
-- 내용: <user-home>/.magnitude/bin/magnitude models load hf:google/gemma-4-31B-it-qat-q4_0-gguf/gemma-4-31B_q4_0-it.gguf rc=1 Magnitude service is unavailable
+- 내용: <user-home>/.magnitude/bin/magnitude models load hf:google/gemma-4-31B-it-qat-q4_0-gguf/gemma-4-31B_q4_0-it.gguf rc=1 No Magnitude service is running. Run `magnitude serve`, or open the Magnitude desktop app if it's installed.
 
 
 엔진 로그 끝부분:
