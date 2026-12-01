@@ -1,12 +1,12 @@
 {
-  "request_count": 1,
-  "recorded_requests": 1,
+  "request_count": 2,
+  "recorded_requests": 2,
   "planned_requests": 2,
-  "attempted_requests": 1,
+  "attempted_requests": 2,
   "unrecorded_attempts": 0,
-  "unattempted_requests": 1,
-  "request_coverage": 0.5,
-  "run_status": "stopped_on_transport_failure",
+  "unattempted_requests": 0,
+  "request_coverage": 1.0,
+  "run_status": "completed",
   "final_text_complete_requests": 0,
   "planned_correctness_requests": 0,
   "correctness_checked_attempts": 0,
@@ -14,26 +14,42 @@
   "correctness_success_rate_on_attempted_requests": null,
   "correctness_success_rate_on_planned_requests": null,
   "correctness_evaluation_coverage_on_attempted_requests": null,
-  "transport_failures": 1,
-  "truncated_outputs": 0,
+  "transport_failures": 0,
+  "truncated_outputs": 2,
   "correctness_evaluated": 0,
   "correctness_passed": 0,
   "correctness_failed": 0,
   "correctness_incomplete": 0,
   "correctness_transport_errors": 0,
-  "correctness_not_evaluated": 1,
+  "correctness_not_evaluated": 2,
   "metrics": {
     "elapsed_s": {
-      "n": 0
+      "n": 2,
+      "median": 13.6158778705867,
+      "p95": 15.629176752304193,
+      "min": 11.37887911312282,
+      "max": 15.85287662805058
     },
     "ttft_semantic_s": {
-      "n": 0
+      "n": 2,
+      "median": 13.615610253997147,
+      "p95": 15.628944841888732,
+      "min": 11.378571823006496,
+      "max": 15.852648684987798
     },
     "ttft_visible_answer_s": {
-      "n": 0
+      "n": 2,
+      "median": 13.615610253997147,
+      "p95": 15.628944841888732,
+      "min": 11.378571823006496,
+      "max": 15.852648684987798
     },
     "end_to_end_completion_tokens_per_s": {
-      "n": 0
+      "n": 2,
+      "median": 19.323155517249184,
+      "p95": 22.180355601143194,
+      "min": 16.148488757366945,
+      "max": 22.49782227713142
     },
     "engine_reported_decode_tokens_per_s": {
       "n": 0
