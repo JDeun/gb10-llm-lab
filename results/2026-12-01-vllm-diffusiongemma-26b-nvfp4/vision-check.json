@@ -1,0 +1,25 @@
+{
+ "cases": 3,
+ "passed": 0,
+ "errors": 3,
+ "rows": [
+  {
+   "case_id": "solid-red",
+   "expected": "red",
+   "passed": false,
+   "error": "HTTPError: HTTP Error 400: Bad Request"
+  },
+  {
+   "case_id": "split-blue-left",
+   "expected": "left",
+   "passed": false,
+   "error": "HTTPError: HTTP Error 400: Bad Request"
+  },
+  {
+   "case_id": "three-squares",
+   "expected": "3",
+   "passed": false,
+   "error": "HTTPError: HTTP Error 400: Bad Request"
+  }
+ ]
+}
