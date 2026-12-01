@@ -197,8 +197,13 @@ def correctness(case, record):
 
 
 def request_parameters(args, extra):
-    return {"stream": True, "stream_options": {"include_usage": True}, "max_tokens": args.max_tokens,
+    body = {"stream": True, "stream_options": {"include_usage": True}, "max_tokens": args.max_tokens,
             "temperature": args.temperature, **extra}
+    # some servers reject sampling fields outright: vLLM answers 400 for a diffusion model sent
+    # temperature, min_p, seed, min_tokens, logit_bias, bad_words or allowed_token_ids.
+    for name in filter(None, (n.strip() for n in (getattr(args, "omit_params", "") or "").split(","))):
+        body.pop(name, None)
+    return body
 
 
 def request_once(url, model, case, args, extra, secret, event_file, request_id):
@@ -470,6 +475,7 @@ def main(argv=None):
     b.add_argument("--repeats", type=positive_int, default=1)
     b.add_argument("--max-tokens", type=positive_int, default=32)
     b.add_argument("--temperature", type=float, default=0.0)
+    b.add_argument("--omit-params", default="", help="comma-separated request fields to drop (servers that reject them)")
     b.add_argument("--timeout", type=positive_float, default=1200, help="Socket inactivity timeout in seconds, not a total deadline")
     b.add_argument("--api-key-env", help="Read the API key from this environment variable; never log its value")
     b.add_argument("--extra-body", help="JSON object of explicit API parameters; no automatic compatibility fallback")

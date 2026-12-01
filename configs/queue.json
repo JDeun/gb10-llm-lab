@@ -4026,7 +4026,8 @@
     "Vendor benchmarks put it far ahead on internal Korean chat (92.7 vs Qwen3.6-35B 74.5) and ahead on MultiChallenge, while trailing on MMLU-Pro.",
     "reasoning_effort has six levels (none/low/medium/high/xhigh/max); 'none' or enable_thinking=false turns thinking off.",
     "Q4_K_M (19.7 GB). Korean-first candidate for the in-house chatbot use case."
-   ]
+   ],
+   "hold": "llama.cpp loads only the Raon preview architecture (PR #32176); the final Raon-1-mini GGUF needs 736 tensors and our build reads 731"
   },
   {
    "id": "quality-llamacpp-raon1-mini-q4km-nothink",
@@ -4054,7 +4055,8 @@
     "Vendor benchmarks put it far ahead on internal Korean chat (92.7 vs Qwen3.6-35B 74.5) and ahead on MultiChallenge, while trailing on MMLU-Pro.",
     "reasoning_effort has six levels (none/low/medium/high/xhigh/max); 'none' or enable_thinking=false turns thinking off.",
     "Thinking off, to pair with the other nothink runs."
-   ]
+   ],
+   "hold": "llama.cpp loads only the Raon preview architecture (PR #32176); the final Raon-1-mini GGUF needs 736 tensors and our build reads 731"
   },
   {
    "id": "quality-llamacpp-raon1-mini-q4km-effort-medium",
@@ -4082,7 +4084,8 @@
     "Vendor benchmarks put it far ahead on internal Korean chat (92.7 vs Qwen3.6-35B 74.5) and ahead on MultiChallenge, while trailing on MMLU-Pro.",
     "reasoning_effort has six levels (none/low/medium/high/xhigh/max); 'none' or enable_thinking=false turns thinking off.",
     "Middle reasoning effort; Bonsai showed the middle setting can beat both extremes."
-   ]
+   ],
+   "hold": "llama.cpp loads only the Raon preview architecture (PR #32176); the final Raon-1-mini GGUF needs 736 tensors and our build reads 731"
   },
   {
    "id": "vllm-raon1-mini-nvfp4",
@@ -4180,7 +4183,8 @@
     "Reuses the GGUF in the shared Hugging Face cache, so no extra download when it follows another engine's entry for the same file.",
     "Same file as llamacpp/ikllama/inferssd: the engine is the only variable.",
     "2026-12-01: unsloth's UD quant was refused (blk.0.ffn_gate_inp.scale is a tensor Magnitude does not know), so this uses Google's official QAT q4_0 (14.4 GB) instead. The llama.cpp entries keep the unsloth file, so the two are not byte-identical."
-   ]
+   ],
+   "hold": "Magnitude rejects every Gemma 4 GGUF tried (blk.0.ffn_gate_inp.scale), including Google's official QAT build; waiting for Magnitude to add the tensor"
   },
   {
    "id": "magnitude-qwen36-35b-udq4kxl",
@@ -4367,7 +4371,8 @@
    "hf_include": [
     "gemma-4-31B_q4_0-it.gguf"
    ],
-   "start_timeout_s": 21600
+   "start_timeout_s": 21600,
+   "hold": "Magnitude rejects every Gemma 4 GGUF tried (blk.0.ffn_gate_inp.scale), including Google's official QAT build; waiting for Magnitude to add the tensor"
   },
   {
    "id": "vllm-gemma4-31b-qat-w4a16",
@@ -4445,13 +4450,23 @@
     "Google reports >1100 tok/s per user at small batch (H100 FP8); the single-request speed axis is where every combination measured so far is weakest.",
     "Google's own table puts quality below Gemma 4 26B-A4B everywhere (MMLU-Pro 77.6 vs 82.6), so the question is how much speed is bought with how much quality.",
     "NVFP4 (18.9 GB) runs on our vLLM v0.32.0: the registry already maps DiffusionGemmaForBlockDiffusion.",
-    "Full profile: the speed claim is the point, so context, throughput and concurrency all matter."
+    "Full profile: the speed claim is the point, so context, throughput and concurrency all matter.",
+    "2026-12-01: vLLM returns 400 for a diffusion model sent temperature/min_p/seed/min_tokens/logit_bias/bad_words/allowed_token_ids, so those fields are dropped from every request."
    ],
    "concurrency_levels": [
     1,
     4,
     8,
     16
+   ],
+   "omit_params": [
+    "temperature",
+    "min_p",
+    "seed",
+    "min_tokens",
+    "logit_bias",
+    "bad_words",
+    "allowed_token_ids"
    ]
   },
   {
@@ -4480,13 +4495,113 @@
     "Google reports >1100 tok/s per user at small batch (H100 FP8); the single-request speed axis is where every combination measured so far is weakest.",
     "Google's own table puts quality below Gemma 4 26B-A4B everywhere (MMLU-Pro 77.6 vs 82.6), so the question is how much speed is bought with how much quality.",
     "NVFP4 (18.9 GB) runs on our vLLM v0.32.0: the registry already maps DiffusionGemmaForBlockDiffusion.",
-    "Thinking off, to pair with quality-llamacpp-gemma4-26b-nothink (0.905) on the same backbone."
+    "Thinking off, to pair with quality-llamacpp-gemma4-26b-nothink (0.905) on the same backbone.",
+    "2026-12-01: vLLM returns 400 for a diffusion model sent temperature/min_p/seed/min_tokens/logit_bias/bad_words/allowed_token_ids, so those fields are dropped from every request."
    ],
    "extra_body": {
     "chat_template_kwargs": {
      "enable_thinking": false
     }
-   }
+   },
+   "omit_params": [
+    "temperature",
+    "min_p",
+    "seed",
+    "min_tokens",
+    "logit_bias",
+    "bad_words",
+    "allowed_token_ids"
+   ]
+  },
+  {
+   "id": "llamacpp-raon1-mini-preview-q4km",
+   "engine": "llamacpp",
+   "vision": false,
+   "repository": "KRAFTON/Raon-1-mini-preview-gguf",
+   "hf_include": [
+    "raon-1-mini-preview-Q4_K_M.gguf"
+   ],
+   "size_bytes": 19700000000,
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "llama_args": [
+    "-c",
+    "65536"
+   ],
+   "profile": "standard",
+   "context": [
+    "512",
+    "2k",
+    "8k",
+    "32k",
+    "60k"
+   ],
+   "keep_for": [
+    "llamacpp"
+   ],
+   "notes": [
+    "Raon-1 mini preview (KRAFTON, Apache 2.0): the architecture llama.cpp supports today.",
+    "KRAFTON's table scores the preview 92.9 on their internal Korean chat benchmark, next to 92.7 for the final model, so it stands in for the Korean-quality question.",
+    "The final Raon-1-mini entries stay on hold until llama.cpp reads its tensor layout.",
+    "Default reasoning effort."
+   ]
+  },
+  {
+   "id": "quality-llamacpp-raon1-mini-preview-nothink",
+   "engine": "llamacpp",
+   "vision": false,
+   "repository": "KRAFTON/Raon-1-mini-preview-gguf",
+   "hf_include": [
+    "raon-1-mini-preview-Q4_K_M.gguf"
+   ],
+   "size_bytes": 19700000000,
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "llama_args": [
+    "-c",
+    "65536"
+   ],
+   "profile": "quality",
+   "context": [],
+   "extra_body": {
+    "reasoning_effort": "none"
+   },
+   "notes": [
+    "Raon-1 mini preview (KRAFTON, Apache 2.0): the architecture llama.cpp supports today.",
+    "KRAFTON's table scores the preview 92.9 on their internal Korean chat benchmark, next to 92.7 for the final model, so it stands in for the Korean-quality question.",
+    "The final Raon-1-mini entries stay on hold until llama.cpp reads its tensor layout.",
+    "Thinking off."
+   ]
+  },
+  {
+   "id": "quality-llamacpp-raon1-mini-preview-effort-medium",
+   "engine": "llamacpp",
+   "vision": false,
+   "repository": "KRAFTON/Raon-1-mini-preview-gguf",
+   "hf_include": [
+    "raon-1-mini-preview-Q4_K_M.gguf"
+   ],
+   "size_bytes": 19700000000,
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "llama_args": [
+    "-c",
+    "65536"
+   ],
+   "profile": "quality",
+   "context": [],
+   "extra_body": {
+    "reasoning_effort": "medium"
+   },
+   "notes": [
+    "Raon-1 mini preview (KRAFTON, Apache 2.0): the architecture llama.cpp supports today.",
+    "KRAFTON's table scores the preview 92.9 on their internal Korean chat benchmark, next to 92.7 for the final model, so it stands in for the Korean-quality question.",
+    "The final Raon-1-mini entries stay on hold until llama.cpp reads its tensor layout.",
+    "Middle effort: on Bonsai and Inkling the middle setting beat both extremes."
+   ]
   }
  ],
  "excluded": [
