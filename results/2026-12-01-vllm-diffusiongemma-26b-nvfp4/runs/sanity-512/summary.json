@@ -1,39 +1,55 @@
 {
-  "request_count": 1,
-  "recorded_requests": 1,
+  "request_count": 12,
+  "recorded_requests": 12,
   "planned_requests": 12,
-  "attempted_requests": 1,
+  "attempted_requests": 12,
   "unrecorded_attempts": 0,
-  "unattempted_requests": 11,
-  "request_coverage": 0.08333333333333333,
-  "run_status": "stopped_on_transport_failure",
-  "final_text_complete_requests": 0,
+  "unattempted_requests": 0,
+  "request_coverage": 1.0,
+  "run_status": "completed",
+  "final_text_complete_requests": 12,
   "planned_correctness_requests": 12,
-  "correctness_checked_attempts": 1,
-  "correctness_accuracy_on_completed_answers": null,
+  "correctness_checked_attempts": 12,
+  "correctness_accuracy_on_completed_answers": 0.0,
   "correctness_success_rate_on_attempted_requests": 0.0,
   "correctness_success_rate_on_planned_requests": 0.0,
-  "correctness_evaluation_coverage_on_attempted_requests": 0.0,
-  "transport_failures": 1,
+  "correctness_evaluation_coverage_on_attempted_requests": 1.0,
+  "transport_failures": 0,
   "truncated_outputs": 0,
-  "correctness_evaluated": 0,
+  "correctness_evaluated": 12,
   "correctness_passed": 0,
-  "correctness_failed": 0,
+  "correctness_failed": 12,
   "correctness_incomplete": 0,
-  "correctness_transport_errors": 1,
+  "correctness_transport_errors": 0,
   "correctness_not_evaluated": 0,
   "metrics": {
     "elapsed_s": {
-      "n": 0
+      "n": 12,
+      "median": 0.36552785185631365,
+      "p95": 0.4460102289682254,
+      "min": 0.295652522938326,
+      "max": 0.44855635496787727
     },
     "ttft_semantic_s": {
-      "n": 0
+      "n": 12,
+      "median": 0.36534194147679955,
+      "p95": 0.4458484459319152,
+      "min": 0.2954867898952216,
+      "max": 0.4483759328722954
     },
     "ttft_visible_answer_s": {
-      "n": 0
+      "n": 12,
+      "median": 0.36534194147679955,
+      "p95": 0.4458484459319152,
+      "min": 0.2954867898952216,
+      "max": 0.4483759328722954
     },
     "end_to_end_completion_tokens_per_s": {
-      "n": 0
+      "n": 12,
+      "median": 22.481962993016218,
+      "p95": 51.303751098978765,
+      "min": 19.033239192352124,
+      "max": 54.06293852254893
     },
     "engine_reported_decode_tokens_per_s": {
       "n": 0
