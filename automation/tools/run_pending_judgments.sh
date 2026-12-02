@@ -3,7 +3,7 @@
 # Codex has a daily usage limit; when it is hit the tool writes a summary with judgments=0, so those
 # empty files are removed and the bundle is simply picked up again on the next run.
 set -u
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 REF=${REF:-results/2026-11-16-sweep-vllm-qwen36-mtp-conc16}
 for answers in results/*/runs/quality-open-ko/results.jsonl; do
   bundle=$(basename "$(dirname "$(dirname "$(dirname "$answers")")")")
