@@ -1,0 +1,19 @@
+{
+  "note": "정성 리그전 결선 명단. 모델별로 객관 점수가 가장 좋았던 설정 하나씩, 엔진 비교를 위해 같은 모델의 다른 엔진은 남깁니다.",
+  "reference_carried_over": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
+  "question_set": "open-ko (12문항)",
+  "finalists": [
+    {"bundle": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4", "model": "Qwen3.8-Flash-Next IQ3_S", "engine": "Strata", "obj": 0.926, "why": "객관 1위, 기준 대비 승률 0.833"},
+    {"bundle": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0", "model": "Gemma 4 31B QAT", "engine": "llama.cpp", "obj": 0.925, "why": "dense 31B 최고점"},
+    {"bundle": "2026-12-01-ikllama-gemma4-31b-qat-q4_0", "model": "Gemma 4 31B QAT", "engine": "ik_llama.cpp", "obj": 0.920, "why": "같은 모델 엔진 대조"},
+    {"bundle": "2026-11-26-quality-llamacpp-gemma4-26b-nothink", "model": "Gemma 4 26B-A4B", "engine": "llama.cpp", "obj": 0.905, "why": "생각 끔이 최적인 사례"},
+    {"bundle": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched", "model": "Qwen3.8-27B NVFP4", "engine": "vLLM", "obj": 0.890, "why": "사내 납품 기준 모델"},
+    {"bundle": "2026-11-16-sweep-vllm-qwen36-nothink", "model": "Qwen3.6-35B-A3B NVFP4", "engine": "vLLM", "obj": 0.889, "why": "동시 처리량 1위 후보"},
+    {"bundle": "2026-11-17-strata-qwen36-35b-udq4kxl", "model": "Qwen3.6-35B-A3B", "engine": "Strata", "obj": 0.874, "why": "같은 모델 엔진 대조"},
+    {"bundle": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium", "model": "Ternary-Bonsai-2-27B", "engine": "llama.cpp", "obj": 0.881, "why": "3진 압축 6GB"},
+    {"bundle": "2026-11-19-ikllama-gpt-oss-120b-mxfp4", "model": "gpt-oss-120b MXFP4", "engine": "ik_llama.cpp", "obj": 0.873, "why": "코드·툴 최고"},
+    {"bundle": "2026-12-01-quality-llamacpp-inkling2mini-effort05", "model": "Inkling 2 Mini", "engine": "llama.cpp", "obj": 0.872, "why": "정성 승률 1위 0.854"},
+    {"bundle": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium", "model": "Raon-1-mini preview", "engine": "llama.cpp", "obj": 0.864, "why": "한국어 소형 강세"},
+    {"bundle": "2026-11-16-sweep-vllm-qwen36-mtp-conc16", "model": "Qwen3.6-35B-A3B NVFP4 MTP", "engine": "vLLM", "obj": 0.802, "why": "기존 기준 모델, 대진 9개 이월"}
+  ]
+}
