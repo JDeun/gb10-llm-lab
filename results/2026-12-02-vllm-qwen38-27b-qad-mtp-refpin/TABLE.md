@@ -1,0 +1,31 @@
+| part | attempted/planned | complete | correct/graded | truncated | prompt tok (med) | TTFT s (med) | TTFT cold s (max, no cache reuse) | prefill tok/s (engine) | decode tok/s (engine) | e2e tok/s | errors |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| capacity-cap1 | 1/1 | 0 | - | 1 | 210 | 0.18 | None | None | None | 5.61 | - |
+| capacity-cap16 | 1/1 | 0 | - | 1 | 210 | 0.53 | None | None | None | 8.48 | - |
+| capacity-cap256 | 1/1 | 0 | - | 1 | 210 | 0.16 | None | None | None | 10.27 | - |
+| capacity-cap64 | 1/1 | 0 | - | 1 | 210 | 0.16 | None | None | None | 10.19 | - |
+| concurrency1-client1 | 2/2 | 0 | - | 2 | 210 | 0.16 | None | None | None | 10.26 | - |
+| concurrency4-client1 | 2/2 | 0 | - | 2 | 210 | 0.49 | None | None | None | 9.06 | - |
+| concurrency4-client2 | 2/2 | 0 | - | 2 | 210 | 0.49 | None | None | None | 9.06 | - |
+| concurrency4-client3 | 2/2 | 0 | - | 2 | 210 | 0.48 | None | None | None | 9.06 | - |
+| concurrency4-client4 | 2/2 | 0 | - | 2 | 210 | 0.47 | None | None | None | 9.07 | - |
+| concurrency8-client1 | 2/2 | 0 | - | 2 | 210 | 0.71 | None | None | None | 7.86 | - |
+| concurrency8-client2 | 2/2 | 0 | - | 2 | 210 | 0.69 | None | None | None | 7.87 | - |
+| concurrency8-client3 | 2/2 | 0 | - | 2 | 210 | 0.56 | None | None | None | 7.88 | - |
+| concurrency8-client4 | 2/2 | 0 | - | 2 | 210 | 0.71 | None | None | None | 7.86 | - |
+| concurrency8-client5 | 2/2 | 0 | - | 2 | 210 | 0.69 | None | None | None | 7.86 | - |
+| concurrency8-client6 | 2/2 | 0 | - | 2 | 210 | 0.69 | None | None | None | 7.87 | - |
+| concurrency8-client7 | 2/2 | 0 | - | 2 | 210 | 0.69 | None | None | None | 7.87 | - |
+| concurrency8-client8 | 2/2 | 0 | - | 2 | 210 | 0.69 | None | None | None | 7.87 | - |
+| context-2k | 3/3 | 3 | 3/3 | 0 | 2906 | 1.05 | None | None | None | 8.54 | - |
+| context-32k | 3/3 | 3 | 3/3 | 0 | 44945 | 1.21 | None | None | None | 8.3 | - |
+| context-512 | 3/3 | 3 | 3/3 | 0 | 805 | 0.37 | None | None | None | 9.82 | - |
+| context-60k | 3/3 | 3 | 3/3 | 0 | 82071 | 2.18 | None | None | None | 7.26 | - |
+| context-8k | 3/3 | 3 | 3/3 | 0 | 11311 | 0.76 | None | None | None | 9.06 | - |
+| quality-gsm8k | 100/100 | 100 | 97/100 | 0 | 124 | None | None | None | None | None | - |
+| quality-hrm8k-gsm8k | 100/100 | 100 | 96/100 | 0 | 140 | None | None | None | None | None | - |
+| quality-mmlu-pro | 140/140 | 124 | 109/124 | 15 | 227 | None | None | None | None | None | - |
+| sanity-512 | 12/12 | 12 | 12/12 | 0 | 86 | 0.23 | None | None | None | 10.16 | - |
+| throughput-1 | 1/1 | 0 | - | 1 | 210 | 0.16 | None | None | None | 10.23 | - |
+| throughput-2 | 1/1 | 0 | - | 1 | 210 | 0.16 | None | None | None | 10.25 | - |
+| throughput-3 | 1/1 | 0 | - | 1 | 210 | 0.16 | None | None | None | 10.26 | - |
