@@ -3,133 +3,140 @@
     {
       "bundle": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
       "label": "llamacpp-inkling2mini-effort05",
-      "strength": 3.233,
+      "strength": 3.334,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
       "label": "strata-qwen38fn-iq3s-kvq4",
-      "strength": 2.7599,
+      "strength": 2.8461,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-11-16-sweep-strata-qwen38fn-iq3s-quality",
       "label": "strata-qwen38fn-iq3s-quality",
-      "strength": 2.0975,
+      "strength": 2.163,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
       "label": "llamacpp-raon1-mini-preview-effort-medium",
-      "strength": 1.6559,
+      "strength": 1.7077,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-12-01-llamacpp-raon1-mini-preview-q4km",
       "label": "llamacpp-raon1-mini-preview-q4km",
-      "strength": 1.4861,
+      "strength": 1.5325,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-12-02-quality-llamacpp-raon1-mini-preview-nothink",
       "label": "llamacpp-raon1-mini-preview-nothink",
-      "strength": 1.3405,
+      "strength": 1.3824,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-11-17-quality-vllm-qwen38-27b-fp8",
       "label": "vllm-qwen38-27b-fp8",
-      "strength": 0.92,
+      "strength": 0.9487,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-11-16-sweep-vllm-qwen36-kvauto",
       "label": "vllm-qwen36-kvauto",
-      "strength": 0.8425,
+      "strength": 0.8688,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
       "label": "llamacpp-gemma4-26b-nothink",
-      "strength": 0.7728,
+      "strength": 0.7969,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-11-18-quality-vllm-gemma4-26b-a4b",
       "label": "vllm-gemma4-26b-a4b",
-      "strength": 0.6,
+      "strength": 0.6187,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-11-24-quality-prism-bonsai2-27b-ternary-ptq1_0-effort-medium",
       "label": "prism-bonsai2-27b-ternary-ptq1_0-effort-medium",
-      "strength": 0.552,
+      "strength": 0.5692,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
       "label": "llamacpp-gemma4-31b-qat-q4_0",
-      "strength": 0.552,
+      "strength": 0.5692,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
       "label": "vllm-qwen36-mtp-conc16",
-      "strength": 0.552,
-      "judgments": 432,
-      "opponents": 18
+      "strength": 0.5692,
+      "judgments": 456,
+      "opponents": 19
+    },
+    {
+      "bundle": "2026-11-17-ikllama-gemma4-26b-udq4kxl",
+      "label": "ikllama-gemma4-26b-udq4kxl",
+      "strength": 0.4066,
+      "judgments": 24,
+      "opponents": 1
     },
     {
       "bundle": "2026-11-17-strata-qwen36-35b-udq4kxl",
       "label": "strata-qwen36-35b-udq4kxl",
-      "strength": 0.3943,
+      "strength": 0.4066,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-11-16-sweep-vllm-qwen36-nothink",
       "label": "vllm-qwen36-nothink",
-      "strength": 0.3616,
+      "strength": 0.3729,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-12-01-vllm-diffusiongemma-26b-nvfp4",
       "label": "vllm-diffusiongemma-26b-nvfp4",
-      "strength": 0.3312,
+      "strength": 0.3415,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
       "label": "vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
-      "strength": 0.276,
+      "strength": 0.2846,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-11-19-quality-vllm-gpt-oss-120b",
       "label": "vllm-gpt-oss-120b",
-      "strength": 0.1453,
+      "strength": 0.1498,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-11-17-quality-vllm-kr-exaone-4.5-33b-awq",
       "label": "vllm-kr-exaone-4.5-33b-awq",
-      "strength": 0.1274,
+      "strength": 0.1314,
       "judgments": 24,
       "opponents": 1
     }
@@ -175,6 +182,12 @@
       "row": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
       "col": "2026-11-16-sweep-vllm-qwen36-nothink",
       "win_rate": 0.6042,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
+      "col": "2026-11-17-ikllama-gemma4-26b-udq4kxl",
+      "win_rate": 0.5833,
       "n": 24
     },
     {
@@ -268,6 +281,12 @@
       "n": 24
     },
     {
+      "row": "2026-11-17-ikllama-gemma4-26b-udq4kxl",
+      "col": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
+      "win_rate": 0.4167,
+      "n": 24
+    },
+    {
       "row": "2026-11-17-quality-vllm-kr-exaone-4.5-33b-awq",
       "col": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
       "win_rate": 0.1875,
@@ -352,7 +371,7 @@
       "n": 24
     }
   ],
-  "pairs_played": 18,
-  "pairs_possible": 171,
+  "pairs_played": 19,
+  "pairs_possible": 190,
   "groups": 1
 }

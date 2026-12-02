@@ -11,8 +11,12 @@ cd "$(dirname "$0")/../.."
 FINALISTS=${FINALISTS:-configs/league-finalists.json}
 WORKERS=${WORKERS:-3}
 
-mapfile -t BUNDLES < <(python3 -c "
-import json, sys
+# macOS ships bash 3.2, which has no `mapfile` — read the list the portable way.
+BUNDLES=()
+while IFS= read -r line; do
+  [ -n "$line" ] && BUNDLES+=("$line")
+done < <(python3 -c "
+import json
 spec = json.load(open('$FINALISTS'))
 for entry in spec['finalists']:
     print(entry['bundle'])
