@@ -14,7 +14,7 @@
   "storage_model": "BG7 KIOXIA 1024GB",
   "storage_path": "<user-home>/.",
   "filesystem": "ext4",
-  "available_storage_bytes": 590887645184,
+  "available_storage_bytes": 551947550720,
   "power_profile": "default (not changed)",
   "ambient_temperature_c": null
  },
@@ -82,6 +82,7 @@
   "Google reports >1100 tok/s per user at small batch (H100 FP8); the single-request speed axis is where every combination measured so far is weakest.",
   "Google's own table puts quality below Gemma 4 26B-A4B everywhere (MMLU-Pro 77.6 vs 82.6), so the question is how much speed is bought with how much quality.",
   "NVFP4 (18.9 GB) runs on our vLLM v0.32.0: the registry already maps DiffusionGemmaForBlockDiffusion.",
-  "Full profile: the speed claim is the point, so context, throughput and concurrency all matter."
+  "Full profile: the speed claim is the point, so context, throughput and concurrency all matter.",
+  "2026-12-01: vLLM returns 400 for a diffusion model sent temperature/min_p/seed/min_tokens/logit_bias/bad_words/allowed_token_ids, so those fields are dropped from every request."
  ]
 }

@@ -20,18 +20,18 @@
 
 | part | attempted/planned | complete | correct/graded | truncated | prompt tok (med) | TTFT s (med) | TTFT cold s (max, no cache reuse) | prefill tok/s (engine) | decode tok/s (engine) | e2e tok/s | errors |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| quality-gsm8k | 100/100 | 0 | 0/0 | 0 | None | None | None | None | None | None | HTTPError: HTTP Error 400: Bad Request |
-| quality-hrm8k-gsm8k | 100/100 | 0 | 0/0 | 0 | None | None | None | None | None | None | HTTPError: HTTP Error 400: Bad Request |
-| quality-humaneval | 164/164 | 0 | 0/0 | 0 | None | None | None | None | None | None | HTTPError: HTTP Error 400: Bad Request |
-| quality-kmmlu | 100/100 | 0 | 0/0 | 0 | None | None | None | None | None | None | HTTPError: HTTP Error 400: Bad Request |
-| quality-mmlu-pro | 140/140 | 0 | 0/0 | 0 | None | None | None | None | None | None | HTTPError: HTTP Error 400: Bad Request |
-| quality-open-ko | 12/12 | 0 | 0/0 | 0 | None | None | None | None | None | None | HTTPError: HTTP Error 400: Bad Request |
+| quality-gsm8k | 100/100 | 100 | 96/100 | 0 | 82 | None | None | None | None | None | - |
+| quality-hrm8k-gsm8k | 100/100 | 100 | 93/100 | 0 | 100 | None | None | None | None | None | - |
+| quality-humaneval | 164/164 | 164 | 156/164 | 0 | 156 | None | None | None | None | None | - |
+| quality-kmmlu | 100/100 | 100 | 63/100 | 0 | 147 | None | None | None | None | None | - |
+| quality-mmlu-pro | 140/140 | 140 | 117/140 | 0 | 188 | None | None | None | None | None | - |
+| quality-open-ko | 12/12 | 12 | - | 0 | 58 | None | None | None | None | None | - |
 
-- 품질 `gsm8k-subset-zeroshot`: 정답 0/100, 잘림 0, 평균 출력 0.0 토큰
-- 품질 `hrm8k-gsm8k-subset-zeroshot`: 정답 0/100, 잘림 0, 평균 출력 0.0 토큰
-- 품질 `humaneval-subset-zeroshot`: 정답 0/164, 잘림 0, 평균 출력 0.0 토큰
-- 품질 `kmmlu-subset-zeroshot`: 정답 0/100, 잘림 0, 평균 출력 0.0 토큰
-- 품질 `mmlu-pro-subset-zeroshot`: 정답 0/140, 잘림 0, 평균 출력 0.0 토큰
-- 품질 `open-ko-subset-zeroshot`: 정답 0/12, 잘림 0, 평균 출력 0.0 토큰
+- 품질 `gsm8k-subset-zeroshot`: 정답 96/100, 잘림 0, 평균 출력 233.6 토큰
+- 품질 `hrm8k-gsm8k-subset-zeroshot`: 정답 93/100, 잘림 0, 평균 출력 212.9 토큰
+- 품질 `humaneval-subset-zeroshot`: 정답 156/164, 잘림 0, 평균 출력 259.3 토큰
+- 품질 `kmmlu-subset-zeroshot`: 정답 63/100, 잘림 0, 평균 출력 325.3 토큰
+- 품질 `mmlu-pro-subset-zeroshot`: 정답 117/140, 잘림 0, 평균 출력 522.4 토큰
+- 품질 `open-ko-subset-zeroshot`: 정답 0/0, 잘림 0, 평균 출력 522.8 토큰
 
 측정이 끝난 모델 파일은 결과 커밋 후 디스크 확보를 위해 삭제합니다.

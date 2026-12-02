@@ -1,5 +1,5 @@
 {
-  "captured_utc": "2026-12-01T05:08:37.431766+00:00",
+  "captured_utc": "2026-12-01T13:55:22.923499+00:00",
   "scope": "benchmark_client_host",
   "inference_server_is_this_host": null,
   "platform": {
@@ -10,31 +10,31 @@
     "logical_cpus": 20
   },
   "memory": {
-    "timestamp_utc": "2026-12-01T05:08:37.431971+00:00",
-    "monotonic_s": 1644040.797062521,
+    "timestamp_utc": "2026-12-01T13:55:22.923709+00:00",
+    "monotonic_s": 1675646.288800404,
     "scope": "whole_system_not_model_process",
     "host_scope": "benchmark_client_host",
     "meminfo_kib": {
       "MemTotal": 127533208,
-      "MemAvailable": 43665672,
-      "Cached": 24307588,
+      "MemAvailable": 41412480,
+      "Cached": 33198768,
       "SwapTotal": 16777212,
-      "SwapFree": 16190736,
-      "Dirty": 20948,
+      "SwapFree": 16188936,
+      "Dirty": 11488,
       "Writeback": 0
     },
     "vmstat_counters": {
-      "pswpin": 7781892,
-      "pswpout": 13553899,
-      "pgmajfault": 9371378,
+      "pswpin": 7907068,
+      "pswpout": 13797835,
+      "pgmajfault": 9462592,
       "oom_kill": 28
     },
-    "io_pressure": "some avg10=0.41 avg60=0.70 avg300=0.73 total=4944785476\nfull avg10=0.41 avg60=0.70 avg300=0.72 total=3669340190",
+    "io_pressure": "some avg10=0.00 avg60=0.26 avg300=0.70 total=4968310898\nfull avg10=0.00 avg60=0.26 avg300=0.70 total=3692721007",
     "disk_counters": {
       "nvme0n1": {
-        "read_bytes": 9638441682944,
-        "write_bytes": 4474007929856,
-        "io_ms": 23467701
+        "read_bytes": 9641827096576,
+        "write_bytes": 4616539345920,
+        "io_ms": 23671371
       },
       "nvme0n1p1": {
         "read_bytes": 14645248,
@@ -47,9 +47,9 @@
         "io_ms": 13
       },
       "nvme0n1p3": {
-        "read_bytes": 9638419095552,
-        "write_bytes": 4474007928832,
-        "io_ms": 84416905
+        "read_bytes": 9641804509184,
+        "write_bytes": 4616539344896,
+        "io_ms": 84628979
       }
     }
   },
@@ -65,7 +65,7 @@
   "disk": {
     "checked_path": "<user-home>/llm/tools",
     "total_bytes": 992716673024,
-    "free_bytes": 590885539840
+    "free_bytes": 551935819776
   },
   "versions": {
     "cuda_compiler": {
@@ -85,7 +85,7 @@
   "gpu": {
     "available": true,
     "returncode": 0,
-    "output": "NVIDIA GB10, 580.178.04, 10.32, 45"
+    "output": "NVIDIA GB10, 580.178.04, 48.91, 60"
   },
   "notes": [
     "This inventory and telemetry describe the client host; the inference server may be elsewhere.",
