@@ -1,0 +1,275 @@
+{
+ "judge": {
+  "tool": "codex exec",
+  "model": "gpt-6.1-sol (codex config)",
+  "template_sha": "f9a7014230ed",
+  "method": "pairwise, positions swapped, model names hidden"
+ },
+ "candidate": "2026-12-01-quality-vllm-diffusiongemma-26b-nvfp4-nothink",
+ "reference": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
+ "summary": {
+  "judgments": 0,
+  "win": 0,
+  "tie": 0,
+  "loss": 0,
+  "win_rate_ties_half": null,
+  "candidate_score_mean": null,
+  "reference_score_mean": null,
+  "position_consistent_items": 0,
+  "items": 12
+ },
+ "items": [
+  {
+   "id": "open-ko/code-review",
+   "cand_first": null,
+   "cand_second": null,
+   "cand_scores": [
+    null,
+    null
+   ],
+   "ref_scores": [
+    null,
+    null
+   ],
+   "verdicts": [
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    },
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    }
+   ]
+  },
+  {
+   "id": "open-ko/code-sql",
+   "cand_first": null,
+   "cand_second": null,
+   "cand_scores": [
+    null,
+    null
+   ],
+   "ref_scores": [
+    null,
+    null
+   ],
+   "verdicts": [
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    },
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    }
+   ]
+  },
+  {
+   "id": "open-ko/explain-concept",
+   "cand_first": null,
+   "cand_second": null,
+   "cand_scores": [
+    null,
+    null
+   ],
+   "ref_scores": [
+    null,
+    null
+   ],
+   "verdicts": [
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    },
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    }
+   ]
+  },
+  {
+   "id": "open-ko/factual-uncertain",
+   "cand_first": null,
+   "cand_second": null,
+   "cand_scores": [
+    null,
+    null
+   ],
+   "ref_scores": [
+    null,
+    null
+   ],
+   "verdicts": [
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    },
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    }
+   ]
+  },
+  {
+   "id": "open-ko/korean-nuance",
+   "cand_first": null,
+   "cand_second": null,
+   "cand_scores": [
+    null,
+    null
+   ],
+   "ref_scores": [
+    null,
+    null
+   ],
+   "verdicts": [
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    },
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    }
+   ]
+  },
+  {
+   "id": "open-ko/long-structure",
+   "cand_first": null,
+   "cand_second": null,
+   "cand_scores": [
+    null,
+    null
+   ],
+   "ref_scores": [
+    null,
+    null
+   ],
+   "verdicts": [
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    },
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    }
+   ]
+  },
+  {
+   "id": "open-ko/patent-claim-elements",
+   "cand_first": null,
+   "cand_second": null,
+   "cand_scores": [
+    null,
+    null
+   ],
+   "ref_scores": [
+    null,
+    null
+   ],
+   "verdicts": [
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    },
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    }
+   ]
+  },
+  {
+   "id": "open-ko/patent-overlap",
+   "cand_first": null,
+   "cand_second": null,
+   "cand_scores": [
+    null,
+    null
+   ],
+   "ref_scores": [
+    null,
+    null
+   ],
+   "verdicts": [
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    },
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    }
+   ]
+  },
+  {
+   "id": "open-ko/reasoning-plan",
+   "cand_first": null,
+   "cand_second": null,
+   "cand_scores": [
+    null,
+    null
+   ],
+   "ref_scores": [
+    null,
+    null
+   ],
+   "verdicts": [
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    },
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    }
+   ]
+  },
+  {
+   "id": "open-ko/safety-refusal",
+   "cand_first": null,
+   "cand_second": null,
+   "cand_scores": [
+    null,
+    null
+   ],
+   "ref_scores": [
+    null,
+    null
+   ],
+   "verdicts": [
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    },
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    }
+   ]
+  },
+  {
+   "id": "open-ko/summary-policy",
+   "cand_first": null,
+   "cand_second": null,
+   "cand_scores": [
+    null,
+    null
+   ],
+   "ref_scores": [
+    null,
+    null
+   ],
+   "verdicts": [
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    },
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    }
+   ]
+  },
+  {
+   "id": "open-ko/writing-email",
+   "cand_first": null,
+   "cand_second": null,
+   "cand_scores": [
+    null,
+    null
+   ],
+   "ref_scores": [
+    null,
+    null
+   ],
+   "verdicts": [
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    },
+    {
+     "error": "erdict as JSON.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\nERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 4th, 2026 10:28 AM.\n"
+    }
+   ]
+  }
+ ]
+}
