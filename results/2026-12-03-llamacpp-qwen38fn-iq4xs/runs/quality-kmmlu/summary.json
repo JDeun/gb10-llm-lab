@@ -1,0 +1,17 @@
+{
+ "set": "kmmlu",
+ "label": "kmmlu-subset-zeroshot",
+ "planned_requests": 100,
+ "attempted_requests": 100,
+ "final_text_complete_requests": 52,
+ "truncated_outputs": 48,
+ "transport_failures": 0,
+ "planned_correctness_requests": 100,
+ "correctness_evaluated": 52,
+ "correctness_passed": 48,
+ "accuracy_on_attempted": 0.48,
+ "accuracy_on_completed": 0.9231,
+ "completion_tokens_mean": 2475.9,
+ "wall_s": 3448.3,
+ "metrics": {}
+}
