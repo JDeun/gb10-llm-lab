@@ -91,6 +91,32 @@ LiteLLM 기반이라 `--agent-llm`(평가 대상)과 `--user-llm`(사용자 시�
 
 구버전 `sierra-research/tau-bench` 는 2026-03-18 이후 멈췄다. 2.0 을 쓴다.
 
+### 4. Terminal-Bench — 실제 셸에서의 장기 작업
+
+| | |
+|---|---|
+| 라이선스 | Apache-2.0 |
+| 상태 | 2026-12-02 갱신 · 1,179 ⭐ (실행기 Harbor 는 2026-12-03 · 7,679 ⭐) |
+| 요구 | `uv` · Docker |
+| 연결 | LiteLLM 모델 문자열. τ-bench 와 같은 방식으로 로컬 엔드포인트를 붙인다 |
+
+Harbor 프레임워크 위에서 돌고 **기본 실행이 로컬 Docker** 다. `--env modal|daytona` 는 클라우드
+옵션이지 필수가 아니므로 GB10 에서 오프라인으로 돌아간다.
+
+왜 더 필요한가. BFCL 은 함수 호출 구조의 정밀도를, τ-bench 는 대화형 과제 완수를 잰다.
+**실제 셸에서 여러 단계를 밟아 일을 끝내는 능력**은 둘 다 재지 않는다. 그 자리를 메운다.
+
+4.0 은 새 문항 묶음이 아니라 정비 판이다 — 과제별 자원(시간·CPU·메모리)을 재조정하고,
+포화된 과제를 덜어냈다. 과제 수는 출처마다 66개와 74개로 갈리므로 설치 후 직접 센다.
+
+> **주의 세 가지.**
+> 1. README 가 먼저 `--agent oracle` 을 5회 돌려 샌드박스가 정상인지 확인하라고 지시한다.
+>    건너뛰면 실패가 모델 탓인지 환경 탓인지 못 가린다.
+> 2. **에이전트와 모델을 함께 잰다.** `--agent claude-code` 는 외부 API 가 필요하므로 우리
+>    비교에는 Harbor 기본 에이전트를 고정해 쓰고, 그 이름을 결과에 같이 적는다.
+> 3. 과제 컨테이너가 패키지를 내려받는다. 주간 500 GB 예산에 잡히지 않는 트래픽이므로
+>    첫 실행에서 양을 재고 넘어간다.
+
 ## 폐기
 
 ### LogicKor — 쓸 수 없다
@@ -105,6 +131,15 @@ MT-Bench 한국어판이고 분야별 점수가 나와서 후보 1순위였으�
 포화됐다는 평도 있다. 2026년 논문들이 아직 쓰고는 있다.
 
 → **한국어 자유 서술의 분야별 평가는 대체재 없이 공백으로 남는다.**
+
+### Artificial Analysis 계열 — 우리가 돌릴 수 없다
+
+Amazon 이 Ergo 발표에서 인용한 AutomationBench-AA · AA-Briefcase · GDPval-AA 다.
+셋 다 Artificial Analysis 가 직접 운영하고 **과제 집합이 비공개 홀드아웃**이다. 남의 리더보드에
+실린 점수를 인용할 수는 있어도 우리 조합을 같은 조건으로 올릴 방법이 없다.
+
+(AutomationBench-AA 는 Zapier 가 만들고 AA 가 독립 실행한다. GDPval-AA 는 OpenAI GDPval
+데이터셋의 AA 판이다. 순위는 조회 시점마다 달라 보였으므로 수치는 인용하지 않는다.)
 
 ### 자작 세트
 
@@ -138,12 +173,17 @@ MT-Bench 한국어판이고 분야별 점수가 나와서 후보 1순위였으�
    주간 500 GB 예산이 12-03 기준 464 GB 차 있다. 12-09 17시경 여유가 312 GB 로 회복된다.
    open-ko 30문항 재측정과 **한 번에 묶어 1회 패스로** 돌린다.
 4. τ-bench 2.0 은 1~3 이 끝난 뒤 상위 3~4개 조합에만.
+5. **Terminal-Bench 는 `uv` 설치가 선행 조건**이다(τ-bench 와 공유). oracle 5회 → 기본 에이전트로
+   1개 조합 스모크 → 그 다음 결선. 컨테이너 다운로드량을 먼저 잰다.
 
 ## 출처
 
 - lm-evaluation-harness — <https://github.com/EleutherAI/lm-evaluation-harness>
 - BFCL / Gorilla — <https://github.com/ShishirPatil/gorilla>
 - τ-bench 2.0 — <https://github.com/sierra-research/tau2-bench>
+- Terminal-Bench — <https://github.com/harbor-framework/terminal-bench>
+- Harbor (Terminal-Bench 실행기) — <https://github.com/harbor-framework/harbor>
+- Artificial Analysis 평가 — <https://artificialanalysis.ai/evaluations/automationbench-aa>
 - RULER — <https://github.com/NVIDIA/RULER>
 - HELMET — <https://github.com/princeton-nlp/HELMET> · 논문 <https://arxiv.org/pdf/2410.02694v2>
 - LogicKor — <https://github.com/instructkr/LogicKor>
