@@ -1,0 +1,151 @@
+# 표준 벤치마크 도입 조사 (2026-12-03)
+
+자작 평가 세트를 표준 벤치마크로 바꾸기 위한 조사 기록이다. 저장소 메타데이터와 README 는
+2026-12-03 에 직접 조회했다.
+
+## 왜 바꾸는가
+
+1. **자작 세트는 비교 불가능하다.** `tools-ko` 12문항은 결선 12조합 전원이 12/12 를 받았다.
+   문항이 쉬웠다는 뜻이고, 이 숫자로는 아무것도 못 고른다.
+2. **공개 수치와 나란히 놓을 수 없다.** 우리 KMMLU 0.71 이 표준 lm-eval-harness 로는 0.56 이다.
+   채점 방식이 달라서인데, 표준 하네스를 쓰면 이 간극 자체가 사라진다.
+3. **객관 세트가 천장에 붙었다.** HumanEval 0.957~0.982, GSM8K 0.95~0.967 로 변별력이 없다.
+
+## 채택
+
+### 1. lm-evaluation-harness — 한 번에 가장 많이 덮는다
+
+| | |
+|---|---|
+| 라이선스 | MIT |
+| 상태 | 2026-11-04 갱신 · 14,572 ⭐ |
+| 연결 | `--model local-chat-completions --model_args base_url=http://127.0.0.1:8000/v1/...` |
+
+227개 태스크 중 우리에게 필요한 것이 이미 들어 있다.
+
+| 태스크 | 쓰임 |
+|---|---|
+| `ifeval` | 지시 준수 (프로그램 검증) |
+| `ruler` | 긴 문맥 13개 과제 |
+| `kmmlu` (default/hard/direct/cot_hard) | 한국어 지식 — 현재 자작 채점 대체 |
+| `haerae` | 한국어 고유 지식 5개 서브태스크 |
+| `click` · `kobest` · `kormedmcqa` | 한국어 추가 |
+| `mmlu_pro` · `gsm8k` · `humaneval` | 현재 쓰는 것과 동일, 표준 채점 |
+
+**RULER 설정.** 토크나이저가 필요하고, 기본 길이는 4096 이다. 길이는
+`--metadata='{"max_seq_lengths":[4096,8192,32768,65536]}'` 로 지정한다. 우리 context 단계
+(512 / 2k / 8k / 32k / 60k)와 그대로 맞물린다.
+
+> **확인이 필요한 제약.** `local-chat-completions` 는 `generate_until` 만 지원하고 logprobs 가
+> 없다. 객관식을 loglikelihood 로 채점하려면 `/v1/completions` 를 쓰는 `local-completions` 가
+> 필요하다. vLLM 은 지원하지만 **llama.cpp · ik_llama · Strata 가 지원하는지는 확인하지
+> 않았다.** 엔진마다 가능한 채점 방식이 다르면 엔진 간 비교가 깨진다. 설치 후 첫 번째로
+> 확인할 항목이다.
+
+### 2. BFCL (Berkeley Function Calling Leaderboard) — `tools-ko` 대체
+
+| | |
+|---|---|
+| 라이선스 | Apache-2.0 |
+| 상태 | 2026-10-17 갱신 · 13,090 ⭐ |
+| 설치 | `pip install bfcl-eval` (PyPI 의 무관한 `bfcl` 패키지와 혼동 주의) |
+| 연결 | `bfcl generate --skip-server-setup` — 이미 떠 있는 OpenAI 호환 서버에 붙는다 |
+
+쓸 카테고리:
+
+- `multi_turn_base` · `multi_turn_miss_func` · `multi_turn_miss_param` · `multi_turn_long_context`
+  — 멀티턴·멀티스텝. **여기가 핵심이다.**
+- `simple_*` · `parallel` · `multiple` · `irrelevance` — 단발 정확도
+- `live_*` — 사용자 기여 문항
+
+**제외할 카테고리:**
+
+- `web_search*` — SerpAPI(외부 유료 서비스) 키가 필요하다.
+- `memory_vector` — 벡터 DB 백엔드가 필요하다. 설치 비용 확인 전까지 보류.
+
+채점은 AST 매칭 + 실행 검증이라 심판이 필요 없다. 다만 한 2026년 논문은 BFCL 이
+*장기 행동이 아니라 호출 구조의 정밀도를 주로 측정한다*고 지적한다. 그래서 멀티턴 과제 완수는
+아래 τ-bench 가 따로 필요하다.
+
+### 3. τ-bench 2.0 (`tau2-bench`) — 한국어 에이전트 평가
+
+| | |
+|---|---|
+| 라이선스 | MIT |
+| 상태 | **2026-12-01 갱신** · 2,565 ⭐ |
+| 요구 | Python ≥3.12 <3.14 · `uv` · LiteLLM |
+
+**한국어 팩이 있다.** `--language` 로 영어·스페인어·포르투갈어·힌디어·중국어·**한국어**를 고른다.
+각 팩이 과제·데이터베이스·발신자 페르소나를 전부 현지화한다. 도메인은 airline · retail ·
+telecom 이고 언어마다 도메인당 50문항이 고정돼 있다.
+
+LiteLLM 기반이라 `--agent-llm`(평가 대상)과 `--user-llm`(사용자 시뮬레이터)을 우리 로컬
+엔드포인트로 돌릴 수 있다.
+
+> **비싸다.** 사용자 시뮬레이터가 LLM 이라 호출이 배로 들고, 실행 편차가 커서 논문들이
+> avg@4(4회 평균)를 쓴다. 12조합 × 4회는 감당이 안 된다. **상위 3~4개 조합에만 2단계로
+> 돌린다.**
+>
+> 또한 2026년 논문 중에는 *LLM 이 연기한 사용자는 실제 사용자의 신뢰할 만한 대리가 아니다*
+> 라고 반박하는 것이 있다. 결과를 절대적으로 읽지 않는다.
+
+구버전 `sierra-research/tau-bench` 는 2026-03-18 이후 멈췄다. 2.0 을 쓴다.
+
+## 폐기
+
+### LogicKor — 쓸 수 없다
+
+| | |
+|---|---|
+| 라이선스 | **없음** |
+| 상태 | **2024-10-17 이후 갱신 없음 (2년 방치)** |
+
+MT-Bench 한국어판이고 분야별 점수가 나와서 후보 1순위였으나, **라이선스가 명시돼 있지 않다.**
+사내 납품 근거 문서의 출처로 쓸 수 없다. 2판이 준비 중이라는 언급이 있었으나 공개되지 않았고,
+포화됐다는 평도 있다. 2026년 논문들이 아직 쓰고는 있다.
+
+→ **한국어 자유 서술의 분야별 평가는 대체재 없이 공백으로 남는다.**
+
+### 자작 세트
+
+`tools-ko`, `open-ko`(30문항) 는 순위 근거에서 내린다. 다만 open-ko 리그전으로 얻은 두 결론은
+유효하므로 남긴다 — 엔진은 품질을 바꾸지 않는다, 객관 점수로 한국어 서술을 대신 잴 수 없다.
+
+## 보류
+
+| 대상 | 이유 |
+|---|---|
+| HELMET (MIT, 2026-09-19) | RULER 가 합성이라 실제 성능을 예측 못 한다는 지적의 답이다. 128k 에서 GPT-4o 가 RULER 93.3 / HELMET 63.8 로 갈린다. 다만 판정이 필요하고 세팅이 무겁다. RULER 를 먼저 돌리고 판단한다. |
+| LongBench-v2 | Long split 이 128K~2M 인데 우리는 최대 65k 를 띄운다. 맞지 않는다. |
+
+## 한국어 공백 — 조사로 확인된 것
+
+| 영역 | 한국어 표준 | 비고 |
+|---|---|---|
+| 지식·추론 | KMMLU · HAE-RAE · CLIcK · KoBEST | 2026-11 KLEAR 논문이 CLIcK · KMMLU-Pro · KMMLU-Redux 가 *대부분 사실 회상만으로 풀린다*고 지적 |
+| 에이전트 | **τ-bench 2.0 한국어 팩** | 있다 |
+| 지시 준수 | **없다** | lm-eval `ifeval/multilingual` 은 카탈루냐어·스페인어뿐. 일본어판(J-tau)은 있으나 한국어 IFEval 은 못 찾았다 |
+| 긴 문맥 | **없다** | RULER 는 영어 합성 |
+| 자유 서술 분야별 | **없다** | LogicKor 가 유일했으나 라이선스 문제로 폐기 |
+
+## 다음에 할 일
+
+1. **GB10 에 lm-eval-harness + BFCL 설치, 1개 조합으로 스모크 테스트.**
+   여기서 엔진별 `local-completions`(loglikelihood) 지원 여부가 확정된다. 이게 갈리면
+   엔진 간 비교 설계를 바꿔야 하므로 가장 먼저 한다.
+2. 되는 세트만 추려 큐 항목 스키마에 반영한다.
+3. **결선 12조합 재측정은 2026-12-09 이후.** 전부 가중치 재다운로드가 필요하고(약 298 GB),
+   주간 500 GB 예산이 12-03 기준 464 GB 차 있다. 12-09 17시경 여유가 312 GB 로 회복된다.
+   open-ko 30문항 재측정과 **한 번에 묶어 1회 패스로** 돌린다.
+4. τ-bench 2.0 은 1~3 이 끝난 뒤 상위 3~4개 조합에만.
+
+## 출처
+
+- lm-evaluation-harness — <https://github.com/EleutherAI/lm-evaluation-harness>
+- BFCL / Gorilla — <https://github.com/ShishirPatil/gorilla>
+- τ-bench 2.0 — <https://github.com/sierra-research/tau2-bench>
+- RULER — <https://github.com/NVIDIA/RULER>
+- HELMET — <https://github.com/princeton-nlp/HELMET> · 논문 <https://arxiv.org/pdf/2410.02694v2>
+- LogicKor — <https://github.com/instructkr/LogicKor>
+- KLEAR (한국어 벤치마크 비판) — <https://arxiv.org/pdf/2611.09223>
+- J-tau (일본어 현지화 선례) — <https://arxiv.org/pdf/2610.19638>
