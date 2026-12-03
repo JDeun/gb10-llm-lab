@@ -694,7 +694,11 @@
     "-c",
     "32768"
    ],
-   "license_class": "free"
+   "license_class": "free",
+   "hold": "주간 다운로드 예산 대기: 재시도에 재다운로드가 필요합니다",
+   "notes": [
+    "2026-11-26 이전의 llama.cpp 빌드에서 실패했습니다. 현재 빌드로는 다시 시도하지 않았고, 가중치가 이미 지워져 재시도에 재다운로드가 필요합니다. 예산이 허락할 때 status 를 비우고 hold 를 풀면 다시 돕니다."
+   ]
   },
   {
    "id": "llamacpp-glm53-flash-udq2kxl",
@@ -1938,9 +1942,11 @@
     "--cpu-moe"
    ],
    "notes": [
-    "Korean model (Upstage), community GGUF."
+    "Korean model (Upstage), community GGUF.",
+    "2026-11-26 이전의 llama.cpp 빌드에서 실패했습니다. 현재 빌드로는 다시 시도하지 않았고, 가중치가 이미 지워져 재시도에 재다운로드가 필요합니다. 예산이 허락할 때 status 를 비우고 hold 를 풀면 다시 돕니다."
    ],
-   "license_class": "conditional"
+   "license_class": "conditional",
+   "hold": "주간 다운로드 예산 대기: 재시도에 재다운로드가 필요합니다"
   },
   {
    "id": "vllm-mistral-medium-3.5-128b-nvfp4",
@@ -1968,12 +1974,12 @@
    "license_class": "conditional"
   },
   {
-   "id": "strata-qwen38fn-udq4kxl",
+   "id": "strata-qwen38fn-q2_0",
    "engine": "strata",
    "profile": "standard",
    "vision": false,
-   "repository": "unsloth/Qwen3.8-Flash-Next-GGUF (UD-Q4_K_XL)",
-   "size_bytes": 111000000000,
+   "repository": "unsloth/Qwen3.8-Flash-Next-GGUF (Q2_0)",
+   "size_bytes": 70100000000,
    "context": [
     "512",
     "2k",
@@ -1984,7 +1990,7 @@
     "--family",
     "qwen",
     "--model",
-    "ud-q4_k_xl",
+    "q2_0",
     "--context",
     "64k",
     "--vision",
@@ -1994,15 +2000,21 @@
     "--tune",
     "skip"
    ],
-   "license_class": "conditional"
+   "license_class": "conditional",
+   "hold": "주간 다운로드 예산 대기: 재시도에 재다운로드가 필요합니다",
+   "notes": [
+    "원래 항목 strata-qwen38fn-udq4kxl 은 Strata 가 제공하지 않는 양자화를 요청해 실패했습니다.",
+    "Strata 가 이 모델에 제공하는 크기: Q2_0, IQ2_XS, IQ3_XXS, IQ3_S.",
+    "제공되는 Q2_0 로 바꿔 다시 올립니다. IQ3_S 는 sweep-strata-qwen38fn-iq3s-kvq4 에서 이미 측정했습니다."
+   ]
   },
   {
-   "id": "strata-qwen38fn-q8",
+   "id": "strata-qwen38fn-iq3xxs",
    "engine": "strata",
    "profile": "standard",
    "vision": false,
-   "repository": "unsloth/Qwen3.8-Flash-Next-GGUF (Q8_0)",
-   "size_bytes": 188000000000,
+   "repository": "unsloth/Qwen3.8-Flash-Next-GGUF (IQ3_XXS)",
+   "size_bytes": 80000000000,
    "context": [
     "512",
     "2k",
@@ -2013,7 +2025,7 @@
     "--family",
     "qwen",
     "--model",
-    "q8_0",
+    "iq3_xxs",
     "--context",
     "64k",
     "--vision",
@@ -2023,7 +2035,13 @@
     "--tune",
     "skip"
    ],
-   "license_class": "conditional"
+   "license_class": "conditional",
+   "hold": "주간 다운로드 예산 대기: 재시도에 재다운로드가 필요합니다",
+   "notes": [
+    "원래 항목 strata-qwen38fn-q8 은 Strata 가 제공하지 않는 양자화를 요청해 실패했습니다.",
+    "Strata 가 이 모델에 제공하는 크기: Q2_0, IQ2_XS, IQ3_XXS, IQ3_S.",
+    "제공되는 IQ3_XXS 로 바꿔 다시 올립니다. IQ3_S 는 sweep-strata-qwen38fn-iq3s-kvq4 에서 이미 측정했습니다."
+   ]
   },
   {
    "id": "strata-deepseek-v41-flash-225bpw",
@@ -2079,7 +2097,11 @@
     "8192",
     "--cpu-moe"
    ],
-   "license_class": "conditional"
+   "license_class": "conditional",
+   "hold": "주간 다운로드 예산 대기: 재시도에 재다운로드가 필요합니다",
+   "notes": [
+    "2026-11-26 이전의 llama.cpp 빌드에서 실패했습니다. 현재 빌드로는 다시 시도하지 않았고, 가중치가 이미 지워져 재시도에 재다운로드가 필요합니다. 예산이 허락할 때 status 를 비우고 hold 를 풀면 다시 돕니다."
+   ]
   },
   {
    "id": "llamacpp-kr-ax-k2-iq4xs",
@@ -2103,9 +2125,11 @@
     "strata-qwen38fn-iq3s"
    ],
    "notes": [
-    "Korean model (SKT), 692B, official GGUF."
+    "Korean model (SKT), 692B, official GGUF.",
+    "2026-11-26 이전의 llama.cpp 빌드에서 실패했습니다. 현재 빌드로는 다시 시도하지 않았고, 가중치가 이미 지워져 재시도에 재다운로드가 필요합니다. 예산이 허락할 때 status 를 비우고 hold 를 풀면 다시 돕니다."
    ],
-   "license_class": "free"
+   "license_class": "free",
+   "hold": "주간 다운로드 예산 대기: 재시도에 재다운로드가 필요합니다"
   },
   {
    "id": "inferssd-qwen38fn-iq4xs",
@@ -4702,6 +4726,495 @@
     "--ctx",
     "8192"
    ]
+  },
+  {
+   "engine": "strata",
+   "repository": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF (IQ3_S)",
+   "size_bytes": 84000000000,
+   "vision": false,
+   "license_class": "conditional",
+   "launch": [
+    "--family",
+    "qwen",
+    "--model",
+    "iq3_s",
+    "--context",
+    "64k",
+    "--tune",
+    "skip",
+    "--vision",
+    "off",
+    "--drafting",
+    "mtp",
+    "--kv",
+    "q4_0"
+   ],
+   "cached": true,
+   "id": "openko30-sweep-strata-qwen38fn-iq3s-kvq4",
+   "profile": "quality",
+   "quality": true,
+   "quality_sets": [
+    "open-ko"
+   ],
+   "context": [],
+   "concurrency_levels": [],
+   "hold": "open-ko 30문항 재측정 대기: 본 큐가 끝난 뒤 해제",
+   "notes": [
+    "정성 리그전 결선 재측정. open-ko 30문항만 받습니다.",
+    "원본 항목: sweep-strata-qwen38fn-iq3s-kvq4 (당시 open-ko 12문항).",
+    "객관 세트는 문항이 그대로이므로 다시 재지 않습니다."
+   ]
+  },
+  {
+   "engine": "llamacpp",
+   "repository": "google/gemma-4-31B-it-qat-q4_0-gguf",
+   "hf_include": [
+    "gemma-4-31B_q4_0-it.gguf"
+   ],
+   "size_bytes": 18900000000,
+   "vision": false,
+   "llama_args": [
+    "-c",
+    "65536"
+   ],
+   "extra_body": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "license_class": "free",
+   "quality_max_tokens": 16384,
+   "id": "openko30-llamacpp-gemma4-31b-qat-q4_0",
+   "profile": "quality",
+   "quality": true,
+   "quality_sets": [
+    "open-ko"
+   ],
+   "context": [],
+   "concurrency_levels": [],
+   "hold": "open-ko 30문항 재측정 대기: 본 큐가 끝난 뒤 해제",
+   "notes": [
+    "정성 리그전 결선 재측정. open-ko 30문항만 받습니다.",
+    "원본 항목: llamacpp-gemma4-31b-qat-q4_0 (당시 open-ko 12문항).",
+    "객관 세트는 문항이 그대로이므로 다시 재지 않습니다."
+   ],
+   "keep_for": [
+    "ikllama"
+   ]
+  },
+  {
+   "engine": "ikllama",
+   "repository": "google/gemma-4-31B-it-qat-q4_0-gguf",
+   "hf_include": [
+    "gemma-4-31B_q4_0-it.gguf"
+   ],
+   "size_bytes": 18900000000,
+   "vision": false,
+   "llama_args": [
+    "-c",
+    "65536"
+   ],
+   "extra_body": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "license_class": "free",
+   "quality_max_tokens": 16384,
+   "id": "openko30-ikllama-gemma4-31b-qat-q4_0",
+   "profile": "quality",
+   "quality": true,
+   "quality_sets": [
+    "open-ko"
+   ],
+   "context": [],
+   "concurrency_levels": [],
+   "hold": "open-ko 30문항 재측정 대기: 본 큐가 끝난 뒤 해제",
+   "notes": [
+    "정성 리그전 결선 재측정. open-ko 30문항만 받습니다.",
+    "원본 항목: ikllama-gemma4-31b-qat-q4_0 (당시 open-ko 12문항).",
+    "객관 세트는 문항이 그대로이므로 다시 재지 않습니다."
+   ]
+  },
+  {
+   "engine": "llamacpp",
+   "repository": "unsloth/gemma-4-26B-A4B-it-GGUF",
+   "hf_include": [
+    "gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf"
+   ],
+   "size_bytes": 16500000000,
+   "vision": false,
+   "llama_args": [
+    "-c",
+    "65536"
+   ],
+   "extra_body": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "license_class": "free",
+   "id": "openko30-quality-llamacpp-gemma4-26b-nothink",
+   "profile": "quality",
+   "quality": true,
+   "quality_sets": [
+    "open-ko"
+   ],
+   "context": [],
+   "concurrency_levels": [],
+   "hold": "open-ko 30문항 재측정 대기: 본 큐가 끝난 뒤 해제",
+   "notes": [
+    "정성 리그전 결선 재측정. open-ko 30문항만 받습니다.",
+    "원본 항목: quality-llamacpp-gemma4-26b-nothink (당시 open-ko 12문항).",
+    "객관 세트는 문항이 그대로이므로 다시 재지 않습니다."
+   ]
+  },
+  {
+   "engine": "vllm",
+   "repository": "RedHatAI/Qwen3.8-27B-NVFP4",
+   "size_bytes": 24710000000,
+   "vision": false,
+   "vllm_args": [
+    "--max-model-len",
+    "65536",
+    "--kv-cache-dtype",
+    "fp8",
+    "--gpu-memory-utilization",
+    "0.6",
+    "--max-num-seqs",
+    "16",
+    "--max-num-batched-tokens",
+    "8192",
+    "--enable-chunked-prefill",
+    "--async-scheduling",
+    "--enable-prefix-caching",
+    "--reasoning-parser",
+    "qwen3",
+    "--speculative-config",
+    "{\"method\":\"mtp\",\"num_speculative_tokens\":3}",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "qwen3_xml"
+   ],
+   "extra_body": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "license_class": "free",
+   "quality_max_tokens": 16384,
+   "id": "openko30-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
+   "profile": "quality",
+   "quality": true,
+   "quality_sets": [
+    "open-ko"
+   ],
+   "context": [],
+   "concurrency_levels": [],
+   "hold": "open-ko 30문항 재측정 대기: 본 큐가 끝난 뒤 해제",
+   "notes": [
+    "정성 리그전 결선 재측정. open-ko 30문항만 받습니다.",
+    "원본 항목: vllm-qwen38-27b-nvfp4-mtp-nothink-matched (당시 open-ko 12문항).",
+    "객관 세트는 문항이 그대로이므로 다시 재지 않습니다."
+   ]
+  },
+  {
+   "engine": "vllm",
+   "repository": "nvidia/Qwen3.6-35B-A3B-NVFP4",
+   "size_bytes": 23400000000,
+   "vision": false,
+   "vllm_args": [
+    "--max-model-len",
+    "65536",
+    "--trust-remote-code",
+    "--kv-cache-dtype",
+    "fp8",
+    "--attention-backend",
+    "flashinfer",
+    "--moe-backend",
+    "marlin",
+    "--gpu-memory-utilization",
+    "0.6",
+    "--max-num-seqs",
+    "16",
+    "--max-num-batched-tokens",
+    "8192",
+    "--enable-chunked-prefill",
+    "--async-scheduling",
+    "--enable-prefix-caching",
+    "--reasoning-parser",
+    "qwen3",
+    "--speculative-config",
+    "{\"method\":\"mtp\",\"num_speculative_tokens\":3,\"moe_backend\":\"triton\"}",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "qwen3_xml"
+   ],
+   "extra_body": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "license_class": "free",
+   "id": "openko30-sweep-vllm-qwen36-nothink",
+   "profile": "quality",
+   "quality": true,
+   "quality_sets": [
+    "open-ko"
+   ],
+   "context": [],
+   "concurrency_levels": [],
+   "hold": "open-ko 30문항 재측정 대기: 본 큐가 끝난 뒤 해제",
+   "notes": [
+    "정성 리그전 결선 재측정. open-ko 30문항만 받습니다.",
+    "원본 항목: sweep-vllm-qwen36-nothink (당시 open-ko 12문항).",
+    "객관 세트는 문항이 그대로이므로 다시 재지 않습니다."
+   ],
+   "keep_for": [
+    "vllm"
+   ]
+  },
+  {
+   "engine": "strata",
+   "repository": "unsloth/Qwen3.6-35B-A3B-GGUF (UD-Q4_K_XL via Strata)",
+   "size_bytes": 22400000000,
+   "vision": false,
+   "license_class": "free",
+   "launch": [
+    "--family",
+    "qwen36",
+    "--model",
+    "ud-q4_k_xl",
+    "--context",
+    "64k",
+    "--vision",
+    "off",
+    "--tune",
+    "skip"
+   ],
+   "id": "openko30-strata-qwen36-35b-udq4kxl",
+   "profile": "quality",
+   "quality": true,
+   "quality_sets": [
+    "open-ko"
+   ],
+   "context": [],
+   "concurrency_levels": [],
+   "hold": "open-ko 30문항 재측정 대기: 본 큐가 끝난 뒤 해제",
+   "notes": [
+    "정성 리그전 결선 재측정. open-ko 30문항만 받습니다.",
+    "원본 항목: strata-qwen36-35b-udq4kxl (당시 open-ko 12문항).",
+    "객관 세트는 문항이 그대로이므로 다시 재지 않습니다."
+   ]
+  },
+  {
+   "engine": "llamacpp",
+   "repository": "prism-ml/Ternary-Bonsai-2-27B-gguf",
+   "hf_include": [
+    "Ternary-Bonsai-2-27B-Q2_0.gguf"
+   ],
+   "size_bytes": 7630000000,
+   "vision": false,
+   "llama_args": [
+    "-c",
+    "65536"
+   ],
+   "extra_body": {
+    "reasoning_effort": "medium"
+   },
+   "license_class": "free",
+   "quality_max_tokens": 16384,
+   "id": "openko30-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+   "profile": "quality",
+   "quality": true,
+   "quality_sets": [
+    "open-ko"
+   ],
+   "context": [],
+   "concurrency_levels": [],
+   "hold": "open-ko 30문항 재측정 대기: 본 큐가 끝난 뒤 해제",
+   "notes": [
+    "정성 리그전 결선 재측정. open-ko 30문항만 받습니다.",
+    "원본 항목: llamacpp-bonsai2-27b-ternary-q2_0-effort-medium (당시 open-ko 12문항).",
+    "객관 세트는 문항이 그대로이므로 다시 재지 않습니다."
+   ]
+  },
+  {
+   "engine": "ikllama",
+   "repository": "ggml-org/gpt-oss-120b-GGUF",
+   "hf_include": [
+    "gpt-oss-120b-MXFP4.gguf"
+   ],
+   "size_bytes": 63400000000,
+   "vision": false,
+   "llama_args": [
+    "-c",
+    "65536"
+   ],
+   "license_class": "free",
+   "id": "openko30-ikllama-gpt-oss-120b-mxfp4",
+   "profile": "quality",
+   "quality": true,
+   "quality_sets": [
+    "open-ko"
+   ],
+   "context": [],
+   "concurrency_levels": [],
+   "hold": "open-ko 30문항 재측정 대기: 본 큐가 끝난 뒤 해제",
+   "notes": [
+    "정성 리그전 결선 재측정. open-ko 30문항만 받습니다.",
+    "원본 항목: ikllama-gpt-oss-120b-mxfp4 (당시 open-ko 12문항).",
+    "객관 세트는 문항이 그대로이므로 다시 재지 않습니다."
+   ]
+  },
+  {
+   "engine": "llamacpp",
+   "repository": "ggml-org/Inkling-2-Mini-GGUF",
+   "hf_include": [
+    "Inkling-2-Mini-IQ4_NL.gguf"
+   ],
+   "size_bytes": 17600000000,
+   "vision": false,
+   "llama_args": [
+    "-c",
+    "65536"
+   ],
+   "extra_body": {
+    "chat_template_kwargs": {
+     "reasoning_effort": 0.5
+    }
+   },
+   "license_class": "free",
+   "quality_max_tokens": 16384,
+   "quality_timeout_factor": 8,
+   "id": "openko30-quality-llamacpp-inkling2mini-effort05",
+   "profile": "quality",
+   "quality": true,
+   "quality_sets": [
+    "open-ko"
+   ],
+   "context": [],
+   "concurrency_levels": [],
+   "hold": "open-ko 30문항 재측정 대기: 본 큐가 끝난 뒤 해제",
+   "notes": [
+    "정성 리그전 결선 재측정. open-ko 30문항만 받습니다.",
+    "원본 항목: quality-llamacpp-inkling2mini-effort05 (당시 open-ko 12문항).",
+    "객관 세트는 문항이 그대로이므로 다시 재지 않습니다."
+   ]
+  },
+  {
+   "engine": "llamacpp",
+   "repository": "KRAFTON/Raon-1-mini-preview-gguf",
+   "hf_include": [
+    "raon-1-mini-preview-Q4_K_M.gguf"
+   ],
+   "size_bytes": 19700000000,
+   "vision": false,
+   "llama_args": [
+    "-c",
+    "65536"
+   ],
+   "extra_body": {
+    "reasoning_effort": "medium"
+   },
+   "license_class": "free",
+   "quality_max_tokens": 16384,
+   "id": "openko30-quality-llamacpp-raon1-mini-preview-effort-medium",
+   "profile": "quality",
+   "quality": true,
+   "quality_sets": [
+    "open-ko"
+   ],
+   "context": [],
+   "concurrency_levels": [],
+   "hold": "open-ko 30문항 재측정 대기: 본 큐가 끝난 뒤 해제",
+   "notes": [
+    "정성 리그전 결선 재측정. open-ko 30문항만 받습니다.",
+    "원본 항목: quality-llamacpp-raon1-mini-preview-effort-medium (당시 open-ko 12문항).",
+    "객관 세트는 문항이 그대로이므로 다시 재지 않습니다."
+   ]
+  },
+  {
+   "engine": "vllm",
+   "repository": "nvidia/Qwen3.6-35B-A3B-NVFP4",
+   "size_bytes": 23400000000,
+   "vision": false,
+   "vllm_args": [
+    "--max-model-len",
+    "65536",
+    "--trust-remote-code",
+    "--kv-cache-dtype",
+    "fp8",
+    "--attention-backend",
+    "flashinfer",
+    "--moe-backend",
+    "marlin",
+    "--gpu-memory-utilization",
+    "0.6",
+    "--max-num-seqs",
+    "16",
+    "--max-num-batched-tokens",
+    "8192",
+    "--enable-chunked-prefill",
+    "--async-scheduling",
+    "--enable-prefix-caching",
+    "--reasoning-parser",
+    "qwen3",
+    "--speculative-config",
+    "{\"method\":\"mtp\",\"num_speculative_tokens\":3,\"moe_backend\":\"triton\"}",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "qwen3_xml"
+   ],
+   "license_class": "free",
+   "id": "openko30-sweep-vllm-qwen36-mtp-conc16",
+   "profile": "quality",
+   "quality": true,
+   "quality_sets": [
+    "open-ko"
+   ],
+   "context": [],
+   "concurrency_levels": [],
+   "hold": "open-ko 30문항 재측정 대기: 본 큐가 끝난 뒤 해제",
+   "notes": [
+    "정성 리그전 결선 재측정. open-ko 30문항만 받습니다.",
+    "원본 항목: sweep-vllm-qwen36-mtp-conc16 (당시 open-ko 12문항).",
+    "객관 세트는 문항이 그대로이므로 다시 재지 않습니다."
+   ]
+  },
+  {
+   "id": "llamacpp-ergo-iq2s",
+   "engine": "llamacpp",
+   "profile": "capacity",
+   "vision": false,
+   "repository": "Firworks/Ergo-IQ2_S-GGUF",
+   "hf_include": [
+    "Ergo-IQ2_S-*-of-*.gguf"
+   ],
+   "size_bytes": 361226377056,
+   "context": [
+    "512",
+    "2k"
+   ],
+   "may_evict": [
+    "strata-qwen38fn-iq3s"
+   ],
+   "hold": true,
+   "notes": [
+    "Amazon Ergo (Ergo Open-Weights License): MoE 1,105.6B total / 55B active, 8 of 256 experts, 1M context, 64 layers, hidden 8192.",
+    "No quantisation fits memory: IQ2_S is the smallest public one at 361.2 GB, and even 1.0 bpw would be about 138 GB against the 108 GB runner limit. Experts stream from NVMe -- capacity test, not a serving candidate.",
+    "HOLD 1: needs llama.cpp build 521 (ee4671584) or newer. LLM_ARCH_ERGO is absent from the running build 347; it is present in build-new.",
+    "HOLD 2: ensure_disk needs size + 64 GiB = about 430 GB free. 2026-12-03 had 425 GB, so something must be evicted first.",
+    "HOLD 3: 361 GB is 72 percent of the 500 GB weekly cap. Release after the 2026-12-08 budget recovery.",
+    "Expected throughput is roughly 1 t/s, estimated not measured: about 34B expert params (about 11 GB at 2.6 bpw) are read per token and the cache cannot hold them. No 500 GB-class entry has been measured yet, so there is no anchor for this.",
+    "License section 3 (US$20M revenue) binds Model-as-a-Service businesses only; section 3(b) carves out powering the licensee's own product, which is our on-prem delivery."
+   ],
+   "llama_args": [
+    "-c",
+    "8192",
+    "--cpu-moe"
+   ],
+   "license_class": "conditional"
   }
  ],
  "excluded": [
