@@ -1,0 +1,17 @@
+{
+ "set": "humaneval",
+ "label": "humaneval-subset-zeroshot",
+ "planned_requests": 164,
+ "attempted_requests": 164,
+ "final_text_complete_requests": 154,
+ "truncated_outputs": 10,
+ "transport_failures": 0,
+ "planned_correctness_requests": 164,
+ "correctness_evaluated": 154,
+ "correctness_passed": 151,
+ "accuracy_on_attempted": 0.9207,
+ "accuracy_on_completed": 0.9805,
+ "completion_tokens_mean": 783.0,
+ "wall_s": 3542.1,
+ "metrics": {}
+}
