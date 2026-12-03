@@ -22,6 +22,7 @@ from pathlib import Path
 PARQUET_API = "https://datasets-server.huggingface.co/parquet"
 LOCAL = Path.home() / "llm/quality"
 LETTERS = "ABCDEFGHIJ"
+OMIT_PARAMS: list[str] = []
 SEED = 20261116
 MC_TOKENS = 4096
 BASE = {
@@ -171,6 +172,8 @@ def same_number(a: str, b: str) -> bool:
 
 def ask(base: str, model: str, prompt: str, max_tokens: int, extra: dict, tools: list | None = None) -> dict:
     body = {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0, "max_tokens": max_tokens, **extra}
+    for name in OMIT_PARAMS:  # a diffusion model's server rejects temperature and friends with a 400
+        body.pop(name, None)
     if tools:
         body["tools"] = tools
     req = urllib.request.Request(base.rstrip("/") + "/v1/chat/completions", json.dumps(body).encode(), {"Content-Type": "application/json"})
@@ -240,6 +243,8 @@ def cmd_prepare(args) -> None:
 
 def cmd_run(args) -> None:
     extra = json.loads(Path(args.extra_body).read_text()) if args.extra_body else {}
+    global OMIT_PARAMS
+    OMIT_PARAMS = [n.strip() for n in (args.omit_params or '').split(',') if n.strip()]
     for name in args.sets:
         src = Path(args.items_dir) / f"{name}.jsonl"
         items = [json.loads(line) for line in src.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -274,6 +279,7 @@ def main() -> None:
     r.add_argument("--workers", type=int, default=4)
     r.add_argument("--max-tokens", type=int)
     r.add_argument("--extra-body")
+    r.add_argument("--omit-params", default="")
     r.add_argument("--limit", type=int, help="first N items per set (slow models)")
     args = parser.parse_args()
     {"prepare": cmd_prepare, "run": cmd_run}[args.cmd](args)

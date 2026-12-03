@@ -314,10 +314,13 @@ def start_magnitude(entry: dict):
     """
     require(MAGNITUDE)
     base = ENGINE_BASE_PATH["magnitude"]
-    if not http_ok(PORTS["magnitude"], base):
-        subprocess.Popen([str(MAGNITUDE), "serve"], stdout=server_log(entry), stderr=subprocess.STDOUT)
+    # the API answers only once a model is loaded, so ask the process table whether the service is up
+    if run(["pgrep", "-f", "[m]agnitude serve"], check=False).returncode != 0:
+        # `magnitude serve` runs in the foreground and dies on SIGHUP, so detach it into its own session
+        subprocess.Popen([str(MAGNITUDE), "serve"], stdout=server_log(entry), stderr=subprocess.STDOUT,
+                         stdin=subprocess.DEVNULL, start_new_session=True)
         for _ in range(120):
-            if http_ok(PORTS["magnitude"], base):
+            if run(["pgrep", "-f", "[m]agnitude serve"], check=False).returncode == 0:
                 break
             time.sleep(5)
     model_id = f"hf:{entry['repository']}/{first_shard(entry).name}"

@@ -1098,6 +1098,107 @@
         "Transformers 전용이라 속도는 느릴 것이며, 품질 측정이 목적이다.",
         "MemT-1.0-Pro(554B, 1,129 GB)는 GB10 메모리·디스크 모두 초과하여 제외."
       ]
+    },
+    {
+      "id": "gemma-4-31b",
+      "name": "google/gemma-4-31B-it",
+      "role": "queued_candidate",
+      "total_parameters_billion_approx": 31,
+      "active_parameters_billion_approx": 31,
+      "checkpoint_bytes_estimate": 18900000000,
+      "additional_preparation_bytes_estimate": 23300000000,
+      "checkpoint_revision": null,
+      "engine_revision": null,
+      "license_class": "free",
+      "planned_engines": [
+        "llamacpp",
+        "ikllama",
+        "magnitude",
+        "vllm"
+      ],
+      "queue_entries": [
+        "llamacpp-gemma4-31b-qat-q4_0",
+        "ikllama-gemma4-31b-qat-q4_0",
+        "magnitude-gemma4-31b-qat-q4_0",
+        "vllm-gemma4-31b-qat-w4a16"
+      ],
+      "excluded_from_current_scope": false,
+      "added_on": "2026-11-30",
+      "sources": [
+        "https://huggingface.co/google/gemma-4-31B-it",
+        "https://huggingface.co/google/gemma-4-31B-it-qat-q4_0-gguf",
+        "https://huggingface.co/google/gemma-4-31B-it-qat-w4a16-ct"
+      ],
+      "notes": [
+        "이미 측정한 26B-A4B(MoE)의 dense 형제. 토큰마다 전체 파라미터가 동작한다.",
+        "구글이 직접 만든 QAT 양자화(q4_0 GGUF 18.9 GB, vLLM용 W4A16 23.3 GB)가 있어 4비트 품질이 BF16에 가깝다.",
+        "모든 항목 생각 끔: 26B-A4B에서 같은 변경으로 0.689 -> 0.905."
+      ]
+    },
+    {
+      "id": "diffusiongemma-26b-a4b",
+      "name": "google/diffusiongemma-26B-A4B-it",
+      "role": "queued_candidate",
+      "total_parameters_billion_approx": 25.2,
+      "active_parameters_billion_approx": 3.8,
+      "checkpoint_bytes_estimate": 18900000000,
+      "additional_preparation_bytes_estimate": null,
+      "checkpoint_revision": null,
+      "engine_revision": null,
+      "license_class": "free",
+      "planned_engines": [
+        "vllm"
+      ],
+      "queue_entries": [
+        "vllm-diffusiongemma-26b-nvfp4",
+        "quality-vllm-diffusiongemma-26b-nvfp4-nothink"
+      ],
+      "excluded_from_current_scope": false,
+      "added_on": "2026-11-30",
+      "sources": [
+        "https://huggingface.co/google/diffusiongemma-26B-A4B-it",
+        "https://huggingface.co/nvidia/diffusiongemma-26B-A4B-it-NVFP4"
+      ],
+      "notes": [
+        "모델 크기가 아니라 '생성 방식'이 다른 후보. 한 토큰씩이 아니라 256토큰 블록을 병렬로 복원한다.",
+        "구글 발표: H100에서 사용자당 1100 tok/s 이상. 우리 모든 조합이 가장 약한 단일 요청 속도 축이다.",
+        "대신 품질은 Gemma 4 26B-A4B보다 전 항목에서 낮다(MMLU-Pro 77.6 대 82.6).",
+        "NVFP4(18.9 GB)가 우리 vLLM v0.32.0에서 바로 동작한다(레지스트리에 이미 등록)."
+      ]
+    },
+    {
+      "id": "step-5-preview",
+      "name": "stepfun-ai/Step-5-Preview",
+      "role": "queued_candidate",
+      "total_parameters_billion_approx": null,
+      "active_parameters_billion_approx": null,
+      "checkpoint_bytes_estimate": 286000000000,
+      "additional_preparation_bytes_estimate": null,
+      "checkpoint_revision": null,
+      "engine_revision": null,
+      "license_class": "conditional",
+      "planned_engines": [
+        "llamacpp",
+        "ikllama",
+        "colibri"
+      ],
+      "queue_entries": [
+        "llamacpp-step5-preview-q3km",
+        "ikllama-step5-preview-q3km",
+        "colibri-step5-preview-q3km"
+      ],
+      "excluded_from_current_scope": false,
+      "added_on": "2026-12-01",
+      "sources": [
+        "https://huggingface.co/stepfun-ai/Step-5-Preview",
+        "https://huggingface.co/SHSLab/Step-5-Preview-GGUF"
+      ],
+      "notes": [
+        "MoE 95블록 352전문가(8 활성), 에이전트 코딩·1M 컨텍스트 지향. GGUF 아키텍처는 step35.",
+        "Q3_K_M 286 GB(7조각)로 메모리(121.6 GiB)를 크게 넘어 SSD 스트리밍 한계 측정 대상.",
+        "BF16 1,215 GB·NVFP4 394 GB는 디스크/메모리 초과로 제외.",
+        "라이선스가 StepFun Community(조건부)라 납품 후보가 아니다."
+      ]
     }
   ],
   "excluded": [
