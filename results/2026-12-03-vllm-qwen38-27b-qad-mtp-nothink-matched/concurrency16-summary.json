@@ -1,0 +1,10 @@
+{
+ "clients": 16,
+ "requests": 32,
+ "errors": 0,
+ "wall_s": 83.19,
+ "completion_tokens_total": 8192,
+ "aggregate_completion_tokens_per_s": 98.47,
+ "per_request_e2e_tokens_per_s_median": 6.169662306383606,
+ "note": "Aggregate = all completion tokens / wall time from first start to last end; includes prefill."
+}
