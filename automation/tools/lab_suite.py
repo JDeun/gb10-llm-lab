@@ -172,6 +172,8 @@ def run_quality(entry: dict, alias: str, port: int, base: Path, step_timeout_s: 
            "--sets", *sets, "--out-dir", str(base), "--workers", str(entry.get("quality_workers", 4))]
     if entry.get("extra_body"):
         cmd += ["--extra-body", str(base / "extra_body.json")]
+    if entry.get("omit_params"):
+        cmd += ["--omit-params", ",".join(entry["omit_params"])]
     if entry.get("quality_limit"):
         cmd += ["--limit", str(entry["quality_limit"])]
     if entry.get("quality_max_tokens"):  # reasoning models: a larger answer budget (default 4096)
@@ -191,6 +193,8 @@ def run_suite(entry: dict, alias: str, port: int, step_timeout_s: int, base_path
     base.mkdir(parents=True)
     write_manifest(entry, alias)
     extra = []
+    if entry.get("omit_params"):
+        extra += ["--omit-params", ",".join(entry["omit_params"])]
     if entry.get("extra_body"):
         (base / "extra_body.json").write_text(json.dumps(entry["extra_body"]), encoding="utf-8")
         extra = ["--extra-body", str(base / "extra_body.json")]

@@ -231,3 +231,14 @@ runner가 다음 항목을 고르는 기준입니다(`automation/tools/lab_runne
 - [ ] **NVIDIA 면책 조항(7조)이 납품 계약과 충돌하는지 검토**
 - [ ] Strata·InferSSD·colibri 엔진 라이선스 확인
 - [ ] 분기마다 이 문서 재확인 (라이선스는 바뀝니다)
+
+### StepFun Community License (2026-12-01 추가)
+
+| 모델 | URL |
+|---|---|
+| Step-5-Preview (원본) | https://huggingface.co/stepfun-ai/Step-5-Preview |
+| Step-5-Preview GGUF Q3_K_M | https://huggingface.co/SHSLab/Step-5-Preview-GGUF |
+
+- `license: other`, `license_name: stepfun-community-license`입니다. 공식 NVFP4는 `stepfun-model-license-1.0`으로 이름이 다릅니다.
+- **조건은 아직 읽지 않았습니다.** 한계 측정(돌아가는가)만 할 계획이라 납품 검토 전에 원문을 확인해야 합니다.
+- 분류는 `conditional`이고, 라이선스 제약이 없는 모델들 뒤에 실행됩니다.

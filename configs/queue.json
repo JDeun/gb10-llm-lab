@@ -4026,7 +4026,8 @@
     "Vendor benchmarks put it far ahead on internal Korean chat (92.7 vs Qwen3.6-35B 74.5) and ahead on MultiChallenge, while trailing on MMLU-Pro.",
     "reasoning_effort has six levels (none/low/medium/high/xhigh/max); 'none' or enable_thinking=false turns thinking off.",
     "Q4_K_M (19.7 GB). Korean-first candidate for the in-house chatbot use case."
-   ]
+   ],
+   "hold": "llama.cpp loads only the Raon preview architecture (PR #32176); the final Raon-1-mini GGUF needs 736 tensors and our build reads 731"
   },
   {
    "id": "quality-llamacpp-raon1-mini-q4km-nothink",
@@ -4054,7 +4055,8 @@
     "Vendor benchmarks put it far ahead on internal Korean chat (92.7 vs Qwen3.6-35B 74.5) and ahead on MultiChallenge, while trailing on MMLU-Pro.",
     "reasoning_effort has six levels (none/low/medium/high/xhigh/max); 'none' or enable_thinking=false turns thinking off.",
     "Thinking off, to pair with the other nothink runs."
-   ]
+   ],
+   "hold": "llama.cpp loads only the Raon preview architecture (PR #32176); the final Raon-1-mini GGUF needs 736 tensors and our build reads 731"
   },
   {
    "id": "quality-llamacpp-raon1-mini-q4km-effort-medium",
@@ -4082,7 +4084,8 @@
     "Vendor benchmarks put it far ahead on internal Korean chat (92.7 vs Qwen3.6-35B 74.5) and ahead on MultiChallenge, while trailing on MMLU-Pro.",
     "reasoning_effort has six levels (none/low/medium/high/xhigh/max); 'none' or enable_thinking=false turns thinking off.",
     "Middle reasoning effort; Bonsai showed the middle setting can beat both extremes."
-   ]
+   ],
+   "hold": "llama.cpp loads only the Raon preview architecture (PR #32176); the final Raon-1-mini GGUF needs 736 tensors and our build reads 731"
   },
   {
    "id": "vllm-raon1-mini-nvfp4",
@@ -4159,11 +4162,11 @@
    "engine": "magnitude",
    "profile": "standard",
    "vision": false,
-   "repository": "unsloth/gemma-4-26B-A4B-it-GGUF",
+   "repository": "google/gemma-4-26B-A4B-it-qat-q4_0-gguf",
    "hf_include": [
-    "gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf"
+    "gemma-4-26B_q4_0-it.gguf"
    ],
-   "size_bytes": 16500000000,
+   "size_bytes": 14400000000,
    "context": [
     "512",
     "2k",
@@ -4178,8 +4181,10 @@
    "notes": [
     "Magnitude 0.3.8 (Apache 2.0): tiers a model across GPU, RAM and SSD and prefetches the experts it predicts will be needed; vendor benchmarks include the DGX Spark.",
     "Reuses the GGUF in the shared Hugging Face cache, so no extra download when it follows another engine's entry for the same file.",
-    "Same file as llamacpp/ikllama/inferssd: the engine is the only variable."
-   ]
+    "Same file as llamacpp/ikllama/inferssd: the engine is the only variable.",
+    "2026-12-01: unsloth's UD quant was refused (blk.0.ffn_gate_inp.scale is a tensor Magnitude does not know), so this uses Google's official QAT q4_0 (14.4 GB) instead. The llama.cpp entries keep the unsloth file, so the two are not byte-identical."
+   ],
+   "hold": "Magnitude rejects every Gemma 4 GGUF tried (blk.0.ffn_gate_inp.scale), including Google's official QAT build; waiting for Magnitude to add the tensor"
   },
   {
    "id": "magnitude-qwen36-35b-udq4kxl",
@@ -4256,6 +4261,446 @@
     "Magnitude 0.3.8 (Apache 2.0): tiers a model across GPU, RAM and SSD and prefetches the experts it predicts will be needed; vendor benchmarks include the DGX Spark.",
     "Reuses the GGUF in the shared Hugging Face cache, so no extra download when it follows another engine's entry for the same file.",
     "193.8 GB against 121.6 GiB of memory: the SSD-streaming case, head to head with colibri."
+   ]
+  },
+  {
+   "id": "llamacpp-gemma4-31b-qat-q4_0",
+   "engine": "llamacpp",
+   "profile": "standard",
+   "vision": false,
+   "repository": "google/gemma-4-31B-it-qat-q4_0-gguf",
+   "size_bytes": 18900000000,
+   "context": [
+    "512",
+    "2k",
+    "8k",
+    "32k",
+    "60k"
+   ],
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "extra_body": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "notes": [
+    "Gemma 4 31B dense (Apache 2.0), the counterpart of the 26B-A4B MoE already measured.",
+    "Google's own QAT quant, so 4-bit quality should sit close to BF16.",
+    "Thinking off: the 26B-A4B went from 0.689 to 0.905 with the same change on llama.cpp.",
+    "Official QAT q4_0 (18.9 GB); same engine and settings as the 26B-A4B run."
+   ],
+   "hf_include": [
+    "gemma-4-31B_q4_0-it.gguf"
+   ],
+   "llama_args": [
+    "-c",
+    "65536"
+   ],
+   "keep_for": [
+    "ikllama",
+    "magnitude"
+   ]
+  },
+  {
+   "id": "ikllama-gemma4-31b-qat-q4_0",
+   "engine": "ikllama",
+   "profile": "standard",
+   "vision": false,
+   "repository": "google/gemma-4-31B-it-qat-q4_0-gguf",
+   "size_bytes": 18900000000,
+   "context": [
+    "512",
+    "2k",
+    "8k",
+    "32k"
+   ],
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "extra_body": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "notes": [
+    "Gemma 4 31B dense (Apache 2.0), the counterpart of the 26B-A4B MoE already measured.",
+    "Google's own QAT quant, so 4-bit quality should sit close to BF16.",
+    "Thinking off: the 26B-A4B went from 0.689 to 0.905 with the same change on llama.cpp.",
+    "Same file on ik_llama.cpp."
+   ],
+   "hf_include": [
+    "gemma-4-31B_q4_0-it.gguf"
+   ],
+   "llama_args": [
+    "-c",
+    "65536"
+   ],
+   "keep_for": [
+    "magnitude"
+   ]
+  },
+  {
+   "id": "magnitude-gemma4-31b-qat-q4_0",
+   "engine": "magnitude",
+   "profile": "standard",
+   "vision": false,
+   "repository": "google/gemma-4-31B-it-qat-q4_0-gguf",
+   "size_bytes": 18900000000,
+   "context": [
+    "512",
+    "2k",
+    "8k",
+    "32k"
+   ],
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "extra_body": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "notes": [
+    "Gemma 4 31B dense (Apache 2.0), the counterpart of the 26B-A4B MoE already measured.",
+    "Google's own QAT quant, so 4-bit quality should sit close to BF16.",
+    "Thinking off: the 26B-A4B went from 0.689 to 0.905 with the same change on llama.cpp.",
+    "Same file on Magnitude; gemma4 is a supported family."
+   ],
+   "hf_include": [
+    "gemma-4-31B_q4_0-it.gguf"
+   ],
+   "start_timeout_s": 21600,
+   "hold": "Magnitude rejects every Gemma 4 GGUF tried (blk.0.ffn_gate_inp.scale), including Google's official QAT build; waiting for Magnitude to add the tensor"
+  },
+  {
+   "id": "vllm-gemma4-31b-qat-w4a16",
+   "engine": "vllm",
+   "profile": "full",
+   "vision": true,
+   "repository": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "size_bytes": 23300000000,
+   "context": [
+    "512",
+    "2k",
+    "8k",
+    "32k",
+    "60k"
+   ],
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "extra_body": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "notes": [
+    "Gemma 4 31B dense (Apache 2.0), the counterpart of the 26B-A4B MoE already measured.",
+    "Google's own QAT quant, so 4-bit quality should sit close to BF16.",
+    "Thinking off: the 26B-A4B went from 0.689 to 0.905 with the same change on llama.cpp.",
+    "Google's compressed-tensors W4A16 build (23.3 GB) for vLLM; the concurrency axis the GGUF engines cannot show."
+   ],
+   "vllm_args": [
+    "--max-model-len",
+    "65536",
+    "--gpu-memory-utilization",
+    "0.6",
+    "--max-num-seqs",
+    "16",
+    "--enable-prefix-caching"
+   ],
+   "concurrency_levels": [
+    1,
+    4,
+    8,
+    16
+   ]
+  },
+  {
+   "id": "vllm-diffusiongemma-26b-nvfp4",
+   "engine": "vllm",
+   "profile": "full",
+   "vision": true,
+   "repository": "nvidia/diffusiongemma-26B-A4B-it-NVFP4",
+   "size_bytes": 18900000000,
+   "context": [
+    "512",
+    "2k",
+    "8k",
+    "32k",
+    "60k"
+   ],
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "vllm_args": [
+    "--max-model-len",
+    "65536",
+    "--trust-remote-code",
+    "--gpu-memory-utilization",
+    "0.6",
+    "--max-num-seqs",
+    "16",
+    "--enable-prefix-caching"
+   ],
+   "notes": [
+    "DiffusionGemma 26B-A4B (Google DeepMind, Apache 2.0): same Gemma 4 MoE backbone, but text is generated by denoising 256-token blocks instead of one token at a time (25.2B total / 3.8B active).",
+    "Google reports >1100 tok/s per user at small batch (H100 FP8); the single-request speed axis is where every combination measured so far is weakest.",
+    "Google's own table puts quality below Gemma 4 26B-A4B everywhere (MMLU-Pro 77.6 vs 82.6), so the question is how much speed is bought with how much quality.",
+    "NVFP4 (18.9 GB) runs on our vLLM v0.32.0: the registry already maps DiffusionGemmaForBlockDiffusion.",
+    "Full profile: the speed claim is the point, so context, throughput and concurrency all matter.",
+    "2026-12-01: vLLM returns 400 for a diffusion model sent temperature/min_p/seed/min_tokens/logit_bias/bad_words/allowed_token_ids, so those fields are dropped from every request."
+   ],
+   "concurrency_levels": [
+    1,
+    4,
+    8,
+    16
+   ],
+   "omit_params": [
+    "temperature",
+    "min_p",
+    "seed",
+    "min_tokens",
+    "logit_bias",
+    "bad_words",
+    "allowed_token_ids"
+   ]
+  },
+  {
+   "id": "quality-vllm-diffusiongemma-26b-nvfp4-nothink",
+   "engine": "vllm",
+   "profile": "quality",
+   "vision": false,
+   "repository": "nvidia/diffusiongemma-26B-A4B-it-NVFP4",
+   "size_bytes": 18900000000,
+   "context": [],
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "vllm_args": [
+    "--max-model-len",
+    "65536",
+    "--trust-remote-code",
+    "--gpu-memory-utilization",
+    "0.6",
+    "--max-num-seqs",
+    "16",
+    "--enable-prefix-caching"
+   ],
+   "notes": [
+    "DiffusionGemma 26B-A4B (Google DeepMind, Apache 2.0): same Gemma 4 MoE backbone, but text is generated by denoising 256-token blocks instead of one token at a time (25.2B total / 3.8B active).",
+    "Google reports >1100 tok/s per user at small batch (H100 FP8); the single-request speed axis is where every combination measured so far is weakest.",
+    "Google's own table puts quality below Gemma 4 26B-A4B everywhere (MMLU-Pro 77.6 vs 82.6), so the question is how much speed is bought with how much quality.",
+    "NVFP4 (18.9 GB) runs on our vLLM v0.32.0: the registry already maps DiffusionGemmaForBlockDiffusion.",
+    "Thinking off, to pair with quality-llamacpp-gemma4-26b-nothink (0.905) on the same backbone.",
+    "2026-12-01: vLLM returns 400 for a diffusion model sent temperature/min_p/seed/min_tokens/logit_bias/bad_words/allowed_token_ids, so those fields are dropped from every request."
+   ],
+   "extra_body": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "omit_params": [
+    "temperature",
+    "min_p",
+    "seed",
+    "min_tokens",
+    "logit_bias",
+    "bad_words",
+    "allowed_token_ids"
+   ]
+  },
+  {
+   "id": "llamacpp-raon1-mini-preview-q4km",
+   "engine": "llamacpp",
+   "vision": false,
+   "repository": "KRAFTON/Raon-1-mini-preview-gguf",
+   "hf_include": [
+    "raon-1-mini-preview-Q4_K_M.gguf"
+   ],
+   "size_bytes": 19700000000,
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "llama_args": [
+    "-c",
+    "65536"
+   ],
+   "profile": "standard",
+   "context": [
+    "512",
+    "2k",
+    "8k",
+    "32k",
+    "60k"
+   ],
+   "keep_for": [
+    "llamacpp"
+   ],
+   "notes": [
+    "Raon-1 mini preview (KRAFTON, Apache 2.0): the architecture llama.cpp supports today.",
+    "KRAFTON's table scores the preview 92.9 on their internal Korean chat benchmark, next to 92.7 for the final model, so it stands in for the Korean-quality question.",
+    "The final Raon-1-mini entries stay on hold until llama.cpp reads its tensor layout.",
+    "Default reasoning effort."
+   ]
+  },
+  {
+   "id": "quality-llamacpp-raon1-mini-preview-nothink",
+   "engine": "llamacpp",
+   "vision": false,
+   "repository": "KRAFTON/Raon-1-mini-preview-gguf",
+   "hf_include": [
+    "raon-1-mini-preview-Q4_K_M.gguf"
+   ],
+   "size_bytes": 19700000000,
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "llama_args": [
+    "-c",
+    "65536"
+   ],
+   "profile": "quality",
+   "context": [],
+   "extra_body": {
+    "reasoning_effort": "none"
+   },
+   "notes": [
+    "Raon-1 mini preview (KRAFTON, Apache 2.0): the architecture llama.cpp supports today.",
+    "KRAFTON's table scores the preview 92.9 on their internal Korean chat benchmark, next to 92.7 for the final model, so it stands in for the Korean-quality question.",
+    "The final Raon-1-mini entries stay on hold until llama.cpp reads its tensor layout.",
+    "Thinking off."
+   ]
+  },
+  {
+   "id": "quality-llamacpp-raon1-mini-preview-effort-medium",
+   "engine": "llamacpp",
+   "vision": false,
+   "repository": "KRAFTON/Raon-1-mini-preview-gguf",
+   "hf_include": [
+    "raon-1-mini-preview-Q4_K_M.gguf"
+   ],
+   "size_bytes": 19700000000,
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "llama_args": [
+    "-c",
+    "65536"
+   ],
+   "profile": "quality",
+   "context": [],
+   "extra_body": {
+    "reasoning_effort": "medium"
+   },
+   "notes": [
+    "Raon-1 mini preview (KRAFTON, Apache 2.0): the architecture llama.cpp supports today.",
+    "KRAFTON's table scores the preview 92.9 on their internal Korean chat benchmark, next to 92.7 for the final model, so it stands in for the Korean-quality question.",
+    "The final Raon-1-mini entries stay on hold until llama.cpp reads its tensor layout.",
+    "Middle effort: on Bonsai and Inkling the middle setting beat both extremes."
+   ]
+  },
+  {
+   "id": "llamacpp-step5-preview-q3km",
+   "engine": "llamacpp",
+   "profile": "capacity",
+   "vision": false,
+   "repository": "SHSLab/Step-5-Preview-GGUF",
+   "hf_include": [
+    "Q3_K_M/Step5-Preview-Q3_K_M.gguf-*"
+   ],
+   "size_bytes": 286000000000,
+   "context": [
+    "512"
+   ],
+   "license_class": "conditional",
+   "may_evict": [
+    "strata-qwen38fn-iq3s"
+   ],
+   "start_timeout_s": 21600,
+   "notes": [
+    "Step-5-Preview (StepFun, 2026-09): MoE with 95 blocks and 352 experts (8 active), built for agentic coding and long context; the GGUF header reports architecture step35.",
+    "Q3_K_M is 286 GB across 7 shards against 121.6 GiB of memory, so almost everything streams from the SSD: the point is whether it runs and how slowly, not whether it is a serving candidate.",
+    "Licence is stepfun-community-license (conditional), so it is not a delivery candidate without a legal reading; see docs/licenses.md.",
+    "BF16 is 1,215 GB and NVFP4 394 GB; neither fits this machine, so only the 3-bit GGUF is queued.",
+    "llamacpp: same shards as the other Step-5 entries."
+   ],
+   "llama_args": [
+    "-c",
+    "8192",
+    "--cpu-moe"
+   ],
+   "keep_for": [
+    "ikllama",
+    "colibri"
+   ]
+  },
+  {
+   "id": "ikllama-step5-preview-q3km",
+   "engine": "ikllama",
+   "profile": "capacity",
+   "vision": false,
+   "repository": "SHSLab/Step-5-Preview-GGUF",
+   "hf_include": [
+    "Q3_K_M/Step5-Preview-Q3_K_M.gguf-*"
+   ],
+   "size_bytes": 286000000000,
+   "context": [
+    "512"
+   ],
+   "license_class": "conditional",
+   "may_evict": [
+    "strata-qwen38fn-iq3s"
+   ],
+   "start_timeout_s": 21600,
+   "notes": [
+    "Step-5-Preview (StepFun, 2026-09): MoE with 95 blocks and 352 experts (8 active), built for agentic coding and long context; the GGUF header reports architecture step35.",
+    "Q3_K_M is 286 GB across 7 shards against 121.6 GiB of memory, so almost everything streams from the SSD: the point is whether it runs and how slowly, not whether it is a serving candidate.",
+    "Licence is stepfun-community-license (conditional), so it is not a delivery candidate without a legal reading; see docs/licenses.md.",
+    "BF16 is 1,215 GB and NVFP4 394 GB; neither fits this machine, so only the 3-bit GGUF is queued.",
+    "ikllama: same shards as the other Step-5 entries."
+   ],
+   "llama_args": [
+    "-c",
+    "8192",
+    "-ot",
+    "exps=CPU"
+   ],
+   "keep_for": [
+    "colibri"
+   ]
+  },
+  {
+   "id": "colibri-step5-preview-q3km",
+   "engine": "colibri",
+   "profile": "capacity",
+   "vision": false,
+   "repository": "SHSLab/Step-5-Preview-GGUF",
+   "hf_include": [
+    "Q3_K_M/Step5-Preview-Q3_K_M.gguf-*"
+   ],
+   "size_bytes": 286000000000,
+   "context": [
+    "512"
+   ],
+   "license_class": "conditional",
+   "may_evict": [
+    "strata-qwen38fn-iq3s"
+   ],
+   "start_timeout_s": 21600,
+   "notes": [
+    "Step-5-Preview (StepFun, 2026-09): MoE with 95 blocks and 352 experts (8 active), built for agentic coding and long context; the GGUF header reports architecture step35.",
+    "Q3_K_M is 286 GB across 7 shards against 121.6 GiB of memory, so almost everything streams from the SSD: the point is whether it runs and how slowly, not whether it is a serving candidate.",
+    "Licence is stepfun-community-license (conditional), so it is not a delivery candidate without a legal reading; see docs/licenses.md.",
+    "BF16 is 1,215 GB and NVFP4 394 GB; neither fits this machine, so only the 3-bit GGUF is queued.",
+    "colibri: same shards as the other Step-5 entries."
+   ],
+   "colibri_args": [
+    "--ctx",
+    "8192"
    ]
   }
  ],
