@@ -1,142 +1,163 @@
 {
   "models": [
     {
-      "bundle": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
-      "label": "llamacpp-inkling2mini-effort05",
-      "strength": 3.334,
-      "judgments": 24,
-      "opponents": 1
-    },
-    {
       "bundle": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
       "label": "strata-qwen38fn-iq3s-kvq4",
-      "strength": 2.8461,
-      "judgments": 24,
-      "opponents": 1
+      "strength": 3.4847,
+      "judgments": 264,
+      "opponents": 11
+    },
+    {
+      "bundle": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
+      "label": "llamacpp-inkling2mini-effort05",
+      "strength": 2.8258,
+      "judgments": 264,
+      "opponents": 11
     },
     {
       "bundle": "2026-11-16-sweep-strata-qwen38fn-iq3s-quality",
       "label": "strata-qwen38fn-iq3s-quality",
-      "strength": 2.163,
-      "judgments": 24,
-      "opponents": 1
-    },
-    {
-      "bundle": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
-      "label": "llamacpp-raon1-mini-preview-effort-medium",
-      "strength": 1.7077,
+      "strength": 2.4656,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-12-01-llamacpp-raon1-mini-preview-q4km",
       "label": "llamacpp-raon1-mini-preview-q4km",
-      "strength": 1.5325,
+      "strength": 1.7469,
       "judgments": 24,
       "opponents": 1
     },
     {
+      "bundle": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
+      "label": "llamacpp-raon1-mini-preview-effort-medium",
+      "strength": 1.6466,
+      "judgments": 264,
+      "opponents": 11
+    },
+    {
       "bundle": "2026-12-02-quality-llamacpp-raon1-mini-preview-nothink",
       "label": "llamacpp-raon1-mini-preview-nothink",
-      "strength": 1.3824,
+      "strength": 1.5758,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-11-17-quality-vllm-qwen38-27b-fp8",
       "label": "vllm-qwen38-27b-fp8",
-      "strength": 0.9487,
+      "strength": 1.0814,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-11-16-sweep-vllm-qwen36-kvauto",
       "label": "vllm-qwen36-kvauto",
-      "strength": 0.8688,
-      "judgments": 24,
-      "opponents": 1
-    },
-    {
-      "bundle": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
-      "label": "llamacpp-gemma4-26b-nothink",
-      "strength": 0.7969,
-      "judgments": 24,
-      "opponents": 1
-    },
-    {
-      "bundle": "2026-11-18-quality-vllm-gemma4-26b-a4b",
-      "label": "vllm-gemma4-26b-a4b",
-      "strength": 0.6187,
-      "judgments": 24,
-      "opponents": 1
-    },
-    {
-      "bundle": "2026-11-24-quality-prism-bonsai2-27b-ternary-ptq1_0-effort-medium",
-      "label": "prism-bonsai2-27b-ternary-ptq1_0-effort-medium",
-      "strength": 0.5692,
+      "strength": 0.9903,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
       "label": "llamacpp-gemma4-31b-qat-q4_0",
-      "strength": 0.5692,
+      "strength": 0.8106,
+      "judgments": 264,
+      "opponents": 11
+    },
+    {
+      "bundle": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
+      "label": "llamacpp-gemma4-26b-nothink",
+      "strength": 0.708,
+      "judgments": 264,
+      "opponents": 11
+    },
+    {
+      "bundle": "2026-11-18-quality-vllm-gemma4-26b-a4b",
+      "label": "vllm-gemma4-26b-a4b",
+      "strength": 0.7053,
+      "judgments": 24,
+      "opponents": 1
+    },
+    {
+      "bundle": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "label": "ikllama-gemma4-31b-qat-q4_0",
+      "strength": 0.654,
+      "judgments": 264,
+      "opponents": 11
+    },
+    {
+      "bundle": "2026-11-24-quality-prism-bonsai2-27b-ternary-ptq1_0-effort-medium",
+      "label": "prism-bonsai2-27b-ternary-ptq1_0-effort-medium",
+      "strength": 0.6488,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
       "label": "vllm-qwen36-mtp-conc16",
-      "strength": 0.5692,
-      "judgments": 456,
-      "opponents": 19
+      "strength": 0.6488,
+      "judgments": 528,
+      "opponents": 22
     },
     {
       "bundle": "2026-11-17-ikllama-gemma4-26b-udq4kxl",
       "label": "ikllama-gemma4-26b-udq4kxl",
-      "strength": 0.4066,
+      "strength": 0.4635,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-11-17-strata-qwen36-35b-udq4kxl",
       "label": "strata-qwen36-35b-udq4kxl",
-      "strength": 0.4066,
+      "strength": 0.4107,
+      "judgments": 264,
+      "opponents": 11
+    },
+    {
+      "bundle": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "label": "llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "strength": 0.4074,
+      "judgments": 264,
+      "opponents": 11
+    },
+    {
+      "bundle": "2026-12-01-vllm-diffusiongemma-26b-nvfp4",
+      "label": "vllm-diffusiongemma-26b-nvfp4",
+      "strength": 0.3893,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-11-16-sweep-vllm-qwen36-nothink",
       "label": "vllm-qwen36-nothink",
-      "strength": 0.3729,
-      "judgments": 24,
-      "opponents": 1
-    },
-    {
-      "bundle": "2026-12-01-vllm-diffusiongemma-26b-nvfp4",
-      "label": "vllm-diffusiongemma-26b-nvfp4",
-      "strength": 0.3415,
-      "judgments": 24,
-      "opponents": 1
+      "strength": 0.3877,
+      "judgments": 264,
+      "opponents": 11
     },
     {
       "bundle": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
       "label": "vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
-      "strength": 0.2846,
-      "judgments": 24,
-      "opponents": 1
+      "strength": 0.3565,
+      "judgments": 264,
+      "opponents": 11
+    },
+    {
+      "bundle": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "label": "ikllama-gpt-oss-120b-mxfp4",
+      "strength": 0.2718,
+      "judgments": 264,
+      "opponents": 11
     },
     {
       "bundle": "2026-11-19-quality-vllm-gpt-oss-120b",
       "label": "vllm-gpt-oss-120b",
-      "strength": 0.1498,
+      "strength": 0.1707,
       "judgments": 24,
       "opponents": 1
     },
     {
       "bundle": "2026-11-17-quality-vllm-kr-exaone-4.5-33b-awq",
       "label": "vllm-kr-exaone-4.5-33b-awq",
-      "strength": 0.1314,
+      "strength": 0.1497,
       "judgments": 24,
       "opponents": 1
     }
@@ -146,6 +167,66 @@
       "row": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
       "col": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
       "win_rate": 0.8333,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
+      "col": "2026-11-16-sweep-vllm-qwen36-nothink",
+      "win_rate": 0.9375,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
+      "col": "2026-11-17-strata-qwen36-35b-udq4kxl",
+      "win_rate": 0.9583,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
+      "col": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "win_rate": 0.8542,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
+      "col": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "win_rate": 0.9583,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
+      "col": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
+      "win_rate": 0.9583,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
+      "col": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
+      "win_rate": 0.875,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
+      "col": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "win_rate": 0.7917,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
+      "col": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
+      "win_rate": 0.7292,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
+      "col": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
+      "win_rate": 0.625,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
+      "col": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
+      "win_rate": 0.5625,
       "n": 24
     },
     {
@@ -216,8 +297,20 @@
     },
     {
       "row": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
+      "col": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "win_rate": 0.75,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
       "col": "2026-11-19-quality-vllm-gpt-oss-120b",
       "win_rate": 0.7917,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
+      "col": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "win_rate": 0.625,
       "n": 24
     },
     {
@@ -236,6 +329,12 @@
       "row": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
       "col": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
       "win_rate": 0.4167,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
+      "col": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "win_rate": 0.5417,
       "n": 24
     },
     {
@@ -276,8 +375,68 @@
     },
     {
       "row": "2026-11-16-sweep-vllm-qwen36-nothink",
+      "col": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
+      "win_rate": 0.0625,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-vllm-qwen36-nothink",
       "col": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
       "win_rate": 0.3958,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-vllm-qwen36-nothink",
+      "col": "2026-11-17-strata-qwen36-35b-udq4kxl",
+      "win_rate": 0.5417,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-vllm-qwen36-nothink",
+      "col": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "win_rate": 0.5417,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-vllm-qwen36-nothink",
+      "col": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "win_rate": 0.5,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-vllm-qwen36-nothink",
+      "col": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
+      "win_rate": 0.6458,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-vllm-qwen36-nothink",
+      "col": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
+      "win_rate": 0.2292,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-vllm-qwen36-nothink",
+      "col": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "win_rate": 0.3333,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-vllm-qwen36-nothink",
+      "col": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
+      "win_rate": 0.3333,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-vllm-qwen36-nothink",
+      "col": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
+      "win_rate": 0.125,
+      "n": 24
+    },
+    {
+      "row": "2026-11-16-sweep-vllm-qwen36-nothink",
+      "col": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
+      "win_rate": 0.2083,
       "n": 24
     },
     {
@@ -300,8 +459,68 @@
     },
     {
       "row": "2026-11-17-strata-qwen36-35b-udq4kxl",
+      "col": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
+      "win_rate": 0.0417,
+      "n": 24
+    },
+    {
+      "row": "2026-11-17-strata-qwen36-35b-udq4kxl",
       "col": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
       "win_rate": 0.4167,
+      "n": 24
+    },
+    {
+      "row": "2026-11-17-strata-qwen36-35b-udq4kxl",
+      "col": "2026-11-16-sweep-vllm-qwen36-nothink",
+      "win_rate": 0.4583,
+      "n": 24
+    },
+    {
+      "row": "2026-11-17-strata-qwen36-35b-udq4kxl",
+      "col": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "win_rate": 0.7292,
+      "n": 24
+    },
+    {
+      "row": "2026-11-17-strata-qwen36-35b-udq4kxl",
+      "col": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "win_rate": 0.5208,
+      "n": 24
+    },
+    {
+      "row": "2026-11-17-strata-qwen36-35b-udq4kxl",
+      "col": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
+      "win_rate": 0.4792,
+      "n": 24
+    },
+    {
+      "row": "2026-11-17-strata-qwen36-35b-udq4kxl",
+      "col": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
+      "win_rate": 0.3333,
+      "n": 24
+    },
+    {
+      "row": "2026-11-17-strata-qwen36-35b-udq4kxl",
+      "col": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "win_rate": 0.4167,
+      "n": 24
+    },
+    {
+      "row": "2026-11-17-strata-qwen36-35b-udq4kxl",
+      "col": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
+      "win_rate": 0.4167,
+      "n": 24
+    },
+    {
+      "row": "2026-11-17-strata-qwen36-35b-udq4kxl",
+      "col": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
+      "win_rate": 0.0833,
+      "n": 24
+    },
+    {
+      "row": "2026-11-17-strata-qwen36-35b-udq4kxl",
+      "col": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
+      "win_rate": 0.1667,
       "n": 24
     },
     {
@@ -311,8 +530,140 @@
       "n": 24
     },
     {
+      "row": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "col": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
+      "win_rate": 0.1458,
+      "n": 24
+    },
+    {
+      "row": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "col": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
+      "win_rate": 0.25,
+      "n": 24
+    },
+    {
+      "row": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "col": "2026-11-16-sweep-vllm-qwen36-nothink",
+      "win_rate": 0.4583,
+      "n": 24
+    },
+    {
+      "row": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "col": "2026-11-17-strata-qwen36-35b-udq4kxl",
+      "win_rate": 0.2708,
+      "n": 24
+    },
+    {
+      "row": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "col": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "win_rate": 0.3958,
+      "n": 24
+    },
+    {
+      "row": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "col": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
+      "win_rate": 0.3958,
+      "n": 24
+    },
+    {
+      "row": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "col": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
+      "win_rate": 0.2083,
+      "n": 24
+    },
+    {
+      "row": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "col": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "win_rate": 0.375,
+      "n": 24
+    },
+    {
+      "row": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "col": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
+      "win_rate": 0.3333,
+      "n": 24
+    },
+    {
+      "row": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "col": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
+      "win_rate": 0.1458,
+      "n": 24
+    },
+    {
+      "row": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "col": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
+      "win_rate": 0.0833,
+      "n": 24
+    },
+    {
       "row": "2026-11-19-quality-vllm-gpt-oss-120b",
       "col": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
+      "win_rate": 0.2083,
+      "n": 24
+    },
+    {
+      "row": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "col": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
+      "win_rate": 0.0417,
+      "n": 24
+    },
+    {
+      "row": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "col": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
+      "win_rate": 0.375,
+      "n": 24
+    },
+    {
+      "row": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "col": "2026-11-16-sweep-vllm-qwen36-nothink",
+      "win_rate": 0.5,
+      "n": 24
+    },
+    {
+      "row": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "col": "2026-11-17-strata-qwen36-35b-udq4kxl",
+      "win_rate": 0.4792,
+      "n": 24
+    },
+    {
+      "row": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "col": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "win_rate": 0.6042,
+      "n": 24
+    },
+    {
+      "row": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "col": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
+      "win_rate": 0.5833,
+      "n": 24
+    },
+    {
+      "row": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "col": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
+      "win_rate": 0.375,
+      "n": 24
+    },
+    {
+      "row": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "col": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "win_rate": 0.4167,
+      "n": 24
+    },
+    {
+      "row": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "col": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
+      "win_rate": 0.4167,
+      "n": 24
+    },
+    {
+      "row": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "col": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
+      "win_rate": 0.0417,
+      "n": 24
+    },
+    {
+      "row": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "col": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
       "win_rate": 0.2083,
       "n": 24
     },
@@ -324,8 +675,74 @@
     },
     {
       "row": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
+      "col": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
+      "win_rate": 0.0417,
+      "n": 24
+    },
+    {
+      "row": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
       "col": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
       "win_rate": 0.3333,
+      "n": 24
+    },
+    {
+      "row": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
+      "col": "2026-11-16-sweep-vllm-qwen36-nothink",
+      "win_rate": 0.3542,
+      "n": 24
+    },
+    {
+      "row": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
+      "col": "2026-11-17-strata-qwen36-35b-udq4kxl",
+      "win_rate": 0.5208,
+      "n": 24
+    },
+    {
+      "row": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
+      "col": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "win_rate": 0.6042,
+      "n": 24
+    },
+    {
+      "row": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
+      "col": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "win_rate": 0.4167,
+      "n": 24
+    },
+    {
+      "row": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
+      "col": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
+      "win_rate": 0.3333,
+      "n": 24
+    },
+    {
+      "row": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
+      "col": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "win_rate": 0.4167,
+      "n": 24
+    },
+    {
+      "row": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
+      "col": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
+      "win_rate": 0.4167,
+      "n": 24
+    },
+    {
+      "row": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
+      "col": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
+      "win_rate": 0.0625,
+      "n": 24
+    },
+    {
+      "row": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
+      "col": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
+      "win_rate": 0.2083,
+      "n": 24
+    },
+    {
+      "row": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
+      "col": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
+      "win_rate": 0.125,
       "n": 24
     },
     {
@@ -335,9 +752,189 @@
       "n": 24
     },
     {
+      "row": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
+      "col": "2026-11-16-sweep-vllm-qwen36-nothink",
+      "win_rate": 0.7708,
+      "n": 24
+    },
+    {
+      "row": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
+      "col": "2026-11-17-strata-qwen36-35b-udq4kxl",
+      "win_rate": 0.6667,
+      "n": 24
+    },
+    {
+      "row": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
+      "col": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "win_rate": 0.7917,
+      "n": 24
+    },
+    {
+      "row": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
+      "col": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "win_rate": 0.625,
+      "n": 24
+    },
+    {
+      "row": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
+      "col": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
+      "win_rate": 0.6667,
+      "n": 24
+    },
+    {
+      "row": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
+      "col": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "win_rate": 0.4792,
+      "n": 24
+    },
+    {
+      "row": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
+      "col": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
+      "win_rate": 0.3333,
+      "n": 24
+    },
+    {
+      "row": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
+      "col": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
+      "win_rate": 0.1667,
+      "n": 24
+    },
+    {
+      "row": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
+      "col": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
+      "win_rate": 0.2708,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "col": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
+      "win_rate": 0.2083,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "col": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
+      "win_rate": 0.4583,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "col": "2026-11-16-sweep-vllm-qwen36-nothink",
+      "win_rate": 0.6667,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "col": "2026-11-17-strata-qwen36-35b-udq4kxl",
+      "win_rate": 0.5833,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "col": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "win_rate": 0.625,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "col": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "win_rate": 0.5833,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "col": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
+      "win_rate": 0.5833,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "col": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
+      "win_rate": 0.5208,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "col": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
+      "win_rate": 0.375,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "col": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
+      "win_rate": 0.25,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "col": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
+      "win_rate": 0.4167,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
+      "col": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
+      "win_rate": 0.2708,
+      "n": 24
+    },
+    {
       "row": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
       "col": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
       "win_rate": 0.5,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
+      "col": "2026-11-16-sweep-vllm-qwen36-nothink",
+      "win_rate": 0.6667,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
+      "col": "2026-11-17-strata-qwen36-35b-udq4kxl",
+      "win_rate": 0.5833,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
+      "col": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "win_rate": 0.6667,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
+      "col": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "win_rate": 0.5833,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
+      "col": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
+      "win_rate": 0.5833,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
+      "col": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
+      "win_rate": 0.6667,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
+      "col": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "win_rate": 0.625,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
+      "col": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
+      "win_rate": 0.25,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
+      "col": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
+      "win_rate": 0.4375,
       "n": 24
     },
     {
@@ -348,8 +945,68 @@
     },
     {
       "row": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
+      "col": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
+      "win_rate": 0.375,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
       "col": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
       "win_rate": 0.8542,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
+      "col": "2026-11-16-sweep-vllm-qwen36-nothink",
+      "win_rate": 0.875,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
+      "col": "2026-11-17-strata-qwen36-35b-udq4kxl",
+      "win_rate": 0.9167,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
+      "col": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "win_rate": 0.8542,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
+      "col": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "win_rate": 0.9583,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
+      "col": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
+      "win_rate": 0.9375,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
+      "col": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
+      "win_rate": 0.8333,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
+      "col": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "win_rate": 0.75,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
+      "col": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
+      "win_rate": 0.75,
+      "n": 24
+    },
+    {
+      "row": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
+      "col": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
+      "win_rate": 0.6042,
       "n": 24
     },
     {
@@ -360,8 +1017,68 @@
     },
     {
       "row": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
+      "col": "2026-11-16-sweep-strata-qwen38fn-iq3s-kvq4",
+      "win_rate": 0.4375,
+      "n": 24
+    },
+    {
+      "row": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
       "col": "2026-11-16-sweep-vllm-qwen36-mtp-conc16",
       "win_rate": 0.75,
+      "n": 24
+    },
+    {
+      "row": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
+      "col": "2026-11-16-sweep-vllm-qwen36-nothink",
+      "win_rate": 0.7917,
+      "n": 24
+    },
+    {
+      "row": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
+      "col": "2026-11-17-strata-qwen36-35b-udq4kxl",
+      "win_rate": 0.8333,
+      "n": 24
+    },
+    {
+      "row": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
+      "col": "2026-11-19-ikllama-gpt-oss-120b-mxfp4",
+      "win_rate": 0.9167,
+      "n": 24
+    },
+    {
+      "row": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
+      "col": "2026-11-21-llamacpp-bonsai2-27b-ternary-q2_0-effort-medium",
+      "win_rate": 0.7917,
+      "n": 24
+    },
+    {
+      "row": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
+      "col": "2026-11-24-vllm-qwen38-27b-nvfp4-mtp-nothink-matched",
+      "win_rate": 0.7917,
+      "n": 24
+    },
+    {
+      "row": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
+      "col": "2026-11-26-quality-llamacpp-gemma4-26b-nothink",
+      "win_rate": 0.7292,
+      "n": 24
+    },
+    {
+      "row": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
+      "col": "2026-12-01-ikllama-gemma4-31b-qat-q4_0",
+      "win_rate": 0.5833,
+      "n": 24
+    },
+    {
+      "row": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
+      "col": "2026-12-01-llamacpp-gemma4-31b-qat-q4_0",
+      "win_rate": 0.5625,
+      "n": 24
+    },
+    {
+      "row": "2026-12-02-quality-llamacpp-raon1-mini-preview-effort-medium",
+      "col": "2026-12-01-quality-llamacpp-inkling2mini-effort05",
+      "win_rate": 0.3958,
       "n": 24
     },
     {
@@ -371,7 +1088,7 @@
       "n": 24
     }
   ],
-  "pairs_played": 19,
-  "pairs_possible": 190,
+  "pairs_played": 77,
+  "pairs_possible": 253,
   "groups": 1
 }

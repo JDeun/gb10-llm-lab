@@ -162,3 +162,19 @@ GB10에 반영했으므로 **이후 측정은 자동으로 30문항**입니다. 
 
 판정은 id 교집합으로 비교하므로, 30문항 묶음과 12문항 묶음을 맞붙이면 공통 12문항만 쓰입니다.
 섞여 있어도 깨지지 않지만, 두 쪽 다 30문항이어야 확장 효과가 납니다.
+
+### 결선 표와 전체 표를 나눈 이유 (2026-12-03)
+
+`results/LEAGUE.md` 는 판정 파일 전체를 모은 것이라, **상대가 11개인 결선 조합과 상대가 1개뿐인
+이월 조합이 한 표에 섞인다.** 상대가 하나면 Bradley-Terry 강도는 그 한 승률을 다시 쓴 것에
+불과한데 표에서는 결선 조합 위에 올라앉는다. 그래서 결선만 추린 표를 따로 낸다.
+
+```
+python3 automation/tools/league.py \
+  --only configs/league-finalists.json \
+  --out-md results/LEAGUE-FINALISTS.md \
+  --out-json results/_shared/league-finalists.json
+```
+
+**순위를 읽을 때는 `LEAGUE-FINALISTS.md` 를 본다.** `LEAGUE.md` 는 어떤 대진이 아직 비어 있는지
+보는 용도다.
