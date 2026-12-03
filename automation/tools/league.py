@@ -160,6 +160,9 @@ def render(models: list[str], wins: dict, games: dict, strength: dict,
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--judgments", type=Path, default=JUDGMENTS)
+    parser.add_argument("--only", type=Path,
+                        help="a league-finalists.json: rank only those bundles, so models with "
+                             "11 opponents are not tabled next to carry-overs with 1")
     parser.add_argument("--out-md", type=Path, default=REPO / "results" / "LEAGUE.md")
     parser.add_argument("--out-json", type=Path, default=REPO / "results" / "_shared" / "league.json")
     args = parser.parse_args()
@@ -167,6 +170,11 @@ def main() -> None:
     pairs = load_pairs(args.judgments)
     if not pairs:
         raise SystemExit(f"no judgment files found in {args.judgments}")
+    if args.only:
+        keep = {e["bundle"] for e in json.loads(args.only.read_text())["finalists"]}
+        pairs = [p for p in pairs if p["a"] in keep and p["b"] in keep]
+        if not pairs:
+            raise SystemExit(f"no judgments among the bundles listed in {args.only}")
     models, wins, games = build_matrix(pairs)
     strength = bradley_terry(models, wins, games)
     groups = connected_groups(models, games)
