@@ -170,6 +170,47 @@ lm-eval `local-completions` 가 기대하는 레거시 형식(`token_logprobs`·
 
 Strata · colibri · InferSSD 는 서버를 띄우지 않아 확인하지 않았다.
 
+### lm-eval 실행 설정 (2026-12-04 확정)
+
+vLLM 에 붙여 실제로 돌려 확정한 설정이다.
+
+```
+lm_eval --model local-completions \
+  --model_args "model=<served-model-name>,base_url=http://127.0.0.1:8001/v1/completions,\
+tokenizer=<HF 레포>,num_concurrent=4,max_retries=1" \
+  --apply_chat_template --tasks <과제>
+```
+
+- **`tokenizer=` 는 필수다.** 빠뜨리면 served-model-name 을 HF 레포로 조회하다
+  `OSError: ... is not a local folder and is not a valid model identifier` 로 죽는다.
+- **`--apply_chat_template` 는 `local-completions` 에서도 동작한다.** `--log_samples` 로 전송된
+  프롬프트를 확인했다 — 붙이면 `<|im_start|>user\n...`, 안 붙이면 원문 그대로다. 채팅 튜닝된
+  모델을 템플릿 없이 재는 일을 피하려면 붙인다(ifeval 5문항에서는 점수가 같았으나 표본이 작다).
+- **ifeval 의 null content 문제는 이 경로에서 일어나지 않는다.** `--reasoning-parser qwen3` 가
+  출력을 `reasoning_content` 로 돌리는 것은 채팅 경로에서만이고, `/v1/completions` 는 그 경로를
+  거치지 않는다. 벤치마크용 별도 thinking 제어가 필요 없다.
+
+스모크 결과(`nvidia/Qwen3.6-35B-A3B-NVFP4`, 납품 설정인 `--reasoning-parser qwen3` +
+MTP 추측 디코딩을 그대로 켠 채):
+
+| 과제 | 종류 | 값 | limit |
+|---|---|---|---|
+| `kmmlu` | loglikelihood | 0.4667 | 1 |
+| `kmmlu_direct` | 생성형 | 0.3556 | 1 |
+| `kobest_copa` | loglikelihood | 0.600 | 5 |
+| `ifeval` | 생성형 | inst 0.5 / prompt 0.2 | 5 |
+
+> **이 숫자들은 점수가 아니다.** limit 1~5 의 스모크이며 동작 확인용이다.
+
+추측 디코딩을 켜고 끈 두 번의 `kmmlu` 가 하위 그룹까지 **같은 값**을 냈다. loglikelihood 채점이
+결정적이어야 한다는 전제가 지켜진다는 확인이다.
+
+> **2026-12-03 의 `400 Bad Request` 는 재현되지 않았다.** 당시 의심했던 vLLM 인자
+> (`--reasoning-parser`, `--speculative-config`)는 그대로 켜고 돌려도 loglikelihood·생성형 모두
+> 정상이었으므로 범인이 아니다. 남은 차이는 모델(`nvidia/Qwen3.8-27B-NVFP4-QAD`)과 당시
+> `tokenizer=` 지정 여부뿐이다. 그 모델은 캐시에서 지워져 재현에 20 GB 재다운로드가 필요하다.
+> 주간 예산이 회복되는 2026-12-08 이후로 미룬다.
+
 ### 그래서 어떻게 채점하는가
 
 객관식(KMMLU · HAE-RAE · CLIcK · KoBEST · MMLU-Pro)을 **엔진 간 같은 방식으로 채점할 수 없다.**
