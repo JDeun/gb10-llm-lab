@@ -5199,7 +5199,7 @@
    "may_evict": [
     "strata-qwen38fn-iq3s"
    ],
-   "hold": true,
+   "hold": "디스크 약 430 GB 와 주간 예산 72% 를 동시에 요구한다: 둘 다 확보되기 전에는 돌리지 않는다 (자세한 조건은 notes 참고)",
    "notes": [
     "Amazon Ergo (Ergo Open-Weights License): MoE 1,105.6B total / 55B active, 8 of 256 experts, 1M context, 64 layers, hidden 8192.",
     "No quantisation fits memory: IQ2_S is the smallest public one at 361.2 GB, and even 1.0 bpw would be about 138 GB against the 108 GB runner limit. Experts stream from NVMe -- capacity test, not a serving candidate.",
@@ -5215,6 +5215,117 @@
     "--cpu-moe"
    ],
    "license_class": "conditional"
+  },
+  {
+   "id": "llamacpp-qwen4-35b-udq4kxl",
+   "engine": "llamacpp",
+   "profile": "standard",
+   "vision": false,
+   "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+   "hf_include": [
+    "UD-Q4_K_XL/*"
+   ],
+   "size_bytes": 36240000000,
+   "context": [
+    "512",
+    "2k",
+    "8k",
+    "32k",
+    "60k"
+   ],
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "notes": [
+    "Qwen4-35B-A3B (Qwen, Apache 2.0, 2026-12-03): MoE, 8 of 256 experts, 40 layers, hidden 2048, 1M context.",
+    "llama.cpp serves it under the existing qwen4exp architecture (LLM_ARCH_QWEN4EXP), not a new qwen4moe one -- commit 74e7f4465 'model: qwen4 (#33626)' extends src/models/qwen4exp.cpp and adds models/templates/Qwen4-35B-A3B.jinja.",
+    "Qwen4MoeForConditionalGeneration is multimodal, but the runner never passes --mmproj, so this measures text only.",
+    "Direct successor to Qwen3.6-35B-A3B, which holds three finalist slots. The generational comparison is the point.",
+    "UD-Q4_K_XL (36.2 GB, 2 shards) deliberately matches the quant class of strata-qwen36-35b-udq4kxl, so the generational gap is not confounded by a different quantisation.",
+    "Runs on llama.cpp build 545 (59b716523, swapped in 2026-12-04); builds before 12-03 cannot load it.",
+    "Download waits for the weekly budget to recover around 2026-12-08 14:00 (ledger 562/500 GB)."
+   ]
+  },
+  {
+   "id": "vllm-qwen4-35b-fp8",
+   "engine": "vllm",
+   "profile": "standard",
+   "vision": false,
+   "repository": "Qwen/Qwen4-35B-A3B-FP8",
+   "size_bytes": 60200000000,
+   "context": [
+    "512",
+    "2k",
+    "8k",
+    "32k",
+    "60k"
+   ],
+   "quality": true,
+   "quality_max_tokens": 16384,
+   "license_class": "free",
+   "hold": "vllm/vllm-openai:v0.32.0 (2026-10-18) predates Qwen4: the recipes landed 2026-12-03/04 and even the newest release v0.34.0 (2026-11-16) is older. Needs a nightly image (about 35 GB).",
+   "vllm_args": [
+    "--max-model-len",
+    "65536",
+    "--trust-remote-code",
+    "--kv-cache-dtype",
+    "fp8",
+    "--attention-backend",
+    "flashinfer",
+    "--moe-backend",
+    "marlin",
+    "--gpu-memory-utilization",
+    "0.6",
+    "--max-num-seqs",
+    "16",
+    "--max-num-batched-tokens",
+    "8192",
+    "--enable-chunked-prefill",
+    "--async-scheduling",
+    "--enable-prefix-caching"
+   ],
+   "notes": [
+    "Qwen4-35B-A3B (Qwen, Apache 2.0, 2026-12-03): MoE, 8 of 256 experts, 40 layers, hidden 2048, 1M context.",
+    "llama.cpp serves it under the existing qwen4exp architecture (LLM_ARCH_QWEN4EXP), not a new qwen4moe one -- commit 74e7f4465 'model: qwen4 (#33626)' extends src/models/qwen4exp.cpp and adds models/templates/Qwen4-35B-A3B.jinja.",
+    "Qwen4MoeForConditionalGeneration is multimodal, but the runner never passes --mmproj, so this measures text only.",
+    "Direct successor to Qwen3.6-35B-A3B, which holds three finalist slots. The generational comparison is the point.",
+    "Qwen's own FP8 (60.2 GB). The Qwen3.6-35B vLLM baseline runs NVFP4, so this carries a quantisation difference; third-party Qwen4 NVFP4 builds exist (RadixArk 46.9 GB, local-inference-lab 45.7 GB) but both had 0 downloads on 2026-12-04 and are unproven."
+   ]
+  },
+  {
+   "id": "strata-qwen4-35b-udq4kxl",
+   "engine": "strata",
+   "profile": "standard",
+   "vision": false,
+   "repository": "Qwen4-35B-A3B UD-Q4_K_XL via Strata",
+   "size_bytes": 36240000000,
+   "context": [
+    "512",
+    "2k",
+    "8k",
+    "32k"
+   ],
+   "launch": [
+    "--family",
+    "qwen4",
+    "--model",
+    "ud-q4_k_xl",
+    "--context",
+    "64k",
+    "--vision",
+    "off",
+    "--tune",
+    "skip"
+   ],
+   "license_class": "free",
+   "hold": "Strata terminal 0.1.59 has no Qwen4-35B-A3B in its signed model feed; the qwen4exp string in setup.py is only the engine-family detection fallback, not a model. --family/--model are a guess and must be re-read from the feed once it carries the model.",
+   "notes": [
+    "Qwen4-35B-A3B (Qwen, Apache 2.0, 2026-12-03): MoE, 8 of 256 experts, 40 layers, hidden 2048, 1M context.",
+    "llama.cpp serves it under the existing qwen4exp architecture (LLM_ARCH_QWEN4EXP), not a new qwen4moe one -- commit 74e7f4465 'model: qwen4 (#33626)' extends src/models/qwen4exp.cpp and adds models/templates/Qwen4-35B-A3B.jinja.",
+    "Qwen4MoeForConditionalGeneration is multimodal, but the runner never passes --mmproj, so this measures text only.",
+    "Direct successor to Qwen3.6-35B-A3B, which holds three finalist slots. The generational comparison is the point.",
+    "Only this entry is a like-for-like rematch of the finalist strata-qwen36-35b-udq4kxl: same engine, same quant class. Worth re-checking whenever Strata updates."
+   ]
   }
  ],
  "excluded": [
