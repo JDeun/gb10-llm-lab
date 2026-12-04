@@ -362,11 +362,22 @@ vLLM 13%, ik_llama 14%, llama.cpp 17%, colibri 67%, **InferSSD 71%, Magnitude 75
   `server_context_impl::load_model` 에서 세그폴트(스택 트레이스만 남았다).
 - `llamacpp-nemotron3-ultra-550b-udiq2xxs`: 로그에 오류 없이 로딩 중 끝났다. 193.8 GB 라
   메모리 초과로 보이지만 확증이 없다. capacity 라 deferred 상태다.
-- **vLLM 5건**(`vllm-kr-gravity-30b-a5b` ×2, `vllm-kr-hyperclovax-seed-think-32b` ×2,
-  `vllm-memt-1.0-nano-transformers`): **서버 로그가 보관되지 않는다.** vLLM 은 도커로 돌려
-  `server_log(entry)` 를 거치지 않기 때문이다. 진단이 불가능하다. 다만
-  `quality-vllm-kr-hyperclovax-seed-think-32b-transformers-64k` 는 8.57시간 돌아 성공했으므로
-  **작동하는 설정이 존재한다** — 모델이 아니라 설정 문제다.
+- **vLLM 5건**: 로그는 `engine_log_tail` 이 `docker logs` 로 받아두고 있었다
+  (처음에 `logs/*.server.log` 만 보고 "로그가 없다" 고 적었던 것은 틀렸다). 읽어보니 셋은
+  원인이 분명하다.
 
-> **구멍:** vLLM 실패는 로그가 없어 사후 진단이 안 된다. 전체 실패의 23% 가 여기 속한다.
-> 도커 로그를 `logs/<id>.server.log` 로 받아두도록 고쳐야 한다.
+  | 항목 | 원인 |
+  |------|------|
+  | `vllm-kr-hyperclovax-seed-think-32b-transformers-impl` | `max seq len 131072 에 KV 캐시 36.0 GiB 가 필요한데 쓸 수 있는 것은 34.16 GiB`. **설정 문제이고 이미 해결돼 있다** — 같은 모델의 64k 변형(`--max-model-len 65536 --gpu-memory-utilization 0.85`)은 8.57시간 돌아 성공했고, 대기 중인 `quality-vllm-kr-hyperclovax-*` 3개도 모두 64k 설정이다. 이 실패 자체가 **GB10 에서 32B 모델의 문맥 상한을 알려주는 측정값**이다 |
+  | `vllm-kr-gravity-30b-a5b-transformers-impl` | `Unrecognized configuration class ... configuration_gravity`. transformers 가 Gravity 설정 클래스를 모른다 |
+  | `vllm-memt-1.0-nano-transformers` | `Invalid type of HuggingFace processor. Expected ProcessorMixin, but found Qwen2Tokenizer`. vLLM 이 멀티모달로 보고 프로세서를 요구한다 |
+
+  나머지 둘(`vllm-kr-gravity-30b-a5b`, `vllm-kr-hyperclovax-seed-think-32b` 네이티브)은
+  **근본 원인이 안 잡혔다.** 여기에 진짜 구멍이 있었다.
+
+> **구멍과 고침 (2026-12-04).** `engine_log_tail` 은 vLLM 에 대해 `docker logs --tail 400` 만
+> 봤는데, vLLM 은 진짜 원인을 그보다 훨씬 앞에 찍는다. 위 두 건은 트레이스백 프레임만 남고
+> 원인 줄이 잘려나갔다. 게다가 다음 항목의 `docker rm -f` 가 컨테이너와 함께 로그를 지운다.
+> 고침: `docker run -d` 직후 `docker logs -f` 를 띄워 **다른 엔진과 똑같이
+> `logs/<id>.server.log` 에 전체 로그를 남기고**, `engine_log_tail` 은 그 파일 전체에서
+> 원인 줄을 고른다(파일이 비었을 때만 `docker logs` 로 되돌아간다).

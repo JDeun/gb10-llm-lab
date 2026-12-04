@@ -270,6 +270,12 @@ def start_vllm(entry: dict):
          # a model whose support is not in a vLLM release yet can name its own image (see docs/automation.md)
          "-p", f"127.0.0.1:{PORTS['vllm']}:8000", entry.get("vllm_image", VLLM_IMAGE), entry["repository"],
          "--served-model-name", entry["id"], "--host", "0.0.0.0", "--port", "8000", *entry.get("vllm_args", [])])
+    # Keep the whole log like every other engine. vLLM prints the real cause long before the end, so a
+    # 400-line tail misses it (measured 2026-12-04: two Korean-model failures kept only traceback frames),
+    # and `docker rm -f` on the next entry takes the container's log with it. The follower ends by itself
+    # when the container stops.
+    subprocess.Popen(["docker", "logs", "-f", "--timestamps", "lab-vllm"],
+                     stdout=server_log(entry), stderr=subprocess.STDOUT)
     inspect = ["docker", "inspect", "-f", "{{.State.Running}}", "lab-vllm"]
     return lambda: run(inspect, check=False).stdout.strip() == "true"
 
@@ -445,8 +451,13 @@ def free_engine_ports() -> None:
 
 def engine_log_tail(entry: dict) -> str:
     if entry["engine"] == "vllm":
-        logs = run(["docker", "logs", "--tail", "400", "lab-vllm"], check=False)
-        lines = (logs.stdout + logs.stderr).splitlines()
+        # the followed file holds the whole log; ask docker only when the follower never got to write
+        path = LLM / "logs" / f"{entry['id']}.server.log"
+        text = path.read_text(errors="ignore") if path.exists() and path.stat().st_size else ""
+        if not text:
+            logs = run(["docker", "logs", "--tail", "400", "lab-vllm"], check=False)
+            text = logs.stdout + logs.stderr
+        lines = text.splitlines()
         # keep the root-cause lines (vLLM prints the real error long before the final RuntimeError)
         errors = [ln for ln in lines if any(k in ln for k in ("Error", "error", "not supported", "Exception"))]
         return "\n".join(errors[-25:] + ["--- last lines ---"] + lines[-15:])[-4000:]

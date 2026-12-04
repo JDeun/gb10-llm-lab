@@ -173,3 +173,9 @@ GB10에서 `echo <항목 ID> >> ~/llm/queue-reset.txt`를 실행하면 실행기
 - 재시도 방법: `~/llm/queue-reset.txt` 에 항목 id 를 한 줄에 하나씩 쓰면, runner 가 다음 루프
   처음에 그 항목의 완료 기록을 지우고 파일을 삭제한다(`apply_resets`). 코드를 고친 경우에는
   `systemctl --user restart lab-runner` 까지 해야 새 코드가 올라간다.
+
+- 2026-12-04: **vLLM 컨테이너 로그를 `logs/<id>.server.log` 에 통째로 남긴다.** `docker run -d`
+  직후 `docker logs -f --timestamps` 를 띄운다(컨테이너가 멈추면 알아서 끝난다). 그 전에는
+  `engine_log_tail` 이 `docker logs --tail 400` 만 봤는데 vLLM 은 진짜 원인을 그보다 앞에 찍어
+  실패 2건의 원인 줄이 잘려나갔고, 다음 항목의 `docker rm -f` 가 컨테이너와 함께 로그를 지웠다.
+  `engine_log_tail` 도 이제 그 파일 전체를 훑는다.
