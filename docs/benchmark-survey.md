@@ -36,11 +36,10 @@
 `--metadata='{"max_seq_lengths":[4096,8192,32768,65536]}'` 로 지정한다. 우리 context 단계
 (512 / 2k / 8k / 32k / 60k)와 그대로 맞물린다.
 
-> **확인이 필요한 제약.** `local-chat-completions` 는 `generate_until` 만 지원하고 logprobs 가
-> 없다. 객관식을 loglikelihood 로 채점하려면 `/v1/completions` 를 쓰는 `local-completions` 가
-> 필요하다. vLLM 은 지원하지만 **llama.cpp · ik_llama · Strata 가 지원하는지는 확인하지
-> 않았다.** 엔진마다 가능한 채점 방식이 다르면 엔진 간 비교가 깨진다. 설치 후 첫 번째로
-> 확인할 항목이다.
+> **측정 완료 (2026-12-04): loglikelihood 는 vLLM 에서만 된다.** 아래 "엔진별 채점 방식"
+> 참조. `local-chat-completions` 는 `generate_until` 만 지원한다. 객관식을 loglikelihood 로
+> 채점하려면 `/v1/completions` 를 쓰는 `local-completions` 가 필요한데, 시험한 네 엔진 중
+> vLLM 만 된다.
 
 ### 2. BFCL (Berkeley Function Calling Leaderboard) — `tools-ko` 대체
 
@@ -117,6 +116,38 @@ Harbor 프레임워크 위에서 돌고 **기본 실행이 로컬 Docker** 다. 
 > 3. 과제 컨테이너가 패키지를 내려받는다. 주간 500 GB 예산에 잡히지 않는 트래픽이므로
 >    첫 실행에서 양을 재고 넘어간다.
 
+## 엔진별 채점 방식 (2026-12-04 측정)
+
+같은 요청을 네 엔진에 보내 원본 응답을 비교했다. 요청은
+`{"prompt": "The capital of France is Paris", "max_tokens": 1, "echo": true, "logprobs": 1}`
+이고 프롬프트는 6토큰이다. loglikelihood 채점은 **프롬프트 토큰의 logprob** 을 받아야 가능하다.
+
+| 엔진 | `/v1/completions` 응답 | loglikelihood |
+|---|---|---|
+| vLLM | 토큰 7개 · logprob 6개 (프롬프트가 echo 됨) | **가능** |
+| llama.cpp (build 521) | `echo` 무시, 생성 토큰 1개의 logprob 만 | 불가 |
+| ik_llama (2026-11-13 빌드) | `500 Only no echo is supported` | 불가 |
+| Magnitude 0.1.x | `404` — 레거시 엔드포인트 자체가 없다 | 불가 |
+
+llama.cpp 는 문제가 하나 더 있다. 돌려주는 형식이 채팅 스타일 `logprobs.content` 배열이라
+lm-eval `local-completions` 가 기대하는 레거시 형식(`token_logprobs`·`tokens`·`text_offset`)과
+다르다. 생성 토큰의 logprob 조차 그대로는 못 읽는다.
+
+Strata · colibri · InferSSD 는 서버를 띄우지 않아 확인하지 않았다.
+
+### 그래서 어떻게 채점하는가
+
+객관식(KMMLU · HAE-RAE · CLIcK · KoBEST · MMLU-Pro)을 **엔진 간 같은 방식으로 채점할 수 없다.**
+두 가지로 나눠 쓴다.
+
+1. **공개 수치와 비교할 점수는 vLLM 에서 loglikelihood 로** 낸다. 리그전에서 *엔진은 품질을
+   바꾸지 않는다* 는 결론이 나왔으므로(같은 모델·다른 엔진 대진이 전부 노이즈 0.604 안),
+   모델당 한 엔진에서만 재면 된다.
+2. **엔진 비교는 생성형 채점으로** 한다(`kmmlu_direct` 같은 `generate_until` 과제). 공개 수치와
+   직접 비교할 수는 없지만 엔진끼리는 공정하다.
+
+둘을 한 표에 섞지 않는다.
+
 ## 폐기
 
 ### LogicKor — 쓸 수 없다
@@ -165,9 +196,9 @@ Amazon 이 Ergo 발표에서 인용한 AutomationBench-AA · AA-Briefcase · GDP
 
 ## 다음에 할 일
 
-1. **GB10 에 lm-eval-harness + BFCL 설치, 1개 조합으로 스모크 테스트.**
-   여기서 엔진별 `local-completions`(loglikelihood) 지원 여부가 확정된다. 이게 갈리면
-   엔진 간 비교 설계를 바꿔야 하므로 가장 먼저 한다.
+1. ~~엔진별 loglikelihood 지원 확인~~ **끝났다(2026-12-04).** 위 표 참조. 남은 것은
+   vLLM 로 loglikelihood 스모크를 돌려 lm-eval 쪽 400 오류를 재현하는 일이다
+   (`tokenizer=` 를 반드시 명시해야 한다).
 2. 되는 세트만 추려 큐 항목 스키마에 반영한다.
 3. **결선 12조합 재측정은 2026-12-09 이후.** 전부 가중치 재다운로드가 필요하고(약 298 GB),
    주간 500 GB 예산이 12-03 기준 464 GB 차 있다. 12-09 17시경 여유가 312 GB 로 회복된다.
