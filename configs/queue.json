@@ -577,10 +577,12 @@
     "deepseek_r1"
    ],
    "notes": [
-    "Re-run of the image check with a 4096-token budget: the first run's reasoning used all 1024 tokens on every image (0/3, finish_reason=length)."
+    "Re-run of the image check with a 4096-token budget: the first run's reasoning used all 1024 tokens on every image (0/3, finish_reason=length).",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
    ],
    "vision_max_tokens": 4096,
-   "license_class": "non_commercial"
+   "license_class": "non_commercial",
+   "deferred": true
   },
   {
    "id": "vllm-kr-hyperclovax-seed-think-32b-transformers-impl",
@@ -1578,9 +1580,11 @@
     "qwen3"
    ],
    "notes": [
-    "Capacity attempt: 132.7 GB checkpoint vs 121.6 GiB unified memory; expected to fail (recorded either way). Container memory capped."
+    "Capacity attempt: 132.7 GB checkpoint vs 121.6 GiB unified memory; expected to fail (recorded either way). Container memory capped.",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
    ],
-   "license_class": "conditional"
+   "license_class": "conditional",
+   "deferred": true
   },
   {
    "id": "vllm-qwen38fn-razor-65b-nvfp4",
@@ -2100,8 +2104,10 @@
    "license_class": "conditional",
    "hold": "주간 다운로드 예산 대기: 재시도에 재다운로드가 필요합니다",
    "notes": [
-    "2026-11-26 이전의 llama.cpp 빌드에서 실패했습니다. 현재 빌드로는 다시 시도하지 않았고, 가중치가 이미 지워져 재시도에 재다운로드가 필요합니다. 예산이 허락할 때 status 를 비우고 hold 를 풀면 다시 돕니다."
-   ]
+    "2026-11-26 이전의 llama.cpp 빌드에서 실패했습니다. 현재 빌드로는 다시 시도하지 않았고, 가중치가 이미 지워져 재시도에 재다운로드가 필요합니다. 예산이 허락할 때 status 를 비우고 hold 를 풀면 다시 돕니다.",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
+   ],
+   "deferred": true
   },
   {
    "id": "llamacpp-kr-ax-k2-iq4xs",
@@ -2126,10 +2132,12 @@
    ],
    "notes": [
     "Korean model (SKT), 692B, official GGUF.",
-    "2026-11-26 이전의 llama.cpp 빌드에서 실패했습니다. 현재 빌드로는 다시 시도하지 않았고, 가중치가 이미 지워져 재시도에 재다운로드가 필요합니다. 예산이 허락할 때 status 를 비우고 hold 를 풀면 다시 돕니다."
+    "2026-11-26 이전의 llama.cpp 빌드에서 실패했습니다. 현재 빌드로는 다시 시도하지 않았고, 가중치가 이미 지워져 재시도에 재다운로드가 필요합니다. 예산이 허락할 때 status 를 비우고 hold 를 풀면 다시 돕니다.",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
    ],
    "license_class": "free",
-   "hold": "주간 다운로드 예산 대기: 재시도에 재다운로드가 필요합니다"
+   "hold": "주간 다운로드 예산 대기: 재시도에 재다운로드가 필요합니다",
+   "deferred": true
   },
   {
    "id": "inferssd-qwen38fn-iq4xs",
@@ -2314,7 +2322,11 @@
     "ikllama",
     "colibri"
    ],
-   "license_class": "conditional"
+   "license_class": "conditional",
+   "deferred": true,
+   "notes": [
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
+   ]
   },
   {
    "id": "ikllama-qwen38-24t-udiq1s",
@@ -2336,12 +2348,14 @@
     "exps=CPU"
    ],
    "notes": [
-    "Same GGUF files as the llama.cpp entry before it (kept when ik_llama.cpp is installed)."
+    "Same GGUF files as the llama.cpp entry before it (kept when ik_llama.cpp is installed).",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
    ],
    "keep_for": [
     "colibri"
    ],
-   "license_class": "conditional"
+   "license_class": "conditional",
+   "deferred": true
   },
   {
    "id": "colibri-qwen38-24t-udiq1s",
@@ -2366,9 +2380,11 @@
    ],
    "notes": [
     "Qwen3.8-2.4T is the qwen3_5_moe_text architecture (same family as Qwen3.5/3.6), which colibri's qwen36 engine reads as qwen35moe.",
-    "License: qwen3.8-max. Same GGUF as the llama.cpp / ik_llama.cpp entries before it."
+    "License: qwen3.8-max. Same GGUF as the llama.cpp / ik_llama.cpp entries before it.",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
    ],
-   "license_class": "conditional"
+   "license_class": "conditional",
+   "deferred": true
   },
   {
    "id": "llamacpp-mistral-large-4-1t-udiq1s",
@@ -2387,7 +2403,8 @@
     "strata-qwen38fn-iq3s"
    ],
    "notes": [
-    "Engine matrix: same GGUF on llamacpp, ikllama."
+    "Engine matrix: same GGUF on llamacpp, ikllama.",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
    ],
    "llama_args": [
     "-c",
@@ -2398,7 +2415,8 @@
     "ikllama",
     "colibri"
    ],
-   "license_class": "conditional"
+   "license_class": "conditional",
+   "deferred": true
   },
   {
    "id": "ikllama-mistral-large-4-1t-udiq1s",
@@ -2417,7 +2435,8 @@
     "strata-qwen38fn-iq3s"
    ],
    "notes": [
-    "Engine matrix: same GGUF on llamacpp, ikllama."
+    "Engine matrix: same GGUF on llamacpp, ikllama.",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
    ],
    "llama_args": [
     "-c",
@@ -2428,7 +2447,8 @@
    "keep_for": [
     "colibri"
    ],
-   "license_class": "conditional"
+   "license_class": "conditional",
+   "deferred": true
   },
   {
    "id": "colibri-mistral-large-4-1t-udiq1s",
@@ -2452,9 +2472,11 @@
    ],
    "start_timeout_s": 21600,
    "notes": [
-    "1T total / 52B active; colibri-only extreme candidate (not supported by Strata)."
+    "1T total / 52B active; colibri-only extreme candidate (not supported by Strata).",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
    ],
-   "license_class": "conditional"
+   "license_class": "conditional",
+   "deferred": true
   },
   {
    "id": "llamacpp-glm-5.3-744b-udiq1s",
@@ -2473,7 +2495,8 @@
     "strata-qwen38fn-iq3s"
    ],
    "notes": [
-    "Engine matrix: same GGUF on llamacpp, ikllama."
+    "Engine matrix: same GGUF on llamacpp, ikllama.",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
    ],
    "llama_args": [
     "-c",
@@ -2484,7 +2507,8 @@
     "ikllama",
     "colibri"
    ],
-   "license_class": "conditional"
+   "license_class": "conditional",
+   "deferred": true
   },
   {
    "id": "ikllama-glm-5.3-744b-udiq1s",
@@ -2503,7 +2527,8 @@
     "strata-qwen38fn-iq3s"
    ],
    "notes": [
-    "Engine matrix: same GGUF on llamacpp, ikllama."
+    "Engine matrix: same GGUF on llamacpp, ikllama.",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
    ],
    "llama_args": [
     "-c",
@@ -2514,7 +2539,8 @@
    "keep_for": [
     "colibri"
    ],
-   "license_class": "conditional"
+   "license_class": "conditional",
+   "deferred": true
   },
   {
    "id": "colibri-glm-5.3-744b-udiq1s",
@@ -2538,9 +2564,11 @@
    ],
    "start_timeout_s": 21600,
    "notes": [
-    "744B; colibri GLM engine (glm-dsa) on the published GGUF."
+    "744B; colibri GLM engine (glm-dsa) on the published GGUF.",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
    ],
-   "license_class": "conditional"
+   "license_class": "conditional",
+   "deferred": true
   },
   {
    "id": "colibri-mimo-v2.6-flash-q2k",
@@ -2589,9 +2617,11 @@
    ],
    "start_timeout_s": 21600,
    "notes": [
-    "975B; colibri inkling engine."
+    "975B; colibri inkling engine.",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
    ],
-   "license_class": "free"
+   "license_class": "free",
+   "deferred": true
   },
   {
    "id": "colibri-mimo-v2.6-pro-1t-bpw2",
@@ -2615,9 +2645,11 @@
    ],
    "start_timeout_s": 21600,
    "notes": [
-    "1.02T; colibri mimo engine."
+    "1.02T; colibri mimo engine.",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
    ],
-   "license_class": "unknown"
+   "license_class": "unknown",
+   "deferred": true
   },
   {
    "id": "llamacpp-kimi-k3-iq1s-xs",
@@ -2644,7 +2676,11 @@
     "ikllama",
     "colibri"
    ],
-   "license_class": "conditional"
+   "license_class": "conditional",
+   "deferred": true,
+   "notes": [
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
+   ]
   },
   {
    "id": "ikllama-kimi-k3-iq1s-xs",
@@ -2666,12 +2702,14 @@
     "exps=CPU"
    ],
    "notes": [
-    "Same GGUF files as the llama.cpp entry before it (kept when ik_llama.cpp is installed)."
+    "Same GGUF files as the llama.cpp entry before it (kept when ik_llama.cpp is installed).",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
    ],
    "keep_for": [
     "colibri"
    ],
-   "license_class": "conditional"
+   "license_class": "conditional",
+   "deferred": true
   },
   {
    "id": "colibri-kimi-k3-iq1s-xs",
@@ -2695,9 +2733,11 @@
    ],
    "start_timeout_s": 21600,
    "notes": [
-    "Same GGUF files as the llama.cpp / ik_llama.cpp Kimi entries (reused when kept)."
+    "Same GGUF files as the llama.cpp / ik_llama.cpp Kimi entries (reused when kept).",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
    ],
-   "license_class": "conditional"
+   "license_class": "conditional",
+   "deferred": true
   },
   {
    "id": "issue14-strata-qwen38fn-iq3s-tune-quick",
@@ -3247,7 +3287,8 @@
    "notes": [
     "Inkling 2 Small (Thinking Machines, Apache 2.0): MoE 594B total / 17B active, 8 of 384 experts, 1M context.",
     "Smallest GGUF (IQ1_S, 127.5 GB) is larger than the 108 GB runner limit: experts stream from SSD (capacity test, not a serving candidate).",
-    "Needs llama.cpp with #32217 + #32657 (inkling2, per-expert scales)."
+    "Needs llama.cpp with #32217 + #32657 (inkling2, per-expert scales).",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
    ],
    "llama_args": [
     "-c",
@@ -3257,7 +3298,8 @@
    "keep_for": [
     "colibri"
    ],
-   "license_class": "free"
+   "license_class": "free",
+   "deferred": true
   },
   {
    "id": "colibri-inkling2small-iq1s",
@@ -3280,14 +3322,16 @@
     "Inkling 2 Small (Thinking Machines, Apache 2.0): MoE 594B total / 17B active, 8 of 384 experts, 1M context.",
     "Smallest GGUF (IQ1_S, 127.5 GB) is larger than the 108 GB runner limit: experts stream from SSD (capacity test, not a serving candidate).",
     "Needs llama.cpp with #32217 + #32657 (inkling2, per-expert scales).",
-    "colibri support for inkling2 unconfirmed; same GGUF files as the llama.cpp entry."
+    "colibri support for inkling2 unconfirmed; same GGUF files as the llama.cpp entry.",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
    ],
    "colibri_args": [
     "--ctx",
     "8192"
    ],
    "start_timeout_s": 21600,
-   "license_class": "free"
+   "license_class": "free",
+   "deferred": true
   },
   {
    "id": "vllm-qwen38-27b-nvfp4-mtp-refpin",
@@ -4284,8 +4328,10 @@
    "notes": [
     "Magnitude 0.3.8 (Apache 2.0): tiers a model across GPU, RAM and SSD and prefetches the experts it predicts will be needed; vendor benchmarks include the DGX Spark.",
     "Reuses the GGUF in the shared Hugging Face cache, so no extra download when it follows another engine's entry for the same file.",
-    "193.8 GB against 121.6 GiB of memory: the SSD-streaming case, head to head with colibri."
-   ]
+    "193.8 GB against 121.6 GiB of memory: the SSD-streaming case, head to head with colibri.",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
+   ],
+   "deferred": true
   },
   {
    "id": "llamacpp-gemma4-31b-qat-q4_0",
@@ -4650,7 +4696,8 @@
     "Q3_K_M is 286 GB across 7 shards against 121.6 GiB of memory, so almost everything streams from the SSD: the point is whether it runs and how slowly, not whether it is a serving candidate.",
     "Licence is stepfun-community-license (conditional), so it is not a delivery candidate without a legal reading; see docs/licenses.md.",
     "BF16 is 1,215 GB and NVFP4 394 GB; neither fits this machine, so only the 3-bit GGUF is queued.",
-    "llamacpp: same shards as the other Step-5 entries."
+    "llamacpp: same shards as the other Step-5 entries.",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
    ],
    "llama_args": [
     "-c",
@@ -4660,7 +4707,8 @@
    "keep_for": [
     "ikllama",
     "colibri"
-   ]
+   ],
+   "deferred": true
   },
   {
    "id": "ikllama-step5-preview-q3km",
@@ -4685,7 +4733,8 @@
     "Q3_K_M is 286 GB across 7 shards against 121.6 GiB of memory, so almost everything streams from the SSD: the point is whether it runs and how slowly, not whether it is a serving candidate.",
     "Licence is stepfun-community-license (conditional), so it is not a delivery candidate without a legal reading; see docs/licenses.md.",
     "BF16 is 1,215 GB and NVFP4 394 GB; neither fits this machine, so only the 3-bit GGUF is queued.",
-    "ikllama: same shards as the other Step-5 entries."
+    "ikllama: same shards as the other Step-5 entries.",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
    ],
    "llama_args": [
     "-c",
@@ -4695,7 +4744,8 @@
    ],
    "keep_for": [
     "colibri"
-   ]
+   ],
+   "deferred": true
   },
   {
    "id": "colibri-step5-preview-q3km",
@@ -4720,12 +4770,14 @@
     "Q3_K_M is 286 GB across 7 shards against 121.6 GiB of memory, so almost everything streams from the SSD: the point is whether it runs and how slowly, not whether it is a serving candidate.",
     "Licence is stepfun-community-license (conditional), so it is not a delivery candidate without a legal reading; see docs/licenses.md.",
     "BF16 is 1,215 GB and NVFP4 394 GB; neither fits this machine, so only the 3-bit GGUF is queued.",
-    "colibri: same shards as the other Step-5 entries."
+    "colibri: same shards as the other Step-5 entries.",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
    ],
    "colibri_args": [
     "--ctx",
     "8192"
-   ]
+   ],
+   "deferred": true
   },
   {
    "engine": "strata",
@@ -5207,14 +5259,16 @@
     "HOLD 2: ensure_disk needs size + 64 GiB = about 430 GB free. 2026-12-03 had 425 GB, so something must be evicted first.",
     "HOLD 3: 361 GB is 72 percent of the 500 GB weekly cap. Release after the 2026-12-08 budget recovery.",
     "Expected throughput is roughly 1 t/s, estimated not measured: about 34B expert params (about 11 GB at 2.6 bpw) are read per token and the cache cannot hold them. No 500 GB-class entry has been measured yet, so there is no anchor for this.",
-    "License section 3 (US$20M revenue) binds Model-as-a-Service businesses only; section 3(b) carves out powering the licensee's own product, which is our on-prem delivery."
+    "License section 3 (US$20M revenue) binds Model-as-a-Service businesses only; section 3(b) carves out powering the licensee's own product, which is our on-prem delivery.",
+    "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
    ],
    "llama_args": [
     "-c",
     "8192",
     "--cpu-moe"
    ],
-   "license_class": "conditional"
+   "license_class": "conditional",
+   "deferred": true
   },
   {
    "id": "llamacpp-qwen4-35b-udq4kxl",
