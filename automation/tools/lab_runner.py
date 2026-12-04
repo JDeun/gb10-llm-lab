@@ -182,6 +182,9 @@ def ensure_disk(entry: dict) -> list[str]:
 
 
 def hf_download(entry: dict) -> None:
+    # measured before the fetch: afterwards every entry looks complete, so resume and re-fetch
+    # are indistinguishable and the second transfer would go uncounted.
+    resumed = bool(bytes_on_disk(entry))
     cmd = [str(HOME / ".local/bin/uvx"), "--from", "huggingface_hub[hf_xet]", "hf", "download", entry["repository"]]
     for pat in entry.get("hf_include", []):
         cmd += ["--include", pat]
@@ -198,7 +201,7 @@ def hf_download(entry: dict) -> None:
             time.sleep(1800)
             raise EntryFailed("network_down", exc.detail) from exc
         raise EntryFailed("download_failed", exc.detail) from exc
-    record_download(entry)  # charge the weekly budget only for bytes that actually arrived
+    record_download(entry, resumed)  # charge the weekly budget only for bytes that actually arrived
 
 
 def internet_up() -> bool:
@@ -323,7 +326,12 @@ def start_magnitude(entry: dict):
             if run(["pgrep", "-f", "[m]agnitude serve"], check=False).returncode == 0:
                 break
             time.sleep(5)
-    model_id = f"hf:{entry['repository']}/{first_shard(entry).name}"
+    # The id is the path *relative to the snapshot dir*, not the bare filename: sharded
+    # repos keep their shards in a subdirectory (UD-Q4_K_XL/, ...-IQ4_XS/), and dropping it
+    # made every sharded entry fail with "model not found".
+    shard = first_shard(entry)
+    rel = shard.relative_to(hf_snapshot(entry["repository"])).as_posix()
+    model_id = f"hf:{entry['repository']}/{rel}"
     run([str(MAGNITUDE), "models", "load", model_id], timeout=4 * 3600)
     return lambda: http_ok(PORTS["magnitude"], base)
 
@@ -337,14 +345,49 @@ def start_inferssd(entry: dict):
     return lambda: proc.poll() is None
 
 
+def staged_shards(entry: dict, shard: Path) -> Path:
+    """coli import records the *resolved* path of the file it is handed, and an HF snapshot entry resolves to
+    a content-hash blob, so the sibling parts of a split GGUF can never be found by name: every multi-part
+    model imports as part 1 alone. Measured 2026-12-04 -- Qwen3.8-FN IQ4_XS imported 1 of 3 parts (39.7 of
+    97.7 GB) and the engine then died on a missing tensor. Hard-link the parts under their real names (same
+    filesystem, no extra space) and import from there; with the names intact coli found all 3."""
+    if "-00001-of-" not in shard.name:
+        return shard
+    parts = sorted(shard.parent.glob(shard.name.replace("-00001-of-", "-*-of-")))
+    if len(parts) < 2:
+        return shard
+    stage = COLI_MODELS / (entry["id"] + ".parts")
+    stage.mkdir(parents=True, exist_ok=True)
+    for part in parts:
+        link = stage / part.name
+        if not link.exists():
+            os.link(part.resolve(), link)
+    return stage / parts[0].name
+
+
+def colibri_import_done(model_dir: Path, shard: Path) -> bool:
+    """False when no manifest exists, or when it covers fewer parts than the model really has: a dir left by
+    the shard bug above would otherwise be reused forever, since the old guard only asked whether it exists."""
+    manifest = model_dir / "gguf.json"
+    if not manifest.exists():
+        return False
+    want = int(shard.name.split("-of-")[1].split(".")[0]) if "-of-" in shard.name else 1
+    try:
+        return int(json.loads(manifest.read_text(encoding="utf-8")).get("parts", 0)) >= want
+    except (ValueError, OSError, TypeError):
+        return False
+
+
 def start_colibri(entry: dict):
     """colibri: import the GGUF in place (a small model dir), build the engine for this machine, then serve."""
     require(COLI)
     shard = first_shard(entry)
     model_dir = COLI_MODELS / entry["id"]
     COLI_MODELS.mkdir(parents=True, exist_ok=True)
-    if not model_dir.exists():
-        run(["python3", str(COLI), "import", str(shard), "--out", str(model_dir)], timeout=4 * 3600, env=CUDA_ENV)
+    if not colibri_import_done(model_dir, shard):
+        shutil.rmtree(model_dir, ignore_errors=True)
+        run(["python3", str(COLI), "import", str(staged_shards(entry, shard)), "--out", str(model_dir)],
+            timeout=4 * 3600, env=CUDA_ENV)
     # coli build runs make with the Makefile default CUDA=0; force a CUDA rebuild (-B) for this family
     run(["python3", str(COLI), "build", "--model", str(model_dir)], timeout=4 * 3600,
         env={**CUDA_ENV, "CUDA": "1", "MAKEFLAGS": "-B"})
@@ -512,13 +555,17 @@ LEDGER = LLM / "download-ledger.json"  # [{"id", "bytes", "at"}] of downloads th
 WEEK_S = 7 * 86400
 
 
+def bytes_on_disk(entry: dict) -> int:
+    """Bytes of this entry's HF repo already fetched. 0 means a fetch transfers the whole file again."""
+    repo_dir = HF_HUB / ("models--" + entry["repository"].replace("/", "--"))
+    return sum(t.stat().st_size for t in link_targets(repo_dir) if t.exists())
+
+
 def needs_download(entry: dict) -> bool:
     """True when the entry's weights are not already on disk (a kept/shared HF repo or Strata/InferSSD store)."""
     if entry["engine"] == "strata" or (entry["engine"] == "inferssd" and not entry.get("hf_include")):
         return not entry.get("cached", False)
-    repo_dir = HF_HUB / ("models--" + entry["repository"].replace("/", "--"))
-    have = sum(t.stat().st_size for t in link_targets(repo_dir) if t.exists())
-    return have < 0.95 * entry.get("size_bytes", 0)  # a partial download still needs (most of) its budget
+    return bytes_on_disk(entry) < 0.95 * entry.get("size_bytes", 0)  # a partial still needs (most of) its budget
 
 
 def download_bytes(entry: dict) -> int:
@@ -531,18 +578,24 @@ def download_allowed(entry: dict, budget: dict) -> bool:
     need = download_bytes(entry)
     now = time.time()
     recent = [d for d in load_json(LEDGER, {"downloads": []})["downloads"] if now - d["at"] < WEEK_S]
-    if not need or any(d.get("repo") == entry["repository"] for d in recent):
-        return True  # nothing to fetch, or this repository is already charged this week (resume/retry)
+    if not need:
+        return True
+    # A repository charged this week is free to *resume*: the part already on disk does not cross the
+    # network a second time. Once the weights are evicted, though, the whole file does, so that fetch
+    # is charged again -- exempting it hides real traffic and overruns the cap without a warning.
+    if any(d.get("repo") == entry["repository"] for d in recent) and bytes_on_disk(entry):
+        return True
     used = sum(d["bytes"] for d in recent)
     weekly = budget.get("weekly_bytes", 500e9)
     return used + need <= weekly or (used == 0 and need > weekly)
 
 
-def record_download(entry: dict) -> None:
-    """Count a repository once per week, so a resumed or retried download is not charged twice."""
+def record_download(entry: dict, resumed: bool) -> None:
+    """Charge one weekly entry per transfer: a resumed download is already charged, but a re-fetch of
+    evicted weights crosses the network again and is charged again."""
     ledger = load_json(LEDGER, {"downloads": []})
     now = time.time()
-    if any(d.get("repo") == entry["repository"] and now - d["at"] < WEEK_S for d in ledger["downloads"]):
+    if resumed and any(d.get("repo") == entry["repository"] and now - d["at"] < WEEK_S for d in ledger["downloads"]):
         return
     ledger["downloads"].append({"id": entry["id"], "repo": entry["repository"], "bytes": entry.get("size_bytes", 0), "at": now})
     tmp = LEDGER.with_suffix(".tmp")

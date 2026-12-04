@@ -699,7 +699,8 @@
    "license_class": "free",
    "hold": "주간 다운로드 예산 대기: 재시도에 재다운로드가 필요합니다",
    "notes": [
-    "2026-11-26 이전의 llama.cpp 빌드에서 실패했습니다. 현재 빌드로는 다시 시도하지 않았고, 가중치가 이미 지워져 재시도에 재다운로드가 필요합니다. 예산이 허락할 때 status 를 비우고 hold 를 풀면 다시 돕니다."
+    "2026-11-26 이전의 llama.cpp 빌드에서 실패했습니다. 현재 빌드로는 다시 시도하지 않았고, 가중치가 이미 지워져 재시도에 재다운로드가 필요합니다. 예산이 허락할 때 status 를 비우고 hold 를 풀면 다시 돕니다.",
+    "2026-12-04: 2026-11-19 실패는 'tensor blk.0.ssm_f_a.weight not found' 였고 구 빌드(347) 문제였다. build 545 에 LLM_TENSOR_SSM_F_A 가 있으므로 이제 돌 가능성이 높다. 남은 조건은 예산뿐이다."
    ]
   },
   {
@@ -4442,7 +4443,7 @@
     "gemma-4-31B_q4_0-it.gguf"
    ],
    "start_timeout_s": 21600,
-   "hold": "Magnitude rejects every Gemma 4 GGUF tried (blk.0.ffn_gate_inp.scale), including Google's official QAT build; waiting for Magnitude to add the tensor"
+   "hold": "Magnitude 미검증: 2026-12-01 실행은 'No Magnitude service is running' 으로 끝나 모델을 시험조차 못 했다. 26B 는 blk.0.ffn_gate_inp.scale 로 진짜 거부당했지만 31B 는 그 근거가 없다. 서비스가 뜬 상태에서 한 번 다시 재야 한다 (재다운로드 18.9 GB)."
   },
   {
    "id": "vllm-gemma4-31b-qat-w4a16",
