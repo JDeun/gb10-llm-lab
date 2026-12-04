@@ -161,3 +161,15 @@ GB10에서 `echo <항목 ID> >> ~/llm/queue-reset.txt`를 실행하면 실행기
 
   시뮬레이션 방법: `lab_runner` 를 import 해 `engine_ready` / `download_allowed` /
   `order_key` 를 실제 큐·장부에 그대로 적용한다. 추정하지 말고 이 방법을 쓸 것.
+
+- 2026-12-04: **colibri 가 분할 GGUF 를 1조각만 읽던 버그를 고쳤다.** `coli import` 가 건네받은
+  경로를 해소해 기록하는데 HF 스냅샷은 내용 해시 blob 으로 해소되므로, 조각 번호가 사라져
+  나머지 조각을 찾지 못한다. 조각들을 제 이름으로 하드링크한 폴더에서 import 하도록 했다
+  (`staged_shards()`, 같은 파일시스템이라 추가 용량 0). 시험으로 `parts: 1 → 3` 을 확인한 뒤
+  패치했다. 아울러 `if not model_dir.exists()` 가드를 `colibri_import_done()` 으로 바꿨다 —
+  망가진 import 결과가 남아 있으면 영원히 재사용됐다. 자세한 내용은
+  [benchmark-survey.md](benchmark-survey.md) 의 "실패 22건 분류".
+
+- 재시도 방법: `~/llm/queue-reset.txt` 에 항목 id 를 한 줄에 하나씩 쓰면, runner 가 다음 루프
+  처음에 그 항목의 완료 기록을 지우고 파일을 삭제한다(`apply_resets`). 코드를 고친 경우에는
+  `systemctl --user restart lab-runner` 까지 해야 새 코드가 올라간다.

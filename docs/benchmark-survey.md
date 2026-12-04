@@ -297,3 +297,76 @@ Amazon 이 Ergo 발표에서 인용한 AutomationBench-AA · AA-Briefcase · GDP
 - LogicKor — <https://github.com/instructkr/LogicKor>
 - KLEAR (한국어 벤치마크 비판) — <https://arxiv.org/pdf/2611.09223>
 - J-tau (일본어 현지화 선례) — <https://arxiv.org/pdf/2610.19638>
+
+## 실패 22건 분류 (2026-12-04)
+
+완료 기록 105건 중 **22건이 실패**였다(21%). 엔진별 실패율은 strata·nariq·prism 0%,
+vLLM 13%, ik_llama 14%, llama.cpp 17%, colibri 67%, **InferSSD 71%, Magnitude 75%** 로
+크게 갈린다. 상태 파일의 `detail` 은 대부분 "server process ended before answering" 뿐이라,
+`~/llm/logs/<id>.server.log` 를 직접 읽어 원인을 갈랐다.
+
+### A. 고칠 수 있다 — 고쳤고 재측정 대기 (다운로드 0, 파일이 디스크에 있다)
+
+| 항목 | 진짜 원인 | 조치 |
+|------|-----------|------|
+| `magnitude-qwen38fn-iq4xs` | `model not found: hf:.../Qwen3.8-Flash-Next-IQ4_XS-00001-of-00003.gguf`. 샤드 저장소는 하위 폴더에 조각을 두는데 모델 id 에 그 폴더를 빼먹었다 | 2026-12-03 10:47 에 이미 고쳐졌다(실패는 12-02 23:08). 재시도만 하면 된다 |
+| `colibri-qwen38fn-iq4xs` | 아래 colibri 샤드 버그 | `staged_shards()` 로 고쳤다 |
+
+**colibri 샤드 버그.** `coli import` 는 건네받은 파일의 *해소된* 경로를 기록하는데, HF 스냅샷
+항목은 내용 해시 blob 으로 해소된다. blob 이름에는 `-00001-of-00003` 같은 조각 번호가 없으니
+나머지 조각을 이름으로 찾을 방법이 사라진다. 그래서 **모든 분할 GGUF 가 1조각만 import 된다.**
+실제로 `colibri-qwen38fn-iq4xs` 의 manifest 는 `"parts": 1, "size": 39.7 GB` 였고 전체는
+97.7 GB 3조각이다. 엔진은 뒤 조각에 있는 텐서를 못 찾고 죽었다
+(`no tensor for model.layers.7.attn_hyper_connection.hc_norm.weight`).
+`colibri-glm53-flash-udq2kxl` 의 `GGUF has no token_embd.weight` 도 같은 원인이다(4조각).
+
+고침은 **조각들을 제 이름으로 하드링크**한 스테이징 폴더를 만들어 거기서 import 하는 것이다.
+같은 파일시스템이라 추가 용량이 0 이다. 시험 결과 `"parts": 1 → 3`, `size: 39.7 → 97.7 GB` 로
+바뀌는 것을 확인하고 패치했다. 추측으로 고치지 않았다.
+
+덤으로 `if not model_dir.exists()` 가드도 고쳤다. 망가진 import 결과가 남아 있으면 영원히
+재사용되기 때문에, manifest 의 `parts` 가 실제 조각 수보다 적으면 다시 import 한다.
+
+### B. 고칠 수 있다 — 재다운로드가 필요하다
+
+| 항목 | 진짜 원인 | 필요 |
+|------|-----------|------|
+| `llamacpp-ling-3.0-flash-q4km` | `tensor 'blk.0.ssm_f_a.weight' not found` — **구 빌드(347) 문제**. build 545 에 `LLM_TENSOR_SSM_F_A` 가 있다 | 75.3 GB |
+| `colibri-glm53-flash-udq2kxl` | 위 colibri 샤드 버그 | 108.7 GB |
+| `magnitude-gemma4-31b-qat-q4_0` | `No Magnitude service is running` — **모델을 시험조차 못 했다** | 18.9 GB |
+| `inferssd-gemma4-26b-udq4kxl` | `invalid Gemma4 RAM metadata: attention.head_count_kv`. `gemma4` 프로파일은 있으니 다른 Gemma 4 GGUF 로 1회 시도할 가치가 있다 | 14.4 GB |
+
+> **잘못 기록돼 있던 결론을 고쳤다.** `magnitude-gemma4-31b-qat-q4_0` 의 hold 문구는
+> "Magnitude 가 **모든** Gemma 4 GGUF 를 거부한다(blk.0.ffn_gate_inp.scale), 구글 공식 QAT 빌드
+> 포함" 이었다. 그런데 31B 의 실패는 서비스가 떠 있지 않아서였고 모델은 시험된 적이 없다.
+> 텐서 거부를 실제로 당한 것은 26B 뿐이다. hold 문구를 사실에 맞게 고쳤다.
+
+### C. 엔진 한계 — 확정, 재시도는 낭비다
+
+| 항목 | 근거 |
+|------|------|
+| `llamacpp-kr-ax-k2-iq4xs` | `unknown model architecture: 'axk2'`. **build 545 에도 없다**(상류 미지원) |
+| `llamacpp-kr-solar-open2-250b-q2k` | `unknown model architecture: 'solar-open2'`. build 545 에도 없다 |
+| `magnitude-gemma4-26b-udq4kxl` | `Has parts Magnitude doesn't recognize (blk.0.ffn_gate_inp.scale)` — 진짜 거부 |
+| `ikllama-inkling2mini-udq4kxl` | `unknown model architecture: 'inkling2_loop'`. ik_llama 빌드가 2026-11-13 에 묶여 있다(`iqk_mul_mat.cpp` 의 `barrier_t` 컴파일 실패). llama.cpp 545 에는 있다 |
+| `inferssd-gpt-oss-120b-mxfp4` | `no model profile for the GGUF architecture gpt-oss`. InferSSD 가 가진 프로파일은 `dsv, muse, qwen4exp, qwen35moe, gemma4` 뿐이다 |
+| `inferssd-inkling2mini-udq4kxl` | `the model has no routed gate or up expert tensors` |
+| `strata-qwen38fn-q8`, `strata-qwen38fn-udq4kxl` | **큐 설정 오류였다.** `Qwen3.8-Flash-Next has no size Q8_0. It offers: Q2_0, IQ2_XS, IQ3_XXS, IQ3_S`. 이미 큐에서 빠졌다 |
+
+> **부수 소득:** InferSSD 프로파일 목록에 **`qwen4exp`** 가 있다. Qwen4-35B-A3B 를
+> InferSSD 로도 잴 수 있을 가능성이 있다(미확인).
+
+### D. 원인 불명 — 추가 조사가 필요하다
+
+- `inferssd-qwen38fn-iq4xs`, `inferssd-qwen36-35b-udq4kxl-ctx64k`: 둘 다
+  `server_context_impl::load_model` 에서 세그폴트(스택 트레이스만 남았다).
+- `llamacpp-nemotron3-ultra-550b-udiq2xxs`: 로그에 오류 없이 로딩 중 끝났다. 193.8 GB 라
+  메모리 초과로 보이지만 확증이 없다. capacity 라 deferred 상태다.
+- **vLLM 5건**(`vllm-kr-gravity-30b-a5b` ×2, `vllm-kr-hyperclovax-seed-think-32b` ×2,
+  `vllm-memt-1.0-nano-transformers`): **서버 로그가 보관되지 않는다.** vLLM 은 도커로 돌려
+  `server_log(entry)` 를 거치지 않기 때문이다. 진단이 불가능하다. 다만
+  `quality-vllm-kr-hyperclovax-seed-think-32b-transformers-64k` 는 8.57시간 돌아 성공했으므로
+  **작동하는 설정이 존재한다** — 모델이 아니라 설정 문제다.
+
+> **구멍:** vLLM 실패는 로그가 없어 사후 진단이 안 된다. 전체 실패의 23% 가 여기 속한다.
+> 도커 로그를 `logs/<id>.server.log` 로 받아두도록 고쳐야 한다.
