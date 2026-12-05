@@ -279,3 +279,29 @@ colibri 전용 극한 후보: Mistral-Large-4 1T (233 GB), GLM-5.3 744B (217 GB)
 - 2026-12-04: **Ergo 선행 조건 ① 해소.** llama.cpp 를 build 545(59b716523)로 교체해
   `ergo` 아키텍처가 들어왔습니다(`libllama.so` 확인). 남은 조건은 디스크(약 430 GB 필요,
   12-04 기준 여유 410 GB)와 주간 예산(361 GB = 72%)입니다.
+
+- 2026-12-05: **Qwen4-35B-A3B 첫 측정 결과와 재측정 항목 2개.** 12-04 측정(llama.cpp build 545,
+  UD-Q4_K_XL)에서 한국어 수학이 뚜렷하게 올랐다. 결선 `strata-qwen36-35b-udq4kxl` 과 비교하면
+  hrm8k-gsm8k 92 → **96**, mmlu-pro 84.3% → **87.3%**, tools-ko 11/12 → **12/12**, gsm8k 95 → 96.
+  humaneval 은 98.8% → 96.3% 로 내려갔다. 속도는 짧은 문맥에서 57–59 → **52 tok/s** 로 약 10%
+  느리지만(총 56.8B 대 35B), **60k 문맥을 45.9 tok/s 로 통과**했고 동시 256요청에서도 52.5 tok/s 로
+  단일과 거의 같다.
+
+  **kmmlu 는 비교가 성립하지 않는다.** 100문항 중 **24개가 출력 한도(16384)에서 잘렸다**.
+  잘린 것을 오답으로 치면 59%, 채점된 것만 보면 77.6% 로, Qwen3.6 의 66% 보다 낮기도 하고
+  높기도 하다. mmlu-pro 6개, humaneval 2개도 같은 이유로 잘렸다.
+
+  원인 후보가 둘이라 **한 번에 하나씩만 바꾸는 품질 전용 항목 2개**를 넣었다.
+
+  | 항목 | 바꾼 것 | 가설 |
+  |------|---------|------|
+  | `quality-llamacpp-qwen4-35b-udq4kxl-nothink` | `enable_thinking: false` 만 | llama.cpp 가 생각을 기본으로 켠다 |
+  | `quality-llamacpp-qwen4-35b-udq4kxl-think32k` | `quality_max_tokens` 16384 → 32768 만 | 생각이 길 뿐 한도가 모자랐다 |
+
+  전례가 있다. `quality-llamacpp-gemma4-26b-nothink` 의 기록은 "llama.cpp 는 생각을 기본으로
+  켠다(35% 잘림), 템플릿 기본이 꺼진 vLLM 은 0%" 였다. 가설 A 가 유력하다.
+
+  둘은 같은 파일(36.2 GB)을 쓰므로 앞 항목에 `keep_for` 를 걸어 뒤 항목이 재다운로드 없이
+  이어받게 했다. 12-04 에 `magnitude-qwen38fn-iq4xs` 가 먼저 돌며 공유 파일을 지워
+  `colibri-qwen38fn-iq4xs` 재시도가 97.7 GB 재다운로드로 막힌 일이 있었다. 같은 실수를
+  반복하지 않기 위한 것이다.
