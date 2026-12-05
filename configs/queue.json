@@ -5381,6 +5381,56 @@
     "Direct successor to Qwen3.6-35B-A3B, which holds three finalist slots. The generational comparison is the point.",
     "Only this entry is a like-for-like rematch of the finalist strata-qwen36-35b-udq4kxl: same engine, same quant class. Worth re-checking whenever Strata updates."
    ]
+  },
+  {
+   "engine": "llamacpp",
+   "profile": "quality",
+   "vision": false,
+   "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+   "hf_include": [
+    "UD-Q4_K_XL/*"
+   ],
+   "size_bytes": 36240000000,
+   "context": [],
+   "quality": true,
+   "license_class": "free",
+   "id": "quality-llamacpp-qwen4-35b-udq4kxl-nothink",
+   "quality_max_tokens": 16384,
+   "extra_body": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "keep_for": [
+    "llamacpp"
+   ],
+   "notes": [
+    "2026-12-04 기준 측정에서 출력이 잘렸다: kmmlu 100문항 중 24개, mmlu-pro 6개, humaneval 2개. 잘린 것을 오답으로 치면 kmmlu 59%, 채점된 것만 보면 77.6% 라 Qwen3.6(66%)과 비교가 성립하지 않는다. 원인 후보는 둘이고 한 번에 하나씩만 바꿔 가른다.",
+    "가설 A: llama.cpp 가 생각을 기본으로 켠다. Qwen4-35B-A3B.jinja 가 enable_thinking 을 받는다.",
+    "전례: quality-llamacpp-gemma4-26b-nothink 에서 llama.cpp 35% 잘림 -> vLLM(기본 끔) 0%.",
+    "기준 항목과 바뀐 것은 extra_body 하나뿐이다."
+   ]
+  },
+  {
+   "engine": "llamacpp",
+   "profile": "quality",
+   "vision": false,
+   "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+   "hf_include": [
+    "UD-Q4_K_XL/*"
+   ],
+   "size_bytes": 36240000000,
+   "context": [],
+   "quality": true,
+   "license_class": "free",
+   "id": "quality-llamacpp-qwen4-35b-udq4kxl-think32k",
+   "quality_max_tokens": 32768,
+   "notes": [
+    "2026-12-04 기준 측정에서 출력이 잘렸다: kmmlu 100문항 중 24개, mmlu-pro 6개, humaneval 2개. 잘린 것을 오답으로 치면 kmmlu 59%, 채점된 것만 보면 77.6% 라 Qwen3.6(66%)과 비교가 성립하지 않는다. 원인 후보는 둘이고 한 번에 하나씩만 바꿔 가른다.",
+    "가설 B: 생각이 길 뿐 16384 토큰이 모자랐다.",
+    "기준 항목과 바뀐 것은 quality_max_tokens 하나뿐이다(16384 -> 32768).",
+    "앞의 nothink 가 keep_for 로 파일을 남기므로 이 항목은 다운로드 0 이다."
+   ]
   }
  ],
  "excluded": [
