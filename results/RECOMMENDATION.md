@@ -2,7 +2,7 @@
 
 `automation/tools/recommend.py`가 결과 폴더에서 계산합니다. 품질은 객관식·수학·코드·툴 호출 부분집합의 평균 정답률(zero-shot 부분집합, 공식 점수 아님)이고, 문항 수가 100~140개라 약 ±5~9%p 차이는 같은 수준으로 봅니다. 파레토 최적은 두 축 모두에서 더 나은 대안이 없는 조합입니다. 최종 추천은 confirm 프로필(3배 문항, 5회 반복)로 확인한 뒤 확정합니다.
 
-품질 데이터가 있는 결과: 49개 / 전체 81개
+품질 데이터가 있는 결과: 59개 / 전체 91개
 
 ## 대화·API 상시 서빙 (품질 × 단일 요청 속도)
 
@@ -16,18 +16,26 @@
 | `issue14-strata-qwen38fn-iq3s-tune-thorough` | 0.921 | 47.6 |  |
 | `ikllama-gemma4-31b-qat-q4_0` | 0.920 | 11.4 |  |
 | `confirm-strata-qwen38fn-iq3s-ctx32k-kvq4` | 0.919 | 54.3 | **예** |
+| `vllm-qwen38-27b-qad-mtp-refpin` | 0.903 | 10.3 |  |
+| `vllm-qwen38-27b-qad-mtp-nothink-matched` | 0.894 | 10.2 |  |
+| `vllm-gemma4-31b-qat-w4a16` | 0.891 | 10.7 |  |
 | `nariq-qwen38-27b-2.5bpw` | 0.890 | 17.7 |  |
 | `vllm-qwen38-27b-nvfp4-mtp-nothink-matched` | 0.890 | 15.9 |  |
 | `sweep-vllm-qwen36-nothink` | 0.889 | 95.9 | **예** |
 | `confirm-vllm-qwen36-nothink` | 0.889 | 95.2 |  |
+| `llamacpp-qwen4-35b-udq4kxl` | 0.883 | 51.9 |  |
+| `magnitude-qwen38fn-iq4xs` | 0.879 | 40.4 |  |
 | `strata-qwen36-35b-udq4kxl` | 0.874 | 65.5 |  |
 | `ikllama-gpt-oss-120b-mxfp4` | 0.873 | 56.2 |  |
 | `vllm-qwen38-27b-nvfp4-mtp-refpin` | 0.870 | 16.6 |  |
 | `nariq-qwen38-27b-2.0bpw` | 0.869 | 19.3 |  |
+| `magnitude-qwen36-35b-udq4kxl` | 0.866 | 68.5 |  |
 | `llamacpp-gpt-oss-120b-mxfp4` | 0.864 | 55.2 |  |
 | `vllm-diffusiongemma-26b-nvfp4` | 0.862 | 139.5 | **예** |
 | `llamacpp-inkling2mini-udq4kxl` | 0.862 | 36.9 |  |
 | `llamacpp-raon1-mini-preview-q4km` | 0.861 | 47.8 |  |
+| `ikllama-qwen38fn-iq4xs` | 0.855 | 38.1 |  |
+| `llamacpp-qwen38fn-iq4xs` | 0.840 | 36.5 |  |
 | `nariq-qwen38-27b-3.0bpw` | 0.824 | 14.8 |  |
 | `prism-bonsai2-27b-ternary-ptq1_0` | 0.820 | 32.8 |  |
 | `sweep-vllm-qwen36-mtp-conc16` | 0.802 | 114.2 |  |
@@ -51,18 +59,25 @@
 | `issue14-strata-qwen38fn-iq3s-tune-thorough` | 0.921 | 67.9 |  |
 | `ikllama-gemma4-31b-qat-q4_0` | 0.920 | 11.4 |  |
 | `confirm-strata-qwen38fn-iq3s-ctx32k-kvq4` | 0.919 | 82.6 | **예** |
+| `vllm-qwen38-27b-qad-mtp-refpin` | 0.903 | 62.9 |  |
+| `vllm-qwen38-27b-qad-mtp-nothink-matched` | 0.894 | 98.5 | **예** |
+| `vllm-gemma4-31b-qat-w4a16` | 0.891 | 152.6 | **예** |
 | `nariq-qwen38-27b-2.5bpw` | 0.890 | 49.8 |  |
 | `vllm-qwen38-27b-nvfp4-mtp-nothink-matched` | 0.890 | 178.0 | **예** |
 | `sweep-vllm-qwen36-nothink` | 0.889 | 239.2 | **예** |
 | `confirm-vllm-qwen36-nothink` | 0.889 | 483.6 | **예** |
+| `llamacpp-qwen4-35b-udq4kxl` | 0.883 | 131.8 |  |
 | `strata-qwen36-35b-udq4kxl` | 0.874 | 151.8 |  |
 | `ikllama-gpt-oss-120b-mxfp4` | 0.873 | 55.8 |  |
 | `vllm-qwen38-27b-nvfp4-mtp-refpin` | 0.870 | 111.8 |  |
 | `nariq-qwen38-27b-2.0bpw` | 0.869 | 60.0 |  |
+| `magnitude-qwen36-35b-udq4kxl` | 0.866 | 176.4 |  |
 | `llamacpp-gpt-oss-120b-mxfp4` | 0.864 | 106.4 |  |
 | `vllm-diffusiongemma-26b-nvfp4` | 0.862 | 287.6 |  |
 | `llamacpp-inkling2mini-udq4kxl` | 0.862 | 74.9 |  |
 | `llamacpp-raon1-mini-preview-q4km` | 0.861 | 120.9 |  |
+| `ikllama-qwen38fn-iq4xs` | 0.855 | 37.6 |  |
+| `llamacpp-qwen38fn-iq4xs` | 0.840 | 81.6 |  |
 | `nariq-qwen38-27b-3.0bpw` | 0.824 | 48.6 |  |
 | `prism-bonsai2-27b-ternary-ptq1_0` | 0.820 | 87.5 |  |
 | `sweep-vllm-qwen36-mtp-conc16` | 0.802 | 544.6 | **예** |
@@ -90,10 +105,17 @@
 | `confirm-strata-qwen38fn-iq3s-ctx32k-kvq4` | 0.979 | 54.3 |  |
 | `issue14-strata-qwen38fn-iq3s-ctx32k-kvq4` | 0.979 | 54.0 |  |
 | `sweep-strata-qwen38fn-iq3s-kvq4` | 0.979 | 53.8 |  |
+| `vllm-qwen38-27b-qad-mtp-nothink-matched` | 0.979 | 10.2 |  |
 | `sweep-vllm-qwen36-nothink` | 0.976 | 95.9 | **예** |
+| `llamacpp-qwen4-35b-udq4kxl` | 0.976 | 51.9 |  |
 | `llamacpp-raon1-mini-preview-q4km` | 0.973 | 47.8 |  |
+| `magnitude-qwen38fn-iq4xs` | 0.970 | 40.4 |  |
+| `vllm-gemma4-31b-qat-w4a16` | 0.970 | 10.7 |  |
+| `ikllama-qwen38fn-iq4xs` | 0.960 | 38.1 |  |
 | `vllm-qwen38-27b-nvfp4-mtp-refpin` | 0.957 | 16.6 |  |
 | `strata-qwen36-35b-udq4kxl` | 0.952 | 65.5 |  |
+| `magnitude-qwen36-35b-udq4kxl` | 0.949 | 68.5 |  |
+| `llamacpp-qwen38fn-iq4xs` | 0.948 | 36.5 |  |
 | `vllm-diffusiongemma-26b-nvfp4` | 0.945 | 139.5 | **예** |
 | `prism-bonsai2-27b-ternary-ptq1_0` | 0.942 | 32.8 |  |
 | `sweep-vllm-qwen36-kvauto` | 0.918 | 109.4 |  |
@@ -111,7 +133,10 @@
 | `strata-qwen38fn-iq3s-128k` | 82,071 | 49.7 |  |
 | `vllm-qwen38-27b-nvfp4-mtp-refpin` | 82,071 | 16.6 |  |
 | `nariq-qwen38-27b-3.0bpw` | 82,071 | 14.8 |  |
+| `vllm-qwen38-27b-qad-mtp-refpin` | 82,071 | 10.3 |  |
 | `vllm-qwen38-27b-fp8` | 82,071 | 8.0 |  |
+| `llamacpp-qwen4-35b-udq4kxl` | 82,041 | 51.9 |  |
+| `magnitude-qwen36-35b-udq4kxl` | 82,029 | 68.5 |  |
 | `vllm-ornith-1.0-35b-reasoning-parser` | 82,029 | 30.2 |  |
 | `vllm-qwen36-27b-fp8` | 82,029 | 8.0 |  |
 | `strata-deepseek-v41-flash-200bpw` | 67,104 | 15.3 |  |
@@ -120,7 +145,11 @@
 | `llamacpp-gemma4-26b-udq4kxl` | 45,253 | 54.4 |  |
 | `llamacpp-gemma4-31b-qat-q4_0` | 45,250 | 12.0 |  |
 | `ikllama-gemma4-31b-qat-q4_0` | 45,250 | 11.4 |  |
+| `vllm-gemma4-31b-qat-w4a16` | 45,250 | 10.7 |  |
 | `strata-qwen38fn-iq3s-64k` | 44,945 | 53.4 |  |
+| `magnitude-qwen38fn-iq4xs` | 44,945 | 40.4 |  |
+| `ikllama-qwen38fn-iq4xs` | 44,945 | 38.1 |  |
+| `llamacpp-qwen38fn-iq4xs` | 44,945 | 36.5 |  |
 | `prism-bonsai2-27b-ternary-ptq1_0` | 44,945 | 32.8 |  |
 | `prism-bonsai2-27b-ternary-pq2_0` | 44,945 | 27.3 |  |
 | `llamacpp-bonsai2-27b-ternary-q2_0` | 44,945 | 26.6 |  |
@@ -164,43 +193,53 @@
 | 7 | `ikllama-gemma4-31b-qat-q4_0` | 0.920 | gsm8k 0.95, hrm8k-gsm8k 0.96, humaneval 0.98, kmmlu 0.75, mmlu-pro 0.89, tools-ko 1.00 |
 | 8 | `confirm-strata-qwen38fn-iq3s-ctx32k-kvq4` | 0.919 | gsm8k 0.98, hrm8k-gsm8k 0.95, humaneval 0.96, kmmlu 0.78, mmlu-pro 0.85, tools-ko 1.00 |
 | 9 | `quality-llamacpp-gemma4-26b-nothink` | 0.905 | gsm8k 0.96, hrm8k-gsm8k 0.94, humaneval 0.98, kmmlu 0.71, mmlu-pro 0.84, tools-ko 1.00 |
-| 10 | `nariq-qwen38-27b-2.5bpw` | 0.890 | gsm8k 0.95, hrm8k-gsm8k 0.95, mmlu-pro 0.77 |
-| 11 | `vllm-qwen38-27b-nvfp4-mtp-nothink-matched` | 0.890 | gsm8k 0.95, hrm8k-gsm8k 0.94, humaneval 0.96, kmmlu 0.65, mmlu-pro 0.84, tools-ko 1.00 |
-| 12 | `quality-vllm-gemma4-26b-a4b` | 0.890 | gsm8k 0.96, hrm8k-gsm8k 0.94, humaneval 0.97, kmmlu 0.75, mmlu-pro 0.83 |
-| 13 | `sweep-vllm-qwen36-nothink` | 0.889 | gsm8k 0.95, hrm8k-gsm8k 0.94, humaneval 0.95, kmmlu 0.68, mmlu-pro 0.81, tools-ko 1.00 |
-| 14 | `confirm-vllm-qwen36-nothink` | 0.889 | gsm8k 0.97, hrm8k-gsm8k 0.92, humaneval 0.96, kmmlu 0.71, mmlu-pro 0.78, tools-ko 1.00 |
-| 15 | `llamacpp-bonsai2-27b-ternary-q2_0-effort-medium` | 0.881 | gsm8k 0.96, hrm8k-gsm8k 0.95, humaneval 0.98, kmmlu 0.60, mmlu-pro 0.80, tools-ko 1.00 |
-| 16 | `quality-prism-bonsai2-27b-ternary-ptq1_0-effort-medium` | 0.881 | gsm8k 0.96, hrm8k-gsm8k 0.95, humaneval 0.98, kmmlu 0.60, mmlu-pro 0.79, tools-ko 1.00 |
-| 17 | `strata-qwen36-35b-udq4kxl` | 0.874 | gsm8k 0.95, hrm8k-gsm8k 0.92, humaneval 0.99, kmmlu 0.66, mmlu-pro 0.81, tools-ko 0.92 |
-| 18 | `ikllama-gpt-oss-120b-mxfp4` | 0.873 | gsm8k 0.96, hrm8k-gsm8k 0.93, humaneval 0.96, kmmlu 0.63, mmlu-pro 0.76, tools-ko 1.00 |
-| 19 | `quality-llamacpp-inkling2mini-effort05` | 0.872 | gsm8k 0.96, hrm8k-gsm8k 0.93, humaneval 0.88, kmmlu 0.61, mmlu-pro 0.85, tools-ko 1.00 |
-| 20 | `vllm-qwen38-27b-nvfp4-mtp-refpin` | 0.870 | gsm8k 0.96, hrm8k-gsm8k 0.96, humaneval 0.91, kmmlu 0.59, mmlu-pro 0.79, tools-ko 1.00 |
-| 21 | `nariq-qwen38-27b-2.0bpw` | 0.869 | gsm8k 0.90, hrm8k-gsm8k 0.95, mmlu-pro 0.76 |
-| 22 | `quality-llamacpp-raon1-mini-preview-effort-medium` | 0.864 | gsm8k 0.95, hrm8k-gsm8k 0.96, humaneval 0.95, kmmlu 0.66, mmlu-pro 0.67, tools-ko 1.00 |
-| 23 | `llamacpp-gpt-oss-120b-mxfp4` | 0.864 | gsm8k 0.96, hrm8k-gsm8k 0.94, humaneval 0.97, kmmlu 0.57, mmlu-pro 0.74, tools-ko 1.00 |
-| 24 | `vllm-diffusiongemma-26b-nvfp4` | 0.862 | gsm8k 0.96, hrm8k-gsm8k 0.92, humaneval 0.95, kmmlu 0.68, mmlu-pro 0.81 |
-| 25 | `llamacpp-inkling2mini-udq4kxl` | 0.862 | gsm8k 0.96, hrm8k-gsm8k 0.92, mmlu-pro 0.71 |
-| 26 | `quality-llamacpp-bonsai2-27b-ternary-q2_0-nothink` | 0.862 | gsm8k 0.95, hrm8k-gsm8k 0.91, humaneval 0.94, kmmlu 0.57, mmlu-pro 0.80, tools-ko 1.00 |
-| 27 | `quality-vllm-diffusiongemma-26b-nvfp4-nothink` | 0.861 | gsm8k 0.96, hrm8k-gsm8k 0.93, humaneval 0.95, kmmlu 0.63, mmlu-pro 0.84 |
-| 28 | `llamacpp-raon1-mini-preview-q4km` | 0.861 | gsm8k 0.95, hrm8k-gsm8k 0.95, humaneval 0.95, kmmlu 0.68, mmlu-pro 0.64, tools-ko 1.00 |
-| 29 | `quality-llamacpp-raon1-mini-preview-nothink` | 0.855 | gsm8k 0.94, hrm8k-gsm8k 0.91, humaneval 0.87, kmmlu 0.65, mmlu-pro 0.76, tools-ko 1.00 |
-| 30 | `quality-vllm-gpt-oss-120b` | 0.853 | gsm8k 0.96, hrm8k-gsm8k 0.93, humaneval 0.96, kmmlu 0.62, mmlu-pro 0.79 |
-| 31 | `sweep-vllm-qwen36-think-budget16k` | 0.852 | gsm8k 0.94, hrm8k-gsm8k 0.93, humaneval 0.95, kmmlu 0.73, mmlu-pro 0.71 |
-| 32 | `quality-prism-bonsai2-27b-ternary-ptq1_0-nothink` | 0.849 | gsm8k 0.95, hrm8k-gsm8k 0.92, humaneval 0.93, kmmlu 0.52, mmlu-pro 0.78, tools-ko 1.00 |
-| 33 | `quality-llamacpp-inkling2mini-effort00` | 0.847 | gsm8k 0.95, hrm8k-gsm8k 0.93, humaneval 0.88, kmmlu 0.58, mmlu-pro 0.82, tools-ko 0.92 |
-| 34 | `quality-vllm-kr-hyperclovax-seed-think-32b-transformers-64k` | 0.841 | gsm8k 0.88, hrm8k-gsm8k 0.93, mmlu-pro 0.71 |
-| 35 | `nariq-qwen38-27b-3.0bpw` | 0.824 | gsm8k 0.97, hrm8k-gsm8k 0.96, kmmlu 0.58, mmlu-pro 0.79 |
-| 36 | `prism-bonsai2-27b-ternary-ptq1_0` | 0.820 | gsm8k 0.93, hrm8k-gsm8k 0.95, humaneval 0.88, kmmlu 0.42, mmlu-pro 0.74, tools-ko 1.00 |
-| 37 | `sweep-vllm-qwen36-mtp-conc16` | 0.802 | gsm8k 0.95, hrm8k-gsm8k 0.90, humaneval 0.83, kmmlu 0.61, mmlu-pro 0.52, tools-ko 1.00 |
-| 38 | `sweep-vllm-qwen36-kvauto` | 0.797 | gsm8k 0.95, hrm8k-gsm8k 0.86, humaneval 0.84, kmmlu 0.61, mmlu-pro 0.53, tools-ko 1.00 |
-| 39 | `quality-vllm-qwen38-27b-fp8` | 0.787 | gsm8k 0.96, hrm8k-gsm8k 0.94, humaneval 0.84, kmmlu 0.48, mmlu-pro 0.71 |
-| 40 | `quality-nariq-qwen38-27b-2.0bpw-rest` | 0.787 | humaneval 0.89, kmmlu 0.47, tools-ko 1.00 |
-| 41 | `quality-vllm-qwen36-27b-fp8` | 0.778 | gsm8k 0.91, hrm8k-gsm8k 0.88, mmlu-pro 0.54 |
-| 42 | `quality-llamacpp-inkling2mini-rest` | 0.777 | humaneval 0.89, kmmlu 0.44, tools-ko 1.00 |
-| 43 | `vllm-inkling2mini-nvfp4` | 0.769 | gsm8k 0.95, hrm8k-gsm8k 0.92, kmmlu 0.50, mmlu-pro 0.71 |
-| 44 | `prism-bonsai2-27b-ternary-pq2_0` | 0.757 | gsm8k 0.94, hrm8k-gsm8k 0.95, kmmlu 0.38, mmlu-pro 0.76 |
-| 45 | `llamacpp-bonsai2-27b-ternary-q2_0` | 0.755 | gsm8k 0.94, hrm8k-gsm8k 0.95, kmmlu 0.38, mmlu-pro 0.75 |
-| 46 | `quality-vllm-kr-exaone-4.5-33b-awq` | 0.744 | gsm8k 0.95, hrm8k-gsm8k 0.91, humaneval 0.74, kmmlu 0.56, mmlu-pro 0.56 |
-| 47 | `ikllama-gemma4-26b-udq4kxl` | 0.693 | gsm8k 0.54, hrm8k-gsm8k 0.92, humaneval 0.82, kmmlu 0.64, mmlu-pro 0.24, tools-ko 1.00 |
-| 48 | `llamacpp-gemma4-26b-udq4kxl` | 0.689 | gsm8k 0.52, hrm8k-gsm8k 0.93, humaneval 0.77, kmmlu 0.61, mmlu-pro 0.30, tools-ko 1.00 |
-| 49 | `quality-llamacpp-kr-solar-open-100b-q4km-nothink` | 0.614 | gsm8k 0.94, hrm8k-gsm8k 0.94, humaneval 0.54, kmmlu 0.50, mmlu-pro 0.76, tools-ko 0.00 |
+| 10 | `vllm-qwen38-27b-qad-mtp-refpin` | 0.903 | gsm8k 0.97, hrm8k-gsm8k 0.96, mmlu-pro 0.78 |
+| 11 | `vllm-qwen38-27b-qad-mtp-nothink-matched` | 0.894 | gsm8k 0.96, hrm8k-gsm8k 0.93, humaneval 0.96, kmmlu 0.65, mmlu-pro 0.86, tools-ko 1.00 |
+| 12 | `quality-vllm-qwen36-27b-fp8-nothink` | 0.891 | gsm8k 0.95, hrm8k-gsm8k 0.93, humaneval 0.98, kmmlu 0.73, mmlu-pro 0.87 |
+| 13 | `vllm-gemma4-31b-qat-w4a16` | 0.891 | gsm8k 0.95, hrm8k-gsm8k 0.96, humaneval 0.97, kmmlu 0.72, mmlu-pro 0.86 |
+| 14 | `nariq-qwen38-27b-2.5bpw` | 0.890 | gsm8k 0.95, hrm8k-gsm8k 0.95, mmlu-pro 0.77 |
+| 15 | `vllm-qwen38-27b-nvfp4-mtp-nothink-matched` | 0.890 | gsm8k 0.95, hrm8k-gsm8k 0.94, humaneval 0.96, kmmlu 0.65, mmlu-pro 0.84, tools-ko 1.00 |
+| 16 | `quality-vllm-gemma4-26b-a4b` | 0.890 | gsm8k 0.96, hrm8k-gsm8k 0.94, humaneval 0.97, kmmlu 0.75, mmlu-pro 0.83 |
+| 17 | `sweep-vllm-qwen36-nothink` | 0.889 | gsm8k 0.95, hrm8k-gsm8k 0.94, humaneval 0.95, kmmlu 0.68, mmlu-pro 0.81, tools-ko 1.00 |
+| 18 | `confirm-vllm-qwen36-nothink` | 0.889 | gsm8k 0.97, hrm8k-gsm8k 0.92, humaneval 0.96, kmmlu 0.71, mmlu-pro 0.78, tools-ko 1.00 |
+| 19 | `llamacpp-qwen4-35b-udq4kxl` | 0.883 | gsm8k 0.96, hrm8k-gsm8k 0.96, humaneval 0.95, kmmlu 0.59, mmlu-pro 0.84, tools-ko 1.00 |
+| 20 | `llamacpp-bonsai2-27b-ternary-q2_0-effort-medium` | 0.881 | gsm8k 0.96, hrm8k-gsm8k 0.95, humaneval 0.98, kmmlu 0.60, mmlu-pro 0.80, tools-ko 1.00 |
+| 21 | `quality-prism-bonsai2-27b-ternary-ptq1_0-effort-medium` | 0.881 | gsm8k 0.96, hrm8k-gsm8k 0.95, humaneval 0.98, kmmlu 0.60, mmlu-pro 0.79, tools-ko 1.00 |
+| 22 | `magnitude-qwen38fn-iq4xs` | 0.879 | gsm8k 0.95, hrm8k-gsm8k 0.97, humaneval 0.94, kmmlu 0.58, mmlu-pro 0.84, tools-ko 1.00 |
+| 23 | `strata-qwen36-35b-udq4kxl` | 0.874 | gsm8k 0.95, hrm8k-gsm8k 0.92, humaneval 0.99, kmmlu 0.66, mmlu-pro 0.81, tools-ko 0.92 |
+| 24 | `ikllama-gpt-oss-120b-mxfp4` | 0.873 | gsm8k 0.96, hrm8k-gsm8k 0.93, humaneval 0.96, kmmlu 0.63, mmlu-pro 0.76, tools-ko 1.00 |
+| 25 | `quality-llamacpp-inkling2mini-effort05` | 0.872 | gsm8k 0.96, hrm8k-gsm8k 0.93, humaneval 0.88, kmmlu 0.61, mmlu-pro 0.85, tools-ko 1.00 |
+| 26 | `vllm-qwen38-27b-nvfp4-mtp-refpin` | 0.870 | gsm8k 0.96, hrm8k-gsm8k 0.96, humaneval 0.91, kmmlu 0.59, mmlu-pro 0.79, tools-ko 1.00 |
+| 27 | `nariq-qwen38-27b-2.0bpw` | 0.869 | gsm8k 0.90, hrm8k-gsm8k 0.95, mmlu-pro 0.76 |
+| 28 | `magnitude-qwen36-35b-udq4kxl` | 0.866 | gsm8k 0.94, hrm8k-gsm8k 0.91, humaneval 0.98, kmmlu 0.72, mmlu-pro 0.73, tools-ko 0.92 |
+| 29 | `quality-llamacpp-raon1-mini-preview-effort-medium` | 0.864 | gsm8k 0.95, hrm8k-gsm8k 0.96, humaneval 0.95, kmmlu 0.66, mmlu-pro 0.67, tools-ko 1.00 |
+| 30 | `llamacpp-gpt-oss-120b-mxfp4` | 0.864 | gsm8k 0.96, hrm8k-gsm8k 0.94, humaneval 0.97, kmmlu 0.57, mmlu-pro 0.74, tools-ko 1.00 |
+| 31 | `vllm-diffusiongemma-26b-nvfp4` | 0.862 | gsm8k 0.96, hrm8k-gsm8k 0.92, humaneval 0.95, kmmlu 0.68, mmlu-pro 0.81 |
+| 32 | `llamacpp-inkling2mini-udq4kxl` | 0.862 | gsm8k 0.96, hrm8k-gsm8k 0.92, mmlu-pro 0.71 |
+| 33 | `quality-llamacpp-bonsai2-27b-ternary-q2_0-nothink` | 0.862 | gsm8k 0.95, hrm8k-gsm8k 0.91, humaneval 0.94, kmmlu 0.57, mmlu-pro 0.80, tools-ko 1.00 |
+| 34 | `quality-vllm-diffusiongemma-26b-nvfp4-nothink` | 0.861 | gsm8k 0.96, hrm8k-gsm8k 0.93, humaneval 0.95, kmmlu 0.63, mmlu-pro 0.84 |
+| 35 | `llamacpp-raon1-mini-preview-q4km` | 0.861 | gsm8k 0.95, hrm8k-gsm8k 0.95, humaneval 0.95, kmmlu 0.68, mmlu-pro 0.64, tools-ko 1.00 |
+| 36 | `quality-llamacpp-raon1-mini-preview-nothink` | 0.855 | gsm8k 0.94, hrm8k-gsm8k 0.91, humaneval 0.87, kmmlu 0.65, mmlu-pro 0.76, tools-ko 1.00 |
+| 37 | `ikllama-qwen38fn-iq4xs` | 0.855 | gsm8k 0.96, hrm8k-gsm8k 0.97, humaneval 0.92, kmmlu 0.52, mmlu-pro 0.76, tools-ko 1.00 |
+| 38 | `quality-vllm-gpt-oss-120b` | 0.853 | gsm8k 0.96, hrm8k-gsm8k 0.93, humaneval 0.96, kmmlu 0.62, mmlu-pro 0.79 |
+| 39 | `sweep-vllm-qwen36-think-budget16k` | 0.852 | gsm8k 0.94, hrm8k-gsm8k 0.93, humaneval 0.95, kmmlu 0.73, mmlu-pro 0.71 |
+| 40 | `quality-prism-bonsai2-27b-ternary-ptq1_0-nothink` | 0.849 | gsm8k 0.95, hrm8k-gsm8k 0.92, humaneval 0.93, kmmlu 0.52, mmlu-pro 0.78, tools-ko 1.00 |
+| 41 | `quality-llamacpp-inkling2mini-effort00` | 0.847 | gsm8k 0.95, hrm8k-gsm8k 0.93, humaneval 0.88, kmmlu 0.58, mmlu-pro 0.82, tools-ko 0.92 |
+| 42 | `quality-vllm-kr-hyperclovax-seed-think-32b-transformers-64k` | 0.841 | gsm8k 0.88, hrm8k-gsm8k 0.93, mmlu-pro 0.71 |
+| 43 | `llamacpp-qwen38fn-iq4xs` | 0.840 | gsm8k 0.96, hrm8k-gsm8k 0.96, humaneval 0.90, kmmlu 0.48, mmlu-pro 0.74, tools-ko 1.00 |
+| 44 | `nariq-qwen38-27b-3.0bpw` | 0.824 | gsm8k 0.97, hrm8k-gsm8k 0.96, kmmlu 0.58, mmlu-pro 0.79 |
+| 45 | `prism-bonsai2-27b-ternary-ptq1_0` | 0.820 | gsm8k 0.93, hrm8k-gsm8k 0.95, humaneval 0.88, kmmlu 0.42, mmlu-pro 0.74, tools-ko 1.00 |
+| 46 | `sweep-vllm-qwen36-mtp-conc16` | 0.802 | gsm8k 0.95, hrm8k-gsm8k 0.90, humaneval 0.83, kmmlu 0.61, mmlu-pro 0.52, tools-ko 1.00 |
+| 47 | `sweep-vllm-qwen36-kvauto` | 0.797 | gsm8k 0.95, hrm8k-gsm8k 0.86, humaneval 0.84, kmmlu 0.61, mmlu-pro 0.53, tools-ko 1.00 |
+| 48 | `quality-vllm-qwen38-27b-fp8` | 0.787 | gsm8k 0.96, hrm8k-gsm8k 0.94, humaneval 0.84, kmmlu 0.48, mmlu-pro 0.71 |
+| 49 | `quality-nariq-qwen38-27b-2.0bpw-rest` | 0.787 | humaneval 0.89, kmmlu 0.47, tools-ko 1.00 |
+| 50 | `quality-vllm-qwen36-27b-fp8` | 0.778 | gsm8k 0.91, hrm8k-gsm8k 0.88, mmlu-pro 0.54 |
+| 51 | `quality-llamacpp-inkling2mini-rest` | 0.777 | humaneval 0.89, kmmlu 0.44, tools-ko 1.00 |
+| 52 | `vllm-inkling2mini-nvfp4` | 0.769 | gsm8k 0.95, hrm8k-gsm8k 0.92, kmmlu 0.50, mmlu-pro 0.71 |
+| 53 | `prism-bonsai2-27b-ternary-pq2_0` | 0.757 | gsm8k 0.94, hrm8k-gsm8k 0.95, kmmlu 0.38, mmlu-pro 0.76 |
+| 54 | `llamacpp-bonsai2-27b-ternary-q2_0` | 0.755 | gsm8k 0.94, hrm8k-gsm8k 0.95, kmmlu 0.38, mmlu-pro 0.75 |
+| 55 | `quality-vllm-kr-exaone-4.5-33b-awq` | 0.744 | gsm8k 0.95, hrm8k-gsm8k 0.91, humaneval 0.74, kmmlu 0.56, mmlu-pro 0.56 |
+| 56 | `quality-vllm-ornith-1.0-35b-reasoning-parser` | 0.735 | gsm8k 0.95, hrm8k-gsm8k 0.86, humaneval 0.84, kmmlu 0.60, mmlu-pro 0.43 |
+| 57 | `ikllama-gemma4-26b-udq4kxl` | 0.693 | gsm8k 0.54, hrm8k-gsm8k 0.92, humaneval 0.82, kmmlu 0.64, mmlu-pro 0.24, tools-ko 1.00 |
+| 58 | `llamacpp-gemma4-26b-udq4kxl` | 0.689 | gsm8k 0.52, hrm8k-gsm8k 0.93, humaneval 0.77, kmmlu 0.61, mmlu-pro 0.30, tools-ko 1.00 |
+| 59 | `quality-llamacpp-kr-solar-open-100b-q4km-nothink` | 0.614 | gsm8k 0.94, hrm8k-gsm8k 0.94, humaneval 0.54, kmmlu 0.50, mmlu-pro 0.76, tools-ko 0.00 |
