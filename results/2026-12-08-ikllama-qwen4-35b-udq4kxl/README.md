@@ -41,7 +41,7 @@ llama_model_loader: - type bf16:   24 tensors
 llama_model_load: error loading model: error loading model vocabulary: unknown pre-tokenizer type: 'qwen4'
 llama_model_load_from_file: failed to load model
 llama_init_from_gpt_params: error: failed to load model '<user-home>/.cache/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf'
- ERR [              load_model] unable to load model | tid="272250724202688" timestamp=1796726980 model="<user-home>/.cache/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf"
+ ERR [              load_model] unable to load model | tid="277842335938752" timestamp=1796727023 model="<user-home>/.cache/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf"
 
 ```
 
