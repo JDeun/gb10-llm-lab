@@ -14,12 +14,12 @@
   "storage_model": "BG7 KIOXIA 1024GB",
   "storage_path": "<user-home>/.",
   "filesystem": "ext4",
-  "available_storage_bytes": 497668419584,
+  "available_storage_bytes": 497668186112,
   "power_profile": "default (not changed)",
   "ambient_temperature_c": null
  },
  "model": {
-  "api_alias": null,
+  "api_alias": "hf:unsloth/Qwen4-35B-A3B-GGUF/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
   "repository": "unsloth/Qwen4-35B-A3B-GGUF",
   "revision": null,
   "artifact_fingerprint": null,
