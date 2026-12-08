@@ -36,7 +36,7 @@ local/share/inferssd/releases/source.ws3vVcGZ/venv/lib/python3.12/site-packages/
     subprocess.run(command, check=True, stdout=sys.stderr.fileno())
   File "/usr/lib/python3.12/subprocess.py", line 571, in run
     raise CalledProcessError(retcode, process.args,
-subprocess.CalledProcessError: Command '['<user-home>/.local/share/inferssd/releases/source.ws3vVcGZ/venv/bin/python', '-I', '-m', 'inferssd.source.gguf_alias', '--out', '<user-home>/.local/share/inferssd/state/runs/7a9189f8a9674cd38d76e332d8c95580/artifacts/.index-fo1hknse/index.tsv', '--summary-json', '<user-home>/.local/share/inferssd/state/runs/7a9189f8a9674cd38d76e332d8c95580/artifacts/.index-fo1hknse/summary.json', '--model-glob', '<user-home>/.cache/huggingface/hub/blobs/a0/a0192870d6689fe81c6ffe8d2789aa44880e56b600226ca1616dd1764e8b0a4c']' returned non-zero exit status 1.
+subprocess.CalledProcessError: Command '['<user-home>/.local/share/inferssd/releases/source.ws3vVcGZ/venv/bin/python', '-I', '-m', 'inferssd.source.gguf_alias', '--out', '<user-home>/.local/share/inferssd/state/runs/fd6481a933b04188aadfb2a65ade27af/artifacts/.index-0hsffrmn/index.tsv', '--summary-json', '<user-home>/.local/share/inferssd/state/runs/fd6481a933b04188aadfb2a65ade27af/artifacts/.index-0hsffrmn/summary.json', '--model-glob', '<user-home>/.cache/huggingface/hub/blobs/a0/a0192870d6689fe81c6ffe8d2789aa44880e56b600226ca1616dd1764e8b0a4c']' returned non-zero exit status 1.
 
 ```
 
