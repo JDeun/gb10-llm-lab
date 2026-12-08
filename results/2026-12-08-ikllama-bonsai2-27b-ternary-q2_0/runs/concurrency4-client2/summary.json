@@ -1,0 +1,68 @@
+{
+  "request_count": 2,
+  "recorded_requests": 2,
+  "planned_requests": 2,
+  "attempted_requests": 2,
+  "unrecorded_attempts": 0,
+  "unattempted_requests": 0,
+  "request_coverage": 1.0,
+  "run_status": "completed",
+  "final_text_complete_requests": 0,
+  "planned_correctness_requests": 0,
+  "correctness_checked_attempts": 0,
+  "correctness_accuracy_on_completed_answers": null,
+  "correctness_success_rate_on_attempted_requests": null,
+  "correctness_success_rate_on_planned_requests": null,
+  "correctness_evaluation_coverage_on_attempted_requests": null,
+  "transport_failures": 0,
+  "truncated_outputs": 2,
+  "correctness_evaluated": 0,
+  "correctness_passed": 0,
+  "correctness_failed": 0,
+  "correctness_incomplete": 0,
+  "correctness_transport_errors": 0,
+  "correctness_not_evaluated": 2,
+  "metrics": {
+    "elapsed_s": {
+      "n": 2,
+      "median": 40.145748565439135,
+      "p95": 40.17040731026791,
+      "min": 40.11834996007383,
+      "max": 40.17314717080444
+    },
+    "ttft_semantic_s": {
+      "n": 2,
+      "median": 30.2096785295289,
+      "p95": 30.245223425957374,
+      "min": 30.17018420016393,
+      "max": 30.24917285889387
+    },
+    "ttft_visible_answer_s": {
+      "n": 0
+    },
+    "end_to_end_completion_tokens_per_s": {
+      "n": 2,
+      "median": 6.376767861772708,
+      "p95": 6.380684667341285,
+      "min": 6.372415855585401,
+      "max": 6.381119867960016
+    },
+    "engine_reported_decode_tokens_per_s": {
+      "n": 2,
+      "median": 25.764603351955635,
+      "p95": 25.79299889439975,
+      "min": 25.733052749239945,
+      "max": 25.796153954671322
+    }
+  },
+  "notes": [
+    "Descriptive summaries, not confidence intervals; a small-n p95 is unstable.",
+    "SSE events are not tokens. Token counts come only from server usage.",
+    "End-to-end throughput includes prefill and network time and is not decode speed.",
+    "Semantic TTFT may be reasoning; visible-answer TTFT is recorded separately.",
+    "Conditional accuracy divides passes by completed, evaluated answers only; always read coverage and success rates alongside it.",
+    "Attempted/planned success rates use ALL requests as their denominators, including incomplete, failed transport and unscored cases. Rates are null if no correctness checks are known.",
+    "Missing planned counts remain null; a detached results file does not establish a complete experiment.",
+    "Repeated identical prompts may reuse server prefix caches; cold cache is never implied."
+  ]
+}
