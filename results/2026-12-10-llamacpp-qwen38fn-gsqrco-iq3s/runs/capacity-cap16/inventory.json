@@ -1,0 +1,98 @@
+{
+  "captured_utc": "2026-12-10T15:20:23.714864+00:00",
+  "scope": "benchmark_client_host",
+  "inference_server_is_this_host": null,
+  "platform": {
+    "system": "Linux",
+    "machine": "aarch64",
+    "kernel": "7.0.0-1025-nvidia",
+    "python": "3.12.3",
+    "logical_cpus": 20
+  },
+  "memory": {
+    "timestamp_utc": "2026-12-10T15:20:23.715113+00:00",
+    "monotonic_s": 2458347.080204369,
+    "scope": "whole_system_not_model_process",
+    "host_scope": "benchmark_client_host",
+    "meminfo_kib": {
+      "MemTotal": 127533208,
+      "MemAvailable": 37681112,
+      "Cached": 35116068,
+      "SwapTotal": 16777212,
+      "SwapFree": 16170768,
+      "Dirty": 68,
+      "Writeback": 0
+    },
+    "vmstat_counters": {
+      "pswpin": 8731381,
+      "pswpout": 19236121,
+      "pgmajfault": 10075606,
+      "oom_kill": 43
+    },
+    "io_pressure": "some avg10=32.25 avg60=21.60 avg300=6.13 total=63042995764\nfull avg10=32.25 avg60=21.59 avg300=6.11 total=57223902538",
+    "disk_counters": {
+      "nvme0n1": {
+        "read_bytes": 10528432834048,
+        "write_bytes": 5668026131456,
+        "io_ms": 27417403
+      },
+      "nvme0n1p1": {
+        "read_bytes": 17282560,
+        "write_bytes": 1024,
+        "io_ms": 82
+      },
+      "nvme0n1p2": {
+        "read_bytes": 5496832,
+        "write_bytes": 0,
+        "io_ms": 13
+      },
+      "nvme0n1p3": {
+        "read_bytes": 10528407588864,
+        "write_bytes": 5668026130432,
+        "io_ms": 88629646
+      }
+    }
+  },
+  "cgroup_v2": {
+    "memory.max": null,
+    "memory.high": null,
+    "memory.current": null,
+    "memory.swap.max": null,
+    "memory.swap.current": null
+  },
+  "cgroup_v2_read_root": "/sys/fs/cgroup",
+  "cgroup_v2_scope": "values_at_read_root_not_verified_model_process_limits",
+  "disk": {
+    "checked_path": "<user-home>/llm/tools",
+    "total_bytes": 992716673024,
+    "free_bytes": 391366164480
+  },
+  "versions": {
+    "cuda_compiler": {
+      "available": true,
+      "returncode": 0,
+      "output": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Wed_Aug_20_01:57:39_PM_PDT_2025\nCuda compilation tools, release 13.0, V13.0.88\nBuild cuda_13.0.r13.0/compiler.36424714_0"
+    },
+    "strata": {
+      "available": true,
+      "returncode": 0,
+      "output": "strata 0.2.13 (build 0.1.59; python 3.12.15 at <user-home>/.local/share/strata/terminal/0.1.59/python/bin/python3.12)"
+    },
+    "llama_server": {
+      "available": false
+    }
+  },
+  "gpu": {
+    "available": true,
+    "returncode": 0,
+    "output": "NVIDIA GB10, 580.178.04, 23.60, 42"
+  },
+  "notes": [
+    "This inventory and telemetry describe the client host; the inference server may be elsewhere.",
+    "Cgroup values are read at the stated root, not resolved for the model process; ancestor limits may also apply.",
+    "GB10 CPU/GPU share memory: count the pool once.",
+    "nvidia-smi memory can be N/A on GB10; host MemAvailable includes reclaimable memory.",
+    "Do not sum whole-disk and partition counters; other processes affect all system counters.",
+    "This does not inventory model weights, processes, SSH settings, or environment variables."
+  ]
+}
