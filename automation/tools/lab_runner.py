@@ -162,6 +162,9 @@ def remove_as_container_root(path: Path) -> None:
 def entry_files(entry: dict, new_dirs: set[Path]) -> set[Path]:
     """Everything this entry downloaded: HF repo dir + its shared blobs, explicit paths, new strata dirs."""
     paths = set(new_dirs) | {HOME / p for p in entry.get("delete_paths", [])}
+    # the staging dir from staged_shards holds a hard link to each part, so leaving it behind would
+    # keep the weights on disk after the blobs are unlinked -- a silent leak of the whole model
+    paths |= {COLI_MODELS / (entry["id"] + ".parts")}
     # InferSSD with -hf (and any non-Strata engine) also lands in the HF cache's shared blob store
     if entry["engine"] != "strata":
         repo_dir = HF_HUB / ("models--" + entry["repository"].replace("/", "--"))
@@ -345,7 +348,12 @@ def start_magnitude(entry: dict):
 def start_inferssd(entry: dict):
     """With hf_include InferSSD reads the shared HF-cache GGUF (-m); otherwise it downloads its own copy (-hf)."""
     require(INFERSSD)
-    source = ["-m", str(first_shard(entry))] if uses_hf(entry) else ["-hf", entry["repository"]]
+    # Same trap colibri hit on 12-04: an HF snapshot entry resolves to a content-hash blob, so a
+    # split GGUF handed over by path loses its sibling parts. Measured 12-08 -- Qwen4 (2 parts) died
+    # on "inconsistent split.tensors.count" pointing at hub/blobs/a0/a019..., because InferSSD saw
+    # part 1 claiming 2 parts and could not find part 2 by name. staged_shards hard-links the parts
+    # under their real names first, at no extra disk cost.
+    source = ["-m", str(staged_shards(entry, first_shard(entry)))] if uses_hf(entry) else ["-hf", entry["repository"]]
     proc = subprocess.Popen([str(INFERSSD), "serve", *source, *entry.get("inferssd_args", [])],
                             stdout=server_log(entry), stderr=subprocess.STDOUT)
     return lambda: proc.poll() is None
@@ -553,9 +561,18 @@ LICENSE_RANK = {"free": 0, "conditional": 1, "unknown": 1, "non_commercial": 2}
 
 def order_key(entry: dict):
     """Entries whose weights are already on disk run first so an engine chain is not split, then the
-    licence class (deliverable models before restricted ones), then the smallest download."""
+    explicit priority, then the licence class (deliverable models before restricted ones), then the
+    smallest download.
+
+    "priority" (default 50, lower first) exists because the engine-coverage backfill of 2026-12-08
+    queues combinations whose cost and worth pull in opposite directions, and size alone cannot
+    order them: a giant SSD-tiered file costs a whole week of download budget and is the least
+    likely to serve several agents at once on 121.6 GiB, while a 19 GB file that is already a
+    delivery candidate answers a question we actually have to answer. Leave it unset for anything
+    that should keep the historical ordering -- every existing entry ties at 50 and falls through
+    to the licence and size terms exactly as before."""
     need = download_bytes(entry)
-    return (need > 0, LICENSE_RANK.get(entry.get("license_class", "unknown"), 1), need)
+    return (need > 0, entry.get("priority", 50), LICENSE_RANK.get(entry.get("license_class", "unknown"), 1), need)
 
 
 def pending_entries(queue: dict, state: dict) -> list[dict]:
