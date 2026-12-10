@@ -20,7 +20,7 @@
 ## 실패 정보
 
 - 종류: `command_failed`
-- 내용: <user-home>/.magnitude/bin/magnitude models load hf:ggml-org/gpt-oss-120b-GGUF/gpt-oss-120b-MXFP4.gguf rc=1 model not found: hf:ggml-org/gpt-oss-120b-GGUF/gpt-oss-120b-MXFP4.gguf
+- 내용: <user-home>/.magnitude/bin/magnitude models load hf:ggml-org/gpt-oss-120b-GGUF/gpt-oss-120b-MXFP4.gguf rc=1 Magnitude can't run hf:ggml-org/gpt-oss-120b-GGUF/gpt-oss-120b-MXFP4.gguf: no registered model family recognizes architecture "gpt-oss"
 
 
 엔진 로그 끝부분:
