@@ -104,3 +104,11 @@
 | `2026-12-03-vllm-qwen38-27b-qad-mtp-nothink-matched` | vllm | 11/12 | 10.2 | 37 | - | - |
 | `2026-12-04-llamacpp-qwen4-35b-udq4kxl` | llamacpp | 12/12 | 51.9 | 132 | - | 82K |
 | `2026-12-04-magnitude-qwen38fn-iq4xs` | magnitude | 12/12 | 40.4 | - | - | 45K |
+| `2026-12-08-ikllama-bonsai2-27b-ternary-q2_0` | ikllama | 0/12 | 25.6 | 26 | - | - |
+| `2026-12-08-magnitude-qwen4-35b-udq4kxl` | magnitude | 12/12 | 59.8 | 145 | - | 82K |
+| `2026-12-08-quality-llamacpp-qwen4-35b-udq4kxl-nothink` | llamacpp | - | - | - | - | - |
+| `2026-12-08-quality-llamacpp-qwen4-35b-udq4kxl-think32k` | llamacpp | - | - | - | - | - |
+| `2026-12-09-colibri-bonsai2-27b-ternary-q2_0` | colibri | 0/12 | 22.6 | 22 | - | - |
+| `2026-12-09-ikllama-gemma4-26b-qat-q4_0` | ikllama | 12/12 | 74.1 | 74 | - | 45K |
+| `2026-12-09-magnitude-bonsai2-27b-ternary-q2_0` | magnitude | 0/12 | 27.6 | 88 | - | - |
+| `2026-12-10-llamacpp-gemma4-26b-qat-q4_0` | llamacpp | 12/12 | 71.9 | 178 | - | 45K |
