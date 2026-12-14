@@ -1,0 +1,17 @@
+{
+ "set": "hrm8k-gsm8k",
+ "label": "hrm8k-gsm8k-subset-zeroshot-first30",
+ "planned_requests": 30,
+ "attempted_requests": 30,
+ "final_text_complete_requests": 29,
+ "truncated_outputs": 1,
+ "transport_failures": 0,
+ "planned_correctness_requests": 30,
+ "correctness_evaluated": 29,
+ "correctness_passed": 28,
+ "accuracy_on_attempted": 0.9333,
+ "accuracy_on_completed": 0.9655,
+ "completion_tokens_mean": 398.4,
+ "wall_s": 1892.7,
+ "metrics": {}
+}
