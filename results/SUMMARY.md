@@ -111,4 +111,12 @@
 | `2026-12-09-colibri-bonsai2-27b-ternary-q2_0` | colibri | 0/12 | 22.6 | 22 | - | - |
 | `2026-12-09-ikllama-gemma4-26b-qat-q4_0` | ikllama | 12/12 | 74.1 | 74 | - | 45K |
 | `2026-12-09-magnitude-bonsai2-27b-ternary-q2_0` | magnitude | 0/12 | 27.6 | 88 | - | - |
+| `2026-12-10-ikllama-ling-3.0-flash-q4km` | ikllama | 12/12 | 50.1 | 49 | - | 11K |
+| `2026-12-10-ikllama-raon1-mini-preview-q4km` | ikllama | 12/12 | 34.1 | 34 | - | 9K |
 | `2026-12-10-llamacpp-gemma4-26b-qat-q4_0` | llamacpp | 12/12 | 71.9 | 178 | - | 45K |
+| `2026-12-10-llamacpp-qwen38fn-gsqrco-iq3s` | llamacpp | 12/12 | 32.8 | 82 | - | 45K |
+| `2026-12-10-magnitude-inkling2mini-udq4kxl` | magnitude | 12/12 | 40.7 | 102 | - | 72K |
+| `2026-12-11-colibri-qwen38fn-gsqrco-iq3s` | colibri | 12/12 | 16.0 | 16 | - | 45K |
+| `2026-12-11-magnitude-qwen38fn-gsqrco-iq3s` | magnitude | 12/12 | 34.5 | 96 | - | 82K |
+| `2026-12-11-quality-ikllama-glm53-flash-udq2kxl` | ikllama | - | - | - | - | - |
+| `2026-12-12-quality-vllm-kr-exaone-4.5-33b-awq-nothink` | vllm | - | - | - | - | - |
