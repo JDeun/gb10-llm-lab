@@ -12,17 +12,32 @@ const fmt = (v, d = 1) => v === null || v === undefined || Number.isNaN(v) ? "�
    들이면 라이선스 상태를 나르는 색과 섞여 무엇이 무엇을 뜻하는지 알 수 없게 됩니다.
    마크가 없는 패밀리는 이름만 남습니다. 로고가 곧 정체성은 아니니까요. */
 const parsed = new Map();
-function logoMark(fam, size, x, y) {
+function logoMark(fam, size, x, y, fill = "var(--text-1)") {
   if (!fam || !LOGOS[fam]) return null;
   if (!parsed.has(fam))
     parsed.set(fam, new DOMParser()
       .parseFromString(`<svg xmlns="${NS}">${LOGOS[fam]}</svg>`, "image/svg+xml").documentElement);
   const g = el("g", { transform: `translate(${x} ${y}) scale(${size / 24})`,
-    fill: "var(--text-1)", "fill-rule": "evenodd", "clip-rule": "evenodd" });
+    fill, stroke: "none", "fill-rule": "evenodd", "clip-rule": "evenodd" });
   for (const c of parsed.get(fam).children) g.append(c.cloneNode(true));
   return g;
 }
-const hasLogo = (fam) => Boolean(fam && LOGOS[fam]);
+
+/* 계열 원반: 계열 색 바탕에 그곳의 마크를 파냅니다. 마크가 없으면 머리글자입니다 --
+   빈 자리를 남기지 않아야 모든 점이 같은 방식으로 읽힙니다. */
+function discMark(x, y, r, fam, color) {
+  const node = el("g");
+  node.append(el("circle", { class: "mark", cx: x, cy: y, r, fill: color }));
+  const lg = logoMark(fam, r * 1.28, x - r * 0.64, y - r * 0.64, "var(--surface-1)");
+  if (lg) node.append(lg);
+  else {
+    const t = el("text", { x, y: y + r * 0.38, "text-anchor": "middle", stroke: "none",
+      "font-size": r * 1.02, "font-weight": 700, fill: "var(--surface-1)" });
+    t.textContent = (fam || "?").slice(0, 1);
+    node.append(t);
+  }
+  return node;
+}
 
 let tipEl;
 function tip() {
@@ -119,20 +134,21 @@ export function scatter(host, o) {
       stroke: "var(--text-2)", "stroke-width": 2, "stroke-dasharray": "5 4", opacity: .55,
       "clip-path": `url(#${cid})` }));
   }
-  /* 점은 모두 그리고, 자리가 있는 점에만 이름표를 붙입니다.
-     점 47개가 전부 똑같이 생기면 어느 모델인지 올려 봐야 알 수 있습니다. 그렇다고 전부에
-     이름표를 달면 빽빽한 구간에서 서로 겹쳐 아무것도 읽히지 않습니다 -- 빽빽한 구간은
-     위의 패밀리 필터로 걸러 보면 이름표가 다 펴집니다. */
-  const glyph = (x, y, r, p) => {
-    if (p.shape === "triangle") return el("path", { fill: p.color,
-      d: `M${x} ${y - r - 1}L${x + r + 1} ${y + r}L${x - r - 1} ${y + r}Z` });
-    if (p.shape === "square") return el("rect", { fill: p.color,
-      x: x - r, y: y - r, width: r * 2, height: r * 2, rx: 1.5 });
-    if (p.shape === "ring") return el("circle", { cx: x, cy: y, r: r - 1,
-      fill: "none", stroke: p.color, "stroke-width": 2.5 });
-    return el("circle", { cx: x, cy: y, r, fill: p.color });
+  /* 표식은 계열 원반입니다 -- 계열 색 바탕에 그곳의 마크를 파냅니다.
+     점 50개가 전부 같은 동그라미면 어느 모델인지 올려 봐야 알 수 있습니다. 색만으로
+     가르면 색각 이상인 사람에게는 그 구분이 통째로 사라지므로, 모양(마크)이 먼저이고
+     색은 거드는 쪽입니다. 마크가 없는 계열은 머리글자를 씁니다 -- 빈 자리를 남기지
+     않아야 모든 점이 같은 방식으로 읽힙니다. */
+  const R = o.r || 10;
+  const disc = (x, y, p) => {
+    const node = discMark(x, y, R, p.fam, p.color);
+    /* 라이선스는 바깥 고리로 뺍니다 -- 안쪽은 "누가 만들었나", 바깥은 "쓸 수 있나" 로
+       채널을 갈라 둡니다. 자유 라이선스는 고리를 그리지 않습니다: 흔한 쪽에 잉크를 쓰면
+       정작 걸러야 할 조건부/제한이 묻힙니다. */
+    if (p.ring) node.insertBefore(el("circle", { cx: x, cy: y, r: R + 3.5, fill: "none",
+      stroke: p.ring, "stroke-width": 2.5, "stroke-dasharray": p.ringDash || null }), node.firstChild);
+    return node;
   };
-  const R = o.r || 7;
   const placed = [];
   const free = (b) => !placed.some((q) => b.x < q.x + q.w + 3 && b.x + b.w + 3 > q.x &&
                                           b.y < q.y + q.h + 3 && b.y + b.h + 3 > q.y);
@@ -141,34 +157,33 @@ export function scatter(host, o) {
   const chips = [];
   for (const { p } of ordered) {
     const x = xs.s(p.x), y = ys.s(p.y);
-    const dot = glyph(x, y, R, p);
-    dot.setAttribute("class", "mark");
-    hover(dot, p.tip);
-    g.append(dot);
+    const node = disc(x, y, p);
+    hover(node, p.tip);
+    g.append(node);
 
+    /* 이름표는 가려 뽑습니다 -- 모든 점에 글자를 달면 서로 겹쳐 아무것도 읽히지 않습니다.
+       지금은 프런티어(그 속도대에서 가장 품질이 높은 조합)에만 답니다. 고를 때 실제로
+       후보가 되는 점들이고, 나머지는 올리면 나옵니다. */
     const name = o.badge ? o.badge(p) : null;
     if (!name) continue;
-    const lg = hasLogo(p.fam);
-    const tx0 = lg ? 28 : 10;
-    const w = name.length * 6.6 + tx0 + 9, h = 20;
-    /* 이름표는 점 옆에 세웁니다. 점 위에 겹쳐 놓으면 표식을 가리고, 가장자리에서 그림 안으로
-       밀어 넣을 때 이름표 안의 도형이 실제 좌표에서 밀려나 그림이 거짓말을 하게 됩니다.
-       오른쪽에 자리가 없으면 왼쪽으로 펴고, 양쪽 다 안 되면 점만 남깁니다. */
-    const bx = x + R + 5 + w <= iw ? x + R + 5 : x - R - 5 - w;
+    const w = name.length * 6.5 + 18, h = 20;
+    /* 점 옆에 세웁니다. 겹쳐 놓으면 표식을 가리고, 가장자리에서 그림 안으로 밀어 넣으면
+       이름표가 가리키는 점이 어느 것인지 알 수 없게 됩니다. 오른쪽에 자리가 없으면
+       왼쪽으로 펴고, 양쪽 다 안 되면 이름표를 포기합니다. */
+    const bx = x + R + 9 + w <= iw ? x + R + 9 : x - R - 9 - w;
     if (bx < 0) continue;
     const box = { x: bx, y: Math.min(Math.max(y - h / 2, 0), ih - h), w, h };
     if (!free(box)) continue;
     placed.push(box);
 
-    const node = el("g", { class: "chip" });
-    node.append(el("rect", { x: box.x, y: box.y, width: w, height: h, rx: 6,
+    const chip = el("g", { class: "chip" });
+    chip.append(el("rect", { x: box.x, y: box.y, width: w, height: h, rx: 6,
       fill: "var(--surface-1)", stroke: p.color, "stroke-width": 2 }));
-    if (lg) node.append(logoMark(p.fam, 15, box.x + 9, box.y + 2.5));
-    const tx = el("text", { x: box.x + tx0, y: box.y + 14, "font-size": 11.5, fill: "var(--text-1)" });
+    const tx = el("text", { x: box.x + 9, y: box.y + 14, "font-size": 11.5, fill: "var(--text-1)" });
     tx.textContent = name;
-    node.append(tx);
-    hover(node, p.tip);
-    chips.push(node);
+    chip.append(tx);
+    hover(chip, p.tip);
+    chips.push(chip);
   }
   chips.forEach((c) => g.append(c));
   (o.callouts || []).forEach((p) => {   /* 라벨은 선별적으로만 — 모든 점에 숫자를 붙이지 않습니다 */
@@ -180,7 +195,9 @@ export function scatter(host, o) {
 /* 점 도표. 막대 대신 점을 쓰는 이유: BT 강도는 0 이 기준점이 아니라서
    막대 길이로 읽으면 비율을 오해하게 됩니다. */
 export function dotplot(host, o) {
-  const row = 26, m = { l: o.labelWidth || 250, r: 54, t: 24, b: 44 }, w = 860;
+  /* 오른쪽 여백은 실제로 들어갈 글자 폭만큼 잡습니다 -- 좁게 잡으면 `overflow: visible`
+     때문에 글자가 그림 밖으로 흘러나가 카드 끝에서 잘립니다. */
+  const row = 26, m = { l: o.labelWidth || 250, r: o.rightWidth || 54, t: 24, b: 44 }, w = 860;
   const h = m.t + m.b + o.rows.length * row;
   const { g, iw, ih } = frame(host, w, h, m);
   const vals = o.rows.map((r) => r.value);
@@ -202,7 +219,7 @@ export function dotplot(host, o) {
     hover(c, r.tip); g.append(c);
     /* 마크는 이름 왼쪽 고정 열에 세웁니다 -- 줄마다 들쭉날쭉하면 훑어 내려가며 계열을
        세는 데 쓸 수 없습니다. 마크가 없는 패밀리는 그 칸이 빕니다. */
-    if (r.mark) { const mk = logoMark(r.mark, 15, -m.l + 4, y - 7.5); if (mk) g.append(mk); }
+    if (r.mark) g.append(discMark(-m.l + 13, y, 10, r.mark, r.markColor || "var(--fam-0)"));
     const lb = el("text", { x: -12, y: y + 4, "text-anchor": "end", fill: "var(--text-1)", "font-size": 12 });
     lb.textContent = r.label; g.append(lb);
     const vl = el("text", { x: iw + 10, y: y + 4, fill: "var(--text-2)", "font-size": 11.5 });
@@ -274,4 +291,19 @@ export function tableView(host, cols, rows) {
     + `<tbody>${rows.map((r) => `<tr>${r.map((v, i) => `<td${cols[i].num ? ' class="num"' : ""}>${v}</td>`).join("")}</tr>`).join("")}</tbody>`;
   d.append(t); host.append(d);
 }
+/* 표 칸에 넣는 작은 마크. 그림과 표가 같은 표식을 써야 눈이 둘을 잇습니다. */
+export function markSvg(fam, color, size = 18) {
+  const k = size * 0.62;
+  const inner = LOGOS[fam]
+    ? `<g transform="translate(${(size - k) / 2} ${(size - k) / 2}) scale(${k / 24})"
+         fill="var(--surface-1)" fill-rule="evenodd" clip-rule="evenodd">${LOGOS[fam]}</g>`
+    : `<text x="${size / 2}" y="${size * 0.69}" text-anchor="middle" font-size="${size * 0.5}"
+         font-weight="700" fill="var(--surface-1)">${(fam || "?")[0]}</text>`;
+  /* 크기를 인라인으로 못박습니다 -- 전역 `svg { width:100% }` 가 그림을 반응형으로
+     늘리는데, 표나 단추 안의 작은 마크까지 같이 부풀어 버립니다. */
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"`
+    + ` style="width:${size}px;height:${size}px;display:inline-block;vertical-align:middle;flex:none">`
+    + `<circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}" fill="${color}"/>${inner}</svg>`;
+}
+
 export { fmt };
