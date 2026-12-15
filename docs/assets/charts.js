@@ -289,7 +289,9 @@ export function tableView(host, cols, rows) {
   const t = document.createElement("table");
   t.innerHTML = `<thead><tr>${cols.map((c) => `<th${c.num ? ' class="num"' : ""}>${c.k}</th>`).join("")}</tr></thead>`
     + `<tbody>${rows.map((r) => `<tr>${r.map((v, i) => `<td${cols[i].num ? ' class="num"' : ""}>${v}</td>`).join("")}</tr>`).join("")}</tbody>`;
-  d.append(t); host.append(d);
+  /* 좁은 화면에서 표가 카드를 밀어내지 않도록 가로 스크롤 상자에 담습니다. */
+  const box = document.createElement("div"); box.className = "tscroll";
+  box.append(t); d.append(box); host.append(d);
 }
 /* 표 칸에 넣는 작은 마크. 그림과 표가 같은 표식을 써야 눈이 둘을 잇습니다. */
 export function markSvg(fam, color, size = 18) {

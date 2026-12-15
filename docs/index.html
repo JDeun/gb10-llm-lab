@@ -5,17 +5,20 @@
 <meta name="description" content="한 대의 GB10 에서 모델과 추론 엔진 조합을 실제로 돌려 본 속도·품질·구조 기록">
 <link rel="stylesheet" href="assets/site.css">
 </head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="top"><div class="wrap">
-  <strong>GB10 LLM 측정 기록</strong>
+  <strong><a href="./" style="color:inherit;text-decoration:none">GB10 LLM 측정 기록</a></strong>
   <nav><a href="./" aria-current="page">개요</a><a href="league.html">리그</a><a href="method.html">측정 방법</a></nav>
-  <button id="theme" type="button">표시</button>
+  <button id="theme" type="button" aria-label="밝게/어둡게 전환">표시</button>
 </div></header>
 
-<div class="wrap">
+<main class="wrap" id="main">
+<div class="hero"><span class="eyebrow">측정 기록</span>
 <h1>한 대의 박스에서,<br>모델과 엔진을 실제로 돌려 봤습니다</h1>
-<p>Dell GB10 한 대(통합 메모리 121.6 GiB)에서 오픈 모델과 추론 엔진 조합을 돌리고
+<p class="lead">Dell GB10 한 대(통합 메모리 121.6 GiB)에서 오픈 모델과 추론 엔진 조합을 돌리고
 속도·품질·메모리·구조를 같은 조건으로 기록한 것입니다. 목적은 순위를 매기는 것이 아니라
 <strong>어떤 조합이 어떤 역할에 맞는지</strong>를 고르는 것입니다.</p>
+</div>
 
 <div class="note"><p><strong>LLM Arena 가 아닙니다.</strong> 품질 비교의 판정자는 사람 수만 명이 아니라
 LLM 심판 한 종류이고, 판정 수도 비교가 안 되게 적습니다. 여기서 품질 순위는 <strong>참고용 신호</strong>이지
@@ -25,6 +28,7 @@ LLM 심판 한 종류이고, 판정 수도 비교가 안 되게 적습니다. �
 <div class="tiles" id="tiles"></div>
 
 <div class="card">
+  <span class="eyebrow">01 — 맞교환</span>
   <h2>속도와 품질은 바꿔 먹는 관계입니다</h2>
   <p>가로는 단일 요청 처리 속도, 세로는 객관식 품질 과제 정답률입니다. 오른쪽 위가 좋지만,
   거기에 아무도 없다는 것이 이 그림의 요점입니다. <strong>표식 안쪽은 누가 만들었는지,
@@ -35,7 +39,7 @@ LLM 심판 한 종류이고, 판정 수도 비교가 안 되게 적습니다. �
   대비가 ΔE 4.5 로 떨어져(안전선 8) 파랑과 구분되지 않습니다. 눈대중이 아니라 잰 값입니다.</p>
   <div class="legend" id="lic-legend"></div>
   <div class="filters" id="fam-filter"></div>
-  <figure><div id="c-tradeoff"></div>
+  <figure><div id="c-tradeoff" class="figscroll"></div>
   <figcaption>이름표는 <strong>프런티어</strong>에만 답니다 — 그 속도대에서 더 나은 조합이
   없는 점들이고, 고를 때 실제로 후보가 되는 것들입니다. 나머지는 올리면 나옵니다.
   <strong>위에서 계열을 고르면</strong> 그 계열만 남습니다. 정확한 값은 아래 순위표에
@@ -48,6 +52,7 @@ LLM 심판 한 종류이고, 판정 수도 비교가 안 되게 적습니다. �
 </div>
 
 <div class="card">
+  <span class="eyebrow">02 — 전체 비교</span>
   <h2>전체 순위표</h2>
   <p>그림은 지형을 보여 주고, <strong>정확한 비교는 표에서</strong> 합니다.
   머리글을 누르면 그 열로 정렬합니다.</p>
@@ -57,18 +62,20 @@ LLM 심판 한 종류이고, 판정 수도 비교가 안 되게 적습니다. �
 </div>
 
 <div class="card">
+  <span class="eyebrow">03 — 구조</span>
   <h2>속도를 정하는 것은 모델 크기가 아니라 활성 파라미터입니다</h2>
   <p>MoE 모델은 전체 가중치를 메모리에 올리지만 토큰마다 일부 전문가만 씁니다. 그래서
   <strong>속도는 활성 파라미터를 따라가고, 메모리는 총 파라미터를 따라갑니다.</strong>
   가로축은 로그 눈금입니다.</p>
   <div class="filters" id="fam-filter2"></div>
-  <figure><div id="c-active"></div>
+  <figure><div id="c-active" class="figscroll"></div>
   <figcaption>점선은 로그 가로축 위의 최소제곱 추세선입니다.</figcaption></figure>
   <div id="corr-note"></div>
   <div id="t-active"></div>
 </div>
 
 <div class="card">
+  <span class="eyebrow">04 — 고르기</span>
   <h2>용도별로 고르면</h2>
   <p>각 용도에서 <strong>파레토 최적</strong>인 조합만 남긴 것입니다 — 두 축 모두에서 더 나은
   다른 조합이 없는 경우입니다. 라이선스가 막힌 조합은 표시해 두었습니다.</p>
@@ -79,7 +86,7 @@ LLM 심판 한 종류이고, 판정 수도 비교가 안 되게 적습니다. �
   측정 기록·스크립트 전부: <a href="https://github.com/JDeun/gb10-llm-lab">github.com/JDeun/gb10-llm-lab</a> ·
   이 페이지의 숫자는 저장소의 <code>results/</code> 에서 생성됩니다.
 </footer>
-</div>
+</main>
 
 <script type="module">
 import { scatter, tableView, markSvg, fmt } from "./assets/charts.js";
@@ -311,13 +318,15 @@ document.getElementById("usecases").innerHTML = CASES.map((c) => {
   const rows = models.filter((m) => m[c.x] && m.quality !== null);
   const front = rows.filter((m) => !rows.some((o) => o[c.x] >= m[c.x] && o.quality >= m.quality &&
     (o[c.x] > m[c.x] || o.quality > m.quality))).sort((a, b) => b[c.x] - a[c.x]).slice(0, 5);
-  return `<h3>${c.k}</h3><table><thead><tr><th>패밀리</th><th>조합</th><th class="num">${c.xl}</th>
-    <th class="num">${c.yl}</th><th>라이선스</th></tr></thead><tbody>${front.map((m) =>
-    `<tr><td><strong>${m.family || "—"}</strong></td><td>${m.label}</td>
+  return `<h3>${c.k}</h3><div class="tscroll"><table><thead><tr><th>조합</th>
+    <th class="num">${c.xl}</th><th class="num">${c.yl}</th><th>라이선스</th></tr></thead>
+    <tbody>${front.map((m) =>
+    `<tr><td><div class="who">${markSvg(m.family, FAMC(m.family), 18)}<span>${m.label}</span></div></td>
      <td class="num">${fmt(m[c.x], 0)}</td>
      <td class="num">${(m.quality * 100).toFixed(0)}%</td>
-     <td><span class="lic ${m.licence}">${LIC[m.licence].i} ${LIC[m.licence].t}</span></td></tr>`).join("")}
-    </tbody></table>`;
+     <td><span class="lic ${m.licence}" title="${LIC[m.licence].t}">${LIC[m.licence].i} ${
+       LIC[m.licence].s}</span></td></tr>`).join("")}
+    </tbody></table></div>`;
 }).join("");
 </script>
 </body></html>
