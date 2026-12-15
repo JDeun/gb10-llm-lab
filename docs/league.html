@@ -69,7 +69,7 @@ document.getElementById("sz-legend").innerHTML = [24, 120, maxJ].map((j) =>
 
 dotplot(document.getElementById("c-league"), {
   rows: L.map((m) => ({
-    label: short(m.label), value: m.strength, r: rOf(m.judgments),
+    label: short(m.label), value: m.strength, r: rOf(m.judgments), mark: m.family,
     color: "var(--series-1)",
     right: `${m.judgments}판 · 상대 ${m.opponents}${m.judgments < 100 ? "  ⚠ 표본 적음" : ""}`,
     tip: `<b>${m.label}</b><i>BT 강도 ${m.strength}<br>판정 ${m.judgments}회 · 상대 ${m.opponents}개<br>

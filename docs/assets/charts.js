@@ -1,10 +1,28 @@
 /* 외부 라이브러리 없이 SVG 를 직접 그립니다. CDN 하나가 죽으면 사이트 전체가 빈 화면이
    되는데, 여기서 쓰는 도형은 점·선·사각형뿐이라 의존성을 질 이유가 없습니다. */
+import { LOGOS } from "./logos.js";
+
 const NS = "http://www.w3.org/2000/svg";
 const el = (n, a = {}) => { const e = document.createElementNS(NS, n);
   for (const k in a) if (a[k] !== undefined && a[k] !== null) e.setAttribute(k, a[k]); return e; };
 const fmt = (v, d = 1) => v === null || v === undefined || Number.isNaN(v) ? "—"
   : (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString() : v.toFixed(d).replace(/\.0$/, ""));
+
+/* 패밀리 마크. 전부 24x24 단색 실루엣이라 색은 여기서 정합니다 -- 브랜드 색을 그대로
+   들이면 라이선스 상태를 나르는 색과 섞여 무엇이 무엇을 뜻하는지 알 수 없게 됩니다.
+   마크가 없는 패밀리는 이름만 남습니다. 로고가 곧 정체성은 아니니까요. */
+const parsed = new Map();
+function logoMark(fam, size, x, y) {
+  if (!fam || !LOGOS[fam]) return null;
+  if (!parsed.has(fam))
+    parsed.set(fam, new DOMParser()
+      .parseFromString(`<svg xmlns="${NS}">${LOGOS[fam]}</svg>`, "image/svg+xml").documentElement);
+  const g = el("g", { transform: `translate(${x} ${y}) scale(${size / 24})`,
+    fill: "var(--text-1)", "fill-rule": "evenodd", "clip-rule": "evenodd" });
+  for (const c of parsed.get(fam).children) g.append(c.cloneNode(true));
+  return g;
+}
+const hasLogo = (fam) => Boolean(fam && LOGOS[fam]);
 
 let tipEl;
 function tip() {
@@ -101,10 +119,10 @@ export function scatter(host, o) {
       stroke: "var(--text-2)", "stroke-width": 2, "stroke-dasharray": "5 4", opacity: .55,
       "clip-path": `url(#${cid})` }));
   }
-  /* 이름표를 먼저, 자리가 없으면 점으로.
+  /* 점은 모두 그리고, 자리가 있는 점에만 이름표를 붙입니다.
      점 47개가 전부 똑같이 생기면 어느 모델인지 올려 봐야 알 수 있습니다. 그렇다고 전부에
-     이름표를 달면 빽빽한 구간에서 서로 겹쳐 아무것도 읽히지 않습니다. 그래서 자리가 있는
-     곳에만 이름표를 두고 나머지는 점으로 남깁니다 -- 빽빽한 구간은 필터로 걸러 보면 됩니다. */
+     이름표를 달면 빽빽한 구간에서 서로 겹쳐 아무것도 읽히지 않습니다 -- 빽빽한 구간은
+     위의 패밀리 필터로 걸러 보면 이름표가 다 펴집니다. */
   const glyph = (x, y, r, p) => {
     if (p.shape === "triangle") return el("path", { fill: p.color,
       d: `M${x} ${y - r - 1}L${x + r + 1} ${y + r}L${x - r - 1} ${y + r}Z` });
@@ -123,35 +141,34 @@ export function scatter(host, o) {
   const chips = [];
   for (const { p } of ordered) {
     const x = xs.s(p.x), y = ys.s(p.y);
-    const name = o.badge ? o.badge(p) : null;
-    if (name) {
-      /* 이름표는 점에서 오른쪽으로 펼치고, 그 안의 작은 도형이 정확히 데이터 위치에 옵니다.
-         이름표를 점 가운데에 두면 도형이 실제 좌표에서 20px 넘게 밀려나는데, 그 도형은
-         데이터 점처럼 보이기 때문에 그만큼 그림이 거짓말을 하게 됩니다. */
-      const w = name.length * 6.6 + 26, h = 20;
-      /* 가장자리에서는 밀어 넣습니다. 그림 밖으로 나간다고 이름표를 포기하면 축 끝에 있는
-         점들이 이름을 잃는데, 가장 빠르거나 가장 못한 조합이 거기 있습니다. */
-      const box = { x: Math.min(Math.max(x - 11, 0), iw - w), y: Math.min(Math.max(y - h / 2, 0), ih - h), w, h };
-      if (free(box) && w < iw) {
-        placed.push(box);
-        const node = el("g", { class: "chip" });
-        node.append(el("rect", { x: box.x, y: box.y, width: w, height: h, rx: 6,
-          fill: "var(--surface-1)", stroke: p.color, "stroke-width": 2 }));
-        node.append(glyph(x, y, 4, p));   /* 도형은 언제나 실제 좌표에 */
-        const tx = el("text", { x: box.x + 21, y: box.y + 14, "font-size": 11.5, fill: "var(--text-1)" });
-        tx.textContent = name;
-        node.append(tx);
-        hover(node, p.tip);
-        chips.push(node);
-        continue;
-      }
-    }
-    /* 점을 먼저 전부 깔고 이름표를 그 위에 올립니다. 순서를 섞으면 나중에 그려진 점이
-       먼저 놓인 이름표의 글자를 덮습니다. */
     const dot = glyph(x, y, R, p);
     dot.setAttribute("class", "mark");
     hover(dot, p.tip);
     g.append(dot);
+
+    const name = o.badge ? o.badge(p) : null;
+    if (!name) continue;
+    const lg = hasLogo(p.fam);
+    const tx0 = lg ? 28 : 10;
+    const w = name.length * 6.6 + tx0 + 9, h = 20;
+    /* 이름표는 점 옆에 세웁니다. 점 위에 겹쳐 놓으면 표식을 가리고, 가장자리에서 그림 안으로
+       밀어 넣을 때 이름표 안의 도형이 실제 좌표에서 밀려나 그림이 거짓말을 하게 됩니다.
+       오른쪽에 자리가 없으면 왼쪽으로 펴고, 양쪽 다 안 되면 점만 남깁니다. */
+    const bx = x + R + 5 + w <= iw ? x + R + 5 : x - R - 5 - w;
+    if (bx < 0) continue;
+    const box = { x: bx, y: Math.min(Math.max(y - h / 2, 0), ih - h), w, h };
+    if (!free(box)) continue;
+    placed.push(box);
+
+    const node = el("g", { class: "chip" });
+    node.append(el("rect", { x: box.x, y: box.y, width: w, height: h, rx: 6,
+      fill: "var(--surface-1)", stroke: p.color, "stroke-width": 2 }));
+    if (lg) node.append(logoMark(p.fam, 15, box.x + 9, box.y + 2.5));
+    const tx = el("text", { x: box.x + tx0, y: box.y + 14, "font-size": 11.5, fill: "var(--text-1)" });
+    tx.textContent = name;
+    node.append(tx);
+    hover(node, p.tip);
+    chips.push(node);
   }
   chips.forEach((c) => g.append(c));
   (o.callouts || []).forEach((p) => {   /* 라벨은 선별적으로만 — 모든 점에 숫자를 붙이지 않습니다 */
@@ -183,6 +200,9 @@ export function dotplot(host, o) {
       stroke: r.color, "stroke-width": 2, opacity: .35 }));
     const c = el("circle", { class: "mark", cx: xs.s(r.value), cy: y, r: r.r || 5.5, fill: r.color });
     hover(c, r.tip); g.append(c);
+    /* 마크는 이름 왼쪽 고정 열에 세웁니다 -- 줄마다 들쭉날쭉하면 훑어 내려가며 계열을
+       세는 데 쓸 수 없습니다. 마크가 없는 패밀리는 그 칸이 빕니다. */
+    if (r.mark) { const mk = logoMark(r.mark, 15, -m.l + 4, y - 7.5); if (mk) g.append(mk); }
     const lb = el("text", { x: -12, y: y + 4, "text-anchor": "end", fill: "var(--text-1)", "font-size": 12 });
     lb.textContent = r.label; g.append(lb);
     const vl = el("text", { x: iw + 10, y: y + 4, fill: "var(--text-2)", "font-size": 11.5 });
@@ -212,17 +232,6 @@ export function bars(host, o) {
     hover(b, r.tip); g.append(b);
     const lb = el("text", { x: -12, y: y + bh / 2 + 4, "text-anchor": "end", fill: "var(--text-1)", "font-size": 12.5 });
     lb.textContent = r.label; g.append(lb);
-    if (r.chip) {   /* 막대 안쪽 머리에 패밀리 이름을 둡니다 — 막대는 자리가 넉넉합니다 */
-      const cw = r.chip.length * 6.4 + 14;
-      if (xs.s(r.value) - x0 > cw + 10) {
-        const cg = el("g");
-        cg.append(el("rect", { x: x0 + 6, y: y + 3, width: cw, height: bh - 6, rx: 5,
-          fill: "var(--surface-1)", opacity: .92 }));
-        const ct = el("text", { x: x0 + 6 + cw / 2, y: y + bh / 2 + 4, "text-anchor": "middle",
-          "font-size": 11, fill: "var(--text-1)" });
-        ct.textContent = r.chip; cg.append(ct); g.append(cg);
-      }
-    }
     const vl = el("text", { x: xs.s(r.value) + 8, y: y + bh / 2 + 4, fill: "var(--text-2)", "font-size": 11.5 });
     vl.textContent = r.right; g.append(vl);
   });
