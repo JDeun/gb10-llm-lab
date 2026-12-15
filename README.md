@@ -4,6 +4,8 @@
 
 측정은 GB10에서 자동으로 진행됩니다. 큐에 쌓인 조합을 하나씩 실행하고, 결과를 정리해 저장소에 커밋합니다.
 
+**결과를 그림으로 보기 → [jdeun.github.io/gb10-llm-lab](https://jdeun.github.io/gb10-llm-lab/)**
+
 | 현황 (2026-12-07) | |
 |---|---|
 | 측정 완료 / 실패 | 85 / 20 |
@@ -16,6 +18,7 @@
 
 | 무엇을 알고 싶은가 | 문서 |
 |---|---|
+| **그림으로 훑어보기** | [결과 사이트](https://jdeun.github.io/gb10-llm-lab/) — [리그](https://jdeun.github.io/gb10-llm-lab/league.html) · [측정 방법](https://jdeun.github.io/gb10-llm-lab/method.html) |
 | **용도별 추천 조합** (파레토 최적) | [`results/RECOMMENDATION.md`](results/RECOMMENDATION.md) |
 | 전체 측정 결과 표 | [`results/SUMMARY.md`](results/SUMMARY.md) |
 | **모델별 라이선스와 출처 URL** | [`docs/licenses.md`](docs/licenses.md) |
@@ -64,8 +67,8 @@ cd docs && python3 -m http.server 8777       # http://localhost:8777
 스스로 하지 않고 생성된 JSON 만 읽습니다 — 자바스크립트에서 다시 계산하면 표와 사이트가
 서로 다른 숫자를 내놓게 되고, 그러면 어느 쪽이 맞는지 알 방법이 없습니다.
 
-GitHub Pages 는 아직 켜져 있지 않습니다. 켜려면 저장소 설정에서 `main` 브랜치의
-`/docs` 를 지정하면 됩니다.
+공개 주소는 <https://jdeun.github.io/gb10-llm-lab/> 이고, `main` 의 `/docs` 에서 서빙합니다.
+main 에 병합된 내용만 사이트에 반영됩니다.
 
 ## 공개 저장소 규칙
 
