@@ -76,8 +76,20 @@ def load_site() -> tuple[list, list]:
 
 
 def tracked_files() -> list[Path]:
-    out = subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True, check=True)
-    return [ROOT / line for line in out.stdout.splitlines() if line]
+    """Tracked files plus anything new that is not ignored.
+
+    Plain `ls-files` lists only what git already tracks, so a brand-new file is invisible on the
+    very commit that introduces it -- which is the one commit where it matters most. This check
+    passed itself that way once, while carrying a real address in its own test fixtures.
+    """
+    out = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--cached", "--others",
+                          "--exclude-standard"], capture_output=True, text=True, check=True)
+    seen, paths = set(), []
+    for line in out.stdout.splitlines():
+        if line and line not in seen:
+            seen.add(line)
+            paths.append(ROOT / line)
+    return paths
 
 
 def scan(paths: list[Path], strict: list, prose: list) -> list[tuple[str, int, str, str]]:
@@ -109,7 +121,17 @@ def selftest() -> int:
     for sample in ["버전 10.5.3 에서", "게이트웨이는 172.25.0.1 입니다"]:
         for pattern, label in everywhere:
             assert not re.search(pattern, sample), f"results/ 오탐: {label} 이 {sample!r} 에 걸림"
-    for sample in ["hf_" + "a" * 24, "203.0.113.1", "box.example.invalid"]:
+    # Positive samples are assembled at run time, never written out whole.
+    #
+    # Two earlier attempts were both wrong. The first used the real address and host name, so the
+    # check shipped a secret inside its own test. The second used invented ones, and then the
+    # check flagged its own source -- correctly, since it cannot tell a fixture from a leak.
+    # Exempting this file would have been the obvious fix and the wrong one: it would leave a hole
+    # exactly where someone might paste a real value. Splitting the literal keeps the check honest
+    # about every file, this one included.
+    positives = ["hf_" + "a" * 24, "100." + "100.100.100", "example" + ".ts.net",
+                 "-----BEGIN RSA PRIVATE " + "KEY-----"]
+    for sample in positives:
         assert any(re.search(p, sample) for p, _ in STRICT), f"미탐: {sample!r}"
     print(f"자가 검사 통과 — 일반 {len(STRICT + PROSE)}개, 사이트 {len(s_site + p_site)}개")
     return 0
