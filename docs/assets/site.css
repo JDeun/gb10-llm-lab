@@ -111,3 +111,11 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .lic.blocked { color: var(--critical); } .lic.unknown { color: var(--text-2); }
 footer { border-top: 1px solid var(--border); margin-top: 56px; padding-top: 18px;
          font-size: 13px; color: var(--text-2); }
+.chip rect { transition: none; }
+.chip:hover rect { stroke-width: 3; }
+.chip text { pointer-events: none; }
+.filters { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 14px; }
+.filters button { font:inherit; font-size:12.5px; padding:4px 11px; border-radius:99px; cursor:pointer;
+  background:var(--surface-1); border:1px solid var(--border); color:var(--text-2); }
+.filters button[aria-pressed="true"] { color:var(--text-1); border-color:var(--text-2); font-weight:600; }
+.filters button:hover { color:var(--text-1); }

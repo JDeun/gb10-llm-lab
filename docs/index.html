@@ -30,8 +30,15 @@ LLM 심판 한 종류이고, 판정 수도 비교가 안 되게 적습니다. �
   거기에 아무도 없다는 것이 이 그림의 요점입니다. <strong>색은 라이선스 상태</strong>입니다 —
   품질이 높아도 납품에 못 쓰는 조합이 있어서, 고를 때 가장 먼저 걸러야 할 축입니다.</p>
   <div class="legend" id="lic-legend"></div>
+  <div class="filters" id="fam-filter"></div>
   <figure><div id="c-tradeoff"></div>
-  <figcaption>점 하나가 모델 × 엔진 × 설정 묶음 하나입니다. 점 위에 올리면 세부가 나옵니다.</figcaption></figure>
+  <figcaption>자리가 있는 곳에는 모델 이름표를, 빽빽한 곳에는 점을 그립니다 — 전부에 이름표를
+  달면 서로 겹쳐 아무것도 읽히지 않습니다. <strong>위에서 패밀리를 고르면</strong> 그 모델만 남아
+  이름표가 다 펴집니다. 점이든 이름표든 올리면 세부가 나옵니다.</figcaption></figure>
+  <p><strong>바닥에 붙은 0% 세 점은 같은 파일입니다</strong> — Bonsai2-27B 의 ternary q2_0
+  양자화가 서로 다른 엔진 셋에서 모두 모든 과제 0점을 냈습니다. 엔진이 셋 다 틀렸다기보다
+  그 양자화가 쓸 수 없는 상태라고 보는 쪽이 맞습니다. 속도는 정상으로 나왔기 때문에
+  <strong>속도만 봤다면 멀쩡해 보였을 조합</strong>입니다.</p>
   <div id="t-tradeoff"></div>
 </div>
 
@@ -40,6 +47,7 @@ LLM 심판 한 종류이고, 판정 수도 비교가 안 되게 적습니다. �
   <p>MoE 모델은 전체 가중치를 메모리에 올리지만 토큰마다 일부 전문가만 씁니다. 그래서
   <strong>속도는 활성 파라미터를 따라가고, 메모리는 총 파라미터를 따라갑니다.</strong>
   가로축은 로그 눈금입니다.</p>
+  <div class="filters" id="fam-filter2"></div>
   <figure><div id="c-active"></div>
   <figcaption>점선은 로그 가로축 위의 최소제곱 추세선입니다.</figcaption></figure>
   <div id="corr-note"></div>
@@ -91,21 +99,40 @@ document.getElementById("lic-legend").innerHTML = Object.entries(LIC)
       ? "border-radius:99px;background:none;border:2px solid " + v.c : ""
   }"></span>${v.t}</span>`).join("");
 
+/* 패밀리 필터. 색은 라이선스가 이미 쓰고 있고 검증된 팔레트가 산점도에서 보장하는 색은
+   셋뿐이라, 모델 정체는 색이 아니라 글자로 싣습니다. */
+const fams = [...new Set(models.map((m) => m.family).filter(Boolean))]
+  .sort((a, b) => models.filter((m) => m.family === b).length -
+                  models.filter((m) => m.family === a).length);
+let picked = new Set();
+const pt = (m, x, y, extra) => ({
+  x, y, color: LIC[m.licence].c, shape: LIC[m.licence].s, fam: m.family,
+  /* 납품 불가와 0점짜리는 반드시 이름이 보여야 합니다 -- 전자는 고르면 안 되는 것이고
+     후자는 왜 그런지 들여다볼 값어치가 있는 것입니다. */
+  priority: m.licence === "blocked" || m.quality === 0 ? 2 : picked.has(m.family) ? 1 : 0,
+  tip: `<b>${m.label}</b><i>${extra}<br>라이선스: ${LIC[m.licence].t}</i>`,
+});
+const visible = (m) => picked.size === 0 || picked.has(m.family);
+
 /* 1. 속도 × 품질 */
 const tr = models.filter((m) => m.speed && m.quality !== null);
-scatter(document.getElementById("c-tradeoff"), {
-  points: tr.map((m) => ({ x: m.speed, y: m.quality * 100, color: LIC[m.licence].c,
-    shape: LIC[m.licence].s,
-    tip: `<b>${m.label}</b><i>${fmt(m.speed)} tok/s · 품질 ${(m.quality * 100).toFixed(0)}%<br>
-      ${m.arch || "구조 미상"} · ${m.total_params ? B(m.total_params) : "—"}<br>
-      라이선스: ${LIC[m.licence].t}</i>` })),
-  xLabel: "단일 요청 속도 (tok/s)", yLabel: "품질 정답률 (%)", height: 440,
-  yBounds: { min: 0, max: 100 }, xBounds: { min: 0 }, fmtY: (v) => v.toFixed(0),
-});
+function drawTradeoff() {
+  const rows = tr.filter(visible);
+  scatter(document.getElementById("c-tradeoff"), {
+    points: rows.map((m) => pt(m, m.speed, m.quality * 100,
+      `${fmt(m.speed)} tok/s · 품질 ${(m.quality * 100).toFixed(0)}%<br>${m.arch || "구조 미상"} · ${
+        m.total_params ? B(m.total_params) : "—"}`)),
+    badge: (q) => q.fam, r: 7,
+    xLabel: "단일 요청 속도 (tok/s)", yLabel: "품질 정답률 (%)", height: 440,
+    yBounds: { min: 0, max: 100 }, xBounds: { min: 0 }, fmtY: (v) => v.toFixed(0),
+  });
+}
+drawTradeoff();
 tableView(document.getElementById("t-tradeoff"),
-  [{ k: "조합" }, { k: "속도 tok/s", num: 1 }, { k: "품질 %", num: 1 }, { k: "구조" }, { k: "라이선스" }],
-  tr.sort((a, b) => b.quality - a.quality).map((m) => [m.label, fmt(m.speed), (m.quality * 100).toFixed(0),
-    m.arch || "—", LIC[m.licence].t]));
+  [{ k: "패밀리" }, { k: "조합" }, { k: "속도 tok/s", num: 1 }, { k: "품질 %", num: 1 },
+   { k: "구조" }, { k: "라이선스" }],
+  tr.slice().sort((a, b) => b.quality - a.quality).map((m) => [m.family || "—", m.label,
+    fmt(m.speed), (m.quality * 100).toFixed(0), m.arch || "—", LIC[m.licence].t]));
 
 /* 2. 활성 파라미터 × 속도 */
 const ap = models.filter((m) => m.active_params && m.speed);
@@ -114,16 +141,45 @@ const mx = lx.reduce((a, b) => a + b) / lx.length, my = ly.reduce((a, b) => a + 
 const slope = lx.reduce((s, x, i) => s + (x - mx) * (ly[i] - my), 0) / lx.reduce((s, x) => s + (x - mx) ** 2, 0);
 const at = (x) => my + slope * (Math.log10(x) - mx);
 const xmin = Math.min(...ap.map((m) => m.active_params)), xmax = Math.max(...ap.map((m) => m.active_params));
-scatter(document.getElementById("c-active"), {
-  points: ap.map((m) => ({ x: m.active_params, y: m.speed, color: LIC[m.licence].c,
-    shape: LIC[m.licence].s,
-    tip: `<b>${m.label}</b><i>활성 ${B(m.active_params)} / 총 ${B(m.total_params)}<br>
-      ${fmt(m.speed)} tok/s${m.experts ? ` · 전문가 ${m.experts}` : ""}<br>${m.arch || ""}</i>` })),
-  logX: true, trend: [[xmin, at(xmin)], [xmax, at(xmax)]],
-  xLabel: "토큰당 활성 파라미터 (로그)", yLabel: "속도 (tok/s)", height: 420,
-  yBounds: { min: 0 },
-  fmtX: (v) => B(v),
-});
+function drawActive() {
+  const rows = ap.filter(visible);
+  scatter(document.getElementById("c-active"), {
+    points: rows.map((m) => pt(m, m.active_params, m.speed,
+      `활성 ${B(m.active_params)} / 총 ${B(m.total_params)}<br>${fmt(m.speed)} tok/s${
+        m.experts ? ` · 전문가 ${m.experts}` : ""}<br>${m.arch || ""}`)),
+    badge: (q) => q.fam, r: 7,
+    logX: true, trend: [[xmin, at(xmin)], [xmax, at(xmax)]],
+    xLabel: "토큰당 활성 파라미터 (로그)", yLabel: "속도 (tok/s)", height: 420,
+    yBounds: { min: 0 }, fmtX: (v) => B(v),
+  });
+}
+drawActive();
+
+/* 필터 두 줄은 같은 선택을 공유합니다 — 한쪽에서 Qwen 을 고르고 다른 쪽은 전체인 상태가
+   되면 같은 화면의 두 그림이 서로 다른 모집단을 보여 주게 됩니다. */
+function buildFilter(host) {
+  host.innerHTML = "";
+  const mk = (label, key) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.setAttribute("aria-pressed", key === null ? picked.size === 0 : picked.has(key));
+    b.onclick = () => {
+      if (key === null) picked.clear();
+      else picked.has(key) ? picked.delete(key) : picked.add(key);
+      redraw();
+    };
+    host.append(b);
+  };
+  mk("전체", null);
+  for (const f of fams) mk(`${f} ${models.filter((m) => m.family === f).length}`, f);
+}
+function redraw() {
+  drawTradeoff(); drawActive();
+  buildFilter(document.getElementById("fam-filter"));
+  buildFilter(document.getElementById("fam-filter2"));
+}
+redraw();
 document.getElementById("corr-note").innerHTML = `
   <table><thead><tr><th>예측 변수</th><th class="num">e2e 속도 (n=${ap.length})</th>
   <th class="num">디코드 전용 (n=16)</th></tr></thead><tbody>
@@ -135,9 +191,10 @@ document.getElementById("corr-note").innerHTML = `
   관계를 흐립니다. 그래도 표본이 2.5배 큰 쪽에서 방향과 간격이 그대로 재현됩니다.
   표본이 작으니 시사적이지 확정은 아닙니다.</p>`;
 tableView(document.getElementById("t-active"),
-  [{ k: "조합" }, { k: "활성", num: 1 }, { k: "총", num: 1 }, { k: "속도 tok/s", num: 1 }, { k: "전문가" }],
-  ap.sort((a, b) => b.speed - a.speed).map((m) => [m.label, B(m.active_params), B(m.total_params),
-    fmt(m.speed), m.experts || "—"]));
+  [{ k: "패밀리" }, { k: "조합" }, { k: "활성", num: 1 }, { k: "총", num: 1 },
+   { k: "속도 tok/s", num: 1 }, { k: "전문가" }],
+  ap.slice().sort((a, b) => b.speed - a.speed).map((m) => [m.family || "—", m.label,
+    B(m.active_params), B(m.total_params), fmt(m.speed), m.experts || "—"]));
 
 /* 3. 용도별 파레토 */
 const CASES = [
@@ -149,9 +206,10 @@ document.getElementById("usecases").innerHTML = CASES.map((c) => {
   const rows = models.filter((m) => m[c.x] && m.quality !== null);
   const front = rows.filter((m) => !rows.some((o) => o[c.x] >= m[c.x] && o.quality >= m.quality &&
     (o[c.x] > m[c.x] || o.quality > m.quality))).sort((a, b) => b[c.x] - a[c.x]).slice(0, 5);
-  return `<h3>${c.k}</h3><table><thead><tr><th>조합</th><th class="num">${c.xl}</th>
+  return `<h3>${c.k}</h3><table><thead><tr><th>패밀리</th><th>조합</th><th class="num">${c.xl}</th>
     <th class="num">${c.yl}</th><th>라이선스</th></tr></thead><tbody>${front.map((m) =>
-    `<tr><td>${m.label}</td><td class="num">${fmt(m[c.x], 0)}</td>
+    `<tr><td><strong>${m.family || "—"}</strong></td><td>${m.label}</td>
+     <td class="num">${fmt(m[c.x], 0)}</td>
      <td class="num">${(m.quality * 100).toFixed(0)}%</td>
      <td><span class="lic ${m.licence}">${LIC[m.licence].i} ${LIC[m.licence].t}</span></td></tr>`).join("")}
     </tbody></table>`;

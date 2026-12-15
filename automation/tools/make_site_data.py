@@ -40,6 +40,29 @@ def licence_class(raw: str | None, repo: str) -> str:
     return "free" if raw.lower() in FREE else "conditional"
 
 
+# A chart cannot carry sixteen colours -- the validated palette guarantees three on a scatter --
+# so the family travels as a word, not a hue. Order matters: the first match wins, and the longer
+# names come first so "gpt-oss" is not swallowed by a shorter token.
+FAMILIES = [
+    ("gpt-oss", "GPT-OSS"), ("deepseek", "DeepSeek"), ("nemotron", "Nemotron"),
+    ("hyperclova", "HyperCLOVA"), ("minicpm", "MiniCPM"), ("granite", "Granite"),
+    ("exaone", "EXAONE"), ("mistral", "Mistral"), ("inkling", "Inkling"),
+    ("bonsai", "Bonsai"), ("ornith", "Ornith"), ("kanana", "Kanana"),
+    ("falcon", "Falcon"), ("qwen", "Qwen"), ("gemma", "Gemma"), ("llama", "Llama"),
+    ("solar", "Solar"), ("raon", "Raon"), ("mimo", "MiMo"), ("muse", "Muse"),
+    ("seed", "Seed"), ("midm", "Mi:dm"), ("glm", "GLM"), ("phi", "Phi"),
+    ("ling", "Ling"), ("yi", "Yi"),
+]
+
+
+def family_of(repo: str, label: str) -> str | None:
+    name = (repo.split("/")[-1] if repo else label).lower()
+    for token, pretty in FAMILIES:
+        if token in name:
+            return pretty
+    return None
+
+
 def engine_of(manifest: dict, name: str) -> str | None:
     """Prefer what the bundle recorded; the folder name is a guess that can invent an engine.
 
@@ -74,6 +97,7 @@ def main() -> int:
             "repo": repo,
             "speed": m["single"], "aggregate": m["aggregate"], "quality": m["quality"],
             "quality_sets": m["quality_sets"], "longest": m["longest"],
+            "family": family_of(repo, m["name"]),
             "arch": info.get("arch"), "total_params": info.get("total_params"),
             "active_params": info.get("active_params"),
             "experts": (f"{info['expert_used']}/{info['expert_count']}"
