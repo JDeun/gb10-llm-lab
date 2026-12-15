@@ -138,10 +138,24 @@ def main() -> int:
     }
 
     league = json.loads(LEAGUE.read_text(encoding="utf-8")) if LEAGUE.exists() else {}
+    # 리그 행에도 패밀리를 실어 둔다. 조합 이름만 보고 어느 계열인지 세는 것은 사람 몫이
+    # 아니라 그림 몫이다.
+    #
+    # 묶음 -> 저장소로만 잇는다. 조합 이름에서 읽으면 엔진을 패밀리로 착각한다 --
+    # llamacpp-raon1-mini 는 llama.cpp 로 돌린 Raon 이지 Llama 가 아니다.
+    # 한 묶음에 서로 다른 계열이 섞여 있으면 고르지 않고 비운다.
+    fam_by_bundle: dict[str, set[str | None]] = {}
+    for m in models:
+        fam_by_bundle.setdefault(m["bundle"], set()).add(m["family"])
+    league_models = [
+        dict(m, family=next(iter(fams)) if len(fams := fam_by_bundle.get(m.get("bundle"), set())) == 1
+             else None)
+        for m in league.get("models", [])
+    ]
     payload = {
         "models": models,
         "corr": corr,
-        "league": {"models": league.get("models", []), "cells": league.get("cells", []),
+        "league": {"models": league_models, "cells": league.get("cells", []),
                    "pairs_played": league.get("pairs_played"),
                    "pairs_possible": league.get("pairs_possible")},
         "counts": {
