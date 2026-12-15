@@ -1,0 +1,17 @@
+{
+ "set": "mmlu-pro",
+ "label": "mmlu-pro-subset-zeroshot-first30",
+ "planned_requests": 30,
+ "attempted_requests": 30,
+ "final_text_complete_requests": 23,
+ "truncated_outputs": 7,
+ "transport_failures": 0,
+ "planned_correctness_requests": 30,
+ "correctness_evaluated": 23,
+ "correctness_passed": 21,
+ "accuracy_on_attempted": 0.7,
+ "accuracy_on_completed": 0.913,
+ "completion_tokens_mean": 1923.5,
+ "wall_s": 8926.9,
+ "metrics": {}
+}
