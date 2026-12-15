@@ -8,6 +8,11 @@
   --text-1:    #191919;
   --text-2:    #666666;
   --series-1:  #257de0;
+  /* 계열 색은 셋뿐이고 4번째부터는 중립으로 접는다. 눈대중이 아니라 dataviz 검증
+     스크립트가 낸 숫자다 -- 어두운 바탕에서 4번째 색을 넣는 순간 적록색약 기준
+     대비가 ΔE 4.5 로 무너져(안전선 8) 파랑과 구분되지 않는다. 상태색(good/warning/
+     critical/mid)과도 겹치지 않는 색만 골랐다. 정체는 색이 아니라 마크가 진다. */
+  --fam-1: #257de0; --fam-2: #f47230; --fam-3: #00b894; --fam-0: #8a8a8a;
   --series-2:  #f47230;
   --series-3:  #00b894;
   --good:      #008a17;
@@ -26,6 +31,7 @@
     --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
     --good: #0aac23; --warning: #d28e05; --critical: #eb6263;
     --grid: #2b2b2b; --pos: #338ced; --neg: #e76624; --mid: #6a6a6a;
+    --fam-1: #338ced; --fam-2: #e76624; --fam-3: #00a888; --fam-0: #8a8a8a;
   }
 }
 :root[data-theme="dark"] {
@@ -35,6 +41,7 @@
   --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
   --good: #0aac23; --warning: #d28e05; --critical: #eb6263;
   --grid: #2b2b2b; --pos: #338ced; --neg: #e76624; --mid: #6a6a6a;
+  --fam-1: #338ced; --fam-2: #e76624; --fam-3: #00a888; --fam-0: #8a8a8a;
 }
 
 * { box-sizing: border-box; }
@@ -119,3 +126,23 @@ footer { border-top: 1px solid var(--border); margin-top: 56px; padding-top: 18p
   background:var(--surface-1); border:1px solid var(--border); color:var(--text-2); }
 .filters button[aria-pressed="true"] { color:var(--text-1); border-color:var(--text-2); font-weight:600; }
 .filters button:hover { color:var(--text-1); }
+
+/* 순위표 -- 정확한 비교는 그림이 아니라 표에서 한다. 그림은 지형을 보여 주고
+   표는 값을 준다. 머리글을 누르면 그 열로 정렬한다. */
+.board { width: 100%; border-collapse: collapse; font-size: 13px; }
+.board th, .board td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+.board th { color: var(--text-2); font-weight: 600; white-space: nowrap; }
+.board th[data-k] { cursor: pointer; user-select: none; }
+.board th[data-k]:hover { color: var(--text-1); }
+.board th[aria-sort] { color: var(--text-1); }
+.board td.n, .board th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.board tbody tr:hover { background: var(--surface-0); }
+.board .who { display: flex; align-items: center; gap: 8px; }
+.board .who svg { flex: none; border-radius: 50%; }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11.5px;
+        border: 1px solid currentColor; white-space: nowrap; }
+.pill.free { color: var(--good); } .pill.conditional { color: var(--warning); }
+.pill.blocked { color: var(--critical); } .pill.unknown { color: var(--text-2); }
+.boardwrap { max-height: 560px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
+.boardwrap thead th { position: sticky; top: 0; background: var(--surface-1); z-index: 1; }
+.cnt { color: var(--text-2); font-size: 12.5px; margin: 6px 0 10px; }

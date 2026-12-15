@@ -58,6 +58,13 @@ themeBtn.onclick = () => apply(document.documentElement.dataset.theme === "dark"
 
 const d = await (await fetch("data/site.json")).json();
 const L = d.league.models, cells = d.league.cells;
+
+/* 계열 색 규칙은 개요 쪽과 같아야 합니다 -- 같은 계열이 페이지마다 다른 색이면
+   두 그림을 같은 눈으로 읽을 수 없습니다. 둘 다 묶음 수 내림차순 상위 3개입니다. */
+const fams = [...new Set(d.models.map((m) => m.family).filter(Boolean))]
+  .sort((a, b) => d.models.filter((m) => m.family === b).length -
+                  d.models.filter((m) => m.family === a).length);
+const FAMC = (f) => { const i = fams.indexOf(f); return `var(--fam-${i >= 0 && i < 3 ? i + 1 : 0})`; };
 const short = (s) => s.length > 34 ? s.slice(0, 33) + "…" : s;
 
 /* 판정 수를 점 크기로 — 면적이 양에 비례하도록 반지름은 제곱근을 씁니다 */
@@ -69,12 +76,12 @@ document.getElementById("sz-legend").innerHTML = [24, 120, maxJ].map((j) =>
 
 dotplot(document.getElementById("c-league"), {
   rows: L.map((m) => ({
-    label: short(m.label), value: m.strength, r: rOf(m.judgments), mark: m.family,
+    label: short(m.label), value: m.strength, r: rOf(m.judgments), mark: m.family, markColor: FAMC(m.family),
     color: "var(--series-1)",
     right: `${m.judgments}판 · 상대 ${m.opponents}${m.judgments < 100 ? "  ⚠ 표본 적음" : ""}`,
     tip: `<b>${m.label}</b><i>BT 강도 ${m.strength}<br>판정 ${m.judgments}회 · 상대 ${m.opponents}개<br>
       ${m.judgments < 100 ? "⚠ 표본이 적어 순위가 덜 미덥습니다" : "표본이 비교적 두텁습니다"}</i>`,
-  })), xLabel: "Bradley-Terry 강도 (영점 없음)", labelWidth: 262,
+  })), xLabel: "Bradley-Terry 강도 (영점 없음)", labelWidth: 262, rightWidth: 180,
 });
 tableView(document.getElementById("t-league"),
   [{ k: "#" }, { k: "조합" }, { k: "BT 강도", num: 1 }, { k: "판정", num: 1 }, { k: "상대", num: 1 }],

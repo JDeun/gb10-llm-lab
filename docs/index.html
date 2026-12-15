@@ -27,20 +27,33 @@ LLM 심판 한 종류이고, 판정 수도 비교가 안 되게 적습니다. �
 <div class="card">
   <h2>속도와 품질은 바꿔 먹는 관계입니다</h2>
   <p>가로는 단일 요청 처리 속도, 세로는 객관식 품질 과제 정답률입니다. 오른쪽 위가 좋지만,
-  거기에 아무도 없다는 것이 이 그림의 요점입니다. <strong>색은 라이선스 상태</strong>입니다 —
-  품질이 높아도 납품에 못 쓰는 조합이 있어서, 고를 때 가장 먼저 걸러야 할 축입니다.</p>
+  거기에 아무도 없다는 것이 이 그림의 요점입니다. <strong>표식 안쪽은 누가 만들었는지,
+  바깥 고리는 쓸 수 있는지</strong>입니다 — 품질이 높아도 납품에 못 쓰는 조합이 있어서,
+  고를 때 가장 먼저 걸러야 할 축입니다.</p>
+  <p class="cnt">계열을 가르는 것은 <strong>마크이지 색이 아닙니다.</strong> 색은 묶음이 많은
+  세 계열에만 주고 나머지는 중립으로 뒀습니다 — 네 번째 색을 넣는 순간 적록색약 기준
+  대비가 ΔE 4.5 로 떨어져(안전선 8) 파랑과 구분되지 않습니다. 눈대중이 아니라 잰 값입니다.</p>
   <div class="legend" id="lic-legend"></div>
   <div class="filters" id="fam-filter"></div>
   <figure><div id="c-tradeoff"></div>
-  <figcaption>점은 모두 그리고, 자리가 있는 점 옆에만 이름표를 세웁니다 — 전부에 이름표를
-  달면 서로 겹쳐 아무것도 읽히지 않습니다. 이름표 앞의 마크는 <strong>모델을 만든 곳</strong>의
-  것이고, 마크가 없는 패밀리는 이름만 나옵니다. <strong>위에서 패밀리를 고르면</strong> 그 모델만
-  남아 이름표가 다 펴집니다. 점이든 이름표든 올리면 세부가 나옵니다.</figcaption></figure>
+  <figcaption>이름표는 <strong>프런티어</strong>에만 답니다 — 그 속도대에서 더 나은 조합이
+  없는 점들이고, 고를 때 실제로 후보가 되는 것들입니다. 나머지는 올리면 나옵니다.
+  <strong>위에서 계열을 고르면</strong> 그 계열만 남습니다. 정확한 값은 아래 순위표에
+  있습니다.</figcaption></figure>
   <p><strong>바닥에 붙은 0% 세 점은 같은 파일입니다</strong> — Bonsai2-27B 의 ternary q2_0
   양자화가 서로 다른 엔진 셋에서 모두 모든 과제 0점을 냈습니다. 엔진이 셋 다 틀렸다기보다
   그 양자화가 쓸 수 없는 상태라고 보는 쪽이 맞습니다. 속도는 정상으로 나왔기 때문에
   <strong>속도만 봤다면 멀쩡해 보였을 조합</strong>입니다.</p>
   <div id="t-tradeoff"></div>
+</div>
+
+<div class="card">
+  <h2>전체 순위표</h2>
+  <p>그림은 지형을 보여 주고, <strong>정확한 비교는 표에서</strong> 합니다.
+  머리글을 누르면 그 열로 정렬합니다.</p>
+  <div class="filters" id="lic-filter"></div>
+  <p class="cnt"><span id="board-count">—</span> 표시 중 · 머리글을 눌러 정렬</p>
+  <div class="boardwrap"><table class="board" id="board"></table></div>
 </div>
 
 <div class="card">
@@ -69,7 +82,7 @@ LLM 심판 한 종류이고, 판정 수도 비교가 안 되게 적습니다. �
 </div>
 
 <script type="module">
-import { scatter, tableView, fmt } from "./assets/charts.js";
+import { scatter, tableView, markSvg, fmt } from "./assets/charts.js";
 
 const themeBtn = document.getElementById("theme");
 const apply = (t) => { document.documentElement.dataset.theme = t; localStorage.theme = t;
@@ -77,11 +90,13 @@ const apply = (t) => { document.documentElement.dataset.theme = t; localStorage.
 apply(localStorage.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 themeBtn.onclick = () => apply(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 
+/* 라이선스는 표식 바깥 고리입니다. 자유는 고리가 없습니다 -- 50점 중 29개가 자유라,
+   흔한 쪽에 잉크를 쓰면 정작 걸러야 할 조건부/제한이 묻힙니다. */
 const LIC = {
-  free:        { c: "var(--good)",     t: "자유 (Apache/MIT 계열)", i: "●", s: "circle" },
-  conditional: { c: "var(--warning)",  t: "조건부 — 확인 필요",     i: "▲", s: "triangle" },
-  blocked:     { c: "var(--critical)", t: "제한 — 납품 불가",       i: "■", s: "square" },
-  unknown:     { c: "var(--mid)",      t: "미확인",                 i: "○", s: "ring" },
+  free:        { c: "var(--good)",     t: "자유 (Apache/MIT 계열)", s: "자유",   i: "●", ring: null },
+  conditional: { c: "var(--warning)",  t: "조건부 — 확인 필요",     s: "조건부", i: "▲", ring: "var(--warning)" },
+  blocked:     { c: "var(--critical)", t: "제한 — 납품 불가",       s: "제한",   i: "■", ring: "var(--critical)" },
+  unknown:     { c: "var(--mid)",      t: "미확인",                 s: "미확인", i: "○", ring: "var(--mid)", dash: "3 3" },
 };
 const B = (n) => n >= 1e9 ? (n / 1e9).toFixed(1) + "B" : (n / 1e6).toFixed(0) + "M";
 
@@ -95,36 +110,49 @@ document.getElementById("tiles").innerHTML = [
 ].map(([n, k]) => `<div class="tile"><div class="n">${n}</div><div class="k">${k}</div></div>`).join("");
 
 document.getElementById("lic-legend").innerHTML = Object.entries(LIC)
-  .map(([k, v]) => `<span><span class="swatch" style="background:${v.c};${
-    v.s === "circle" ? "border-radius:99px" : v.s === "ring"
-      ? "border-radius:99px;background:none;border:2px solid " + v.c : ""
-  }"></span>${v.t}</span>`).join("");
+  .map(([k, v]) => `<span><span class="swatch" style="border-radius:99px;background:none;border:${
+    v.ring ? "2px" : "1px"} ${v.dash ? "dashed" : "solid"} ${v.ring || "var(--border)"}"></span>${
+    v.t}${v.ring ? "" : " (고리 없음)"}</span>`).join("");
 
-/* 패밀리 필터. 색은 라이선스가 이미 쓰고 있고 검증된 팔레트가 산점도에서 보장하는 색은
-   셋뿐이라, 모델 정체는 색이 아니라 글자로 싣습니다. */
+/* 계열 색은 많은 순으로 셋, 4번째부터는 중립입니다. 색을 더 늘리면 적록색약 기준
+   대비가 안전선 아래로 떨어져 그 독자에게는 구분이 통째로 사라집니다 -- 눈대중이
+   아니라 검증 스크립트로 잰 값입니다. 정체는 마크가 지고 색은 거듭니다. */
 const fams = [...new Set(models.map((m) => m.family).filter(Boolean))]
   .sort((a, b) => models.filter((m) => m.family === b).length -
                   models.filter((m) => m.family === a).length);
+const FAMC = (f) => { const i = fams.indexOf(f); return `var(--fam-${i >= 0 && i < 3 ? i + 1 : 0})`; };
+
 let picked = new Set();
 const pt = (m, x, y, extra) => ({
-  x, y, color: LIC[m.licence].c, shape: LIC[m.licence].s, fam: m.family,
+  x, y, color: FAMC(m.family), fam: m.family, name: m.label,
+  ring: LIC[m.licence].ring, ringDash: LIC[m.licence].dash,
   /* 납품 불가와 0점짜리는 반드시 이름이 보여야 합니다 -- 전자는 고르면 안 되는 것이고
      후자는 왜 그런지 들여다볼 값어치가 있는 것입니다. */
   priority: m.licence === "blocked" || m.quality === 0 ? 2 : picked.has(m.family) ? 1 : 0,
-  tip: `<b>${m.label}</b><i>${extra}<br>라이선스: ${LIC[m.licence].t}</i>`,
+  tip: `<b>${m.label}</b><i>${extra}<br>계열: ${m.family || "미분류"}<br>라이선스: ${LIC[m.licence].t}</i>`,
 });
 const visible = (m) => picked.size === 0 || picked.has(m.family);
 
+/* 이름표를 달 점 고르기: 그 축에서 더 나은 조합이 없는 것들(프런티어).
+   전부에 달면 겹쳐서 아무것도 안 읽히고, 아무 데도 안 달면 그림이 익명이 됩니다. */
+const frontier = (rows, xk, yk, less) => new Set(rows.filter((m) =>
+  !rows.some((o) => o !== m &&
+    (less ? o[xk] <= m[xk] : o[xk] >= m[xk]) && o[yk] >= m[yk] &&
+    ((less ? o[xk] < m[xk] : o[xk] > m[xk]) || o[yk] > m[yk]))).map((m) => m.label));
+const shortName = (s) => { const t = s.replace(/^(quality|sweep|confirm|issue\d+)-/, "");
+  return t.length > 22 ? t.slice(0, 21) + "…" : t; };
+
 /* 1. 속도 × 품질 */
 const tr = models.filter((m) => m.speed && m.quality !== null);
+const trFront = frontier(tr, "speed", "quality", false);
 function drawTradeoff() {
   const rows = tr.filter(visible);
   scatter(document.getElementById("c-tradeoff"), {
     points: rows.map((m) => pt(m, m.speed, m.quality * 100,
       `${fmt(m.speed)} tok/s · 품질 ${(m.quality * 100).toFixed(0)}%<br>${m.arch || "구조 미상"} · ${
         m.total_params ? B(m.total_params) : "—"}`)),
-    badge: (q) => q.fam, r: 7,
-    xLabel: "단일 요청 속도 (tok/s)", yLabel: "품질 정답률 (%)", height: 440,
+    badge: (q) => (trFront.has(q.name) ? shortName(q.name) : null), r: 10,
+    xLabel: "단일 요청 속도 (tok/s)", yLabel: "품질 정답률 (%)", height: 460,
     yBounds: { min: 0, max: 100 }, xBounds: { min: 0 }, fmtY: (v) => v.toFixed(0),
   });
 }
@@ -142,13 +170,14 @@ const mx = lx.reduce((a, b) => a + b) / lx.length, my = ly.reduce((a, b) => a + 
 const slope = lx.reduce((s, x, i) => s + (x - mx) * (ly[i] - my), 0) / lx.reduce((s, x) => s + (x - mx) ** 2, 0);
 const at = (x) => my + slope * (Math.log10(x) - mx);
 const xmin = Math.min(...ap.map((m) => m.active_params)), xmax = Math.max(...ap.map((m) => m.active_params));
+const apFront = frontier(ap, "active_params", "speed", true);
 function drawActive() {
   const rows = ap.filter(visible);
   scatter(document.getElementById("c-active"), {
     points: rows.map((m) => pt(m, m.active_params, m.speed,
       `활성 ${B(m.active_params)} / 총 ${B(m.total_params)}<br>${fmt(m.speed)} tok/s${
         m.experts ? ` · 전문가 ${m.experts}` : ""}<br>${m.arch || ""}`)),
-    badge: (q) => q.fam, r: 7,
+    badge: (q) => (apFront.has(q.name) ? shortName(q.name) : null), r: 10,
     logX: true, trend: [[xmin, at(xmin)], [xmax, at(xmax)]],
     xLabel: "토큰당 활성 파라미터 (로그)", yLabel: "속도 (tok/s)", height: 420,
     yBounds: { min: 0 }, fmtX: (v) => B(v),
@@ -163,7 +192,8 @@ function buildFilter(host) {
   const mk = (label, key) => {
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = label;
+    /* 단추가 범례를 겸합니다 -- 그림에서 쓰는 표식을 그대로 달아야 둘이 이어집니다. */
+    b.innerHTML = (key ? markSvg(key, FAMC(key), 15) + " " : "") + label;
     b.setAttribute("aria-pressed", key === null ? picked.size === 0 : picked.has(key));
     b.onclick = () => {
       if (key === null) picked.clear();
@@ -176,11 +206,10 @@ function buildFilter(host) {
   for (const f of fams) mk(`${f} ${models.filter((m) => m.family === f).length}`, f);
 }
 function redraw() {
-  drawTradeoff(); drawActive();
+  drawTradeoff(); drawActive(); drawBoard();
   buildFilter(document.getElementById("fam-filter"));
   buildFilter(document.getElementById("fam-filter2"));
 }
-redraw();
 document.getElementById("corr-note").innerHTML = `
   <table><thead><tr><th>예측 변수</th><th class="num">e2e 속도 (n=${ap.length})</th>
   <th class="num">디코드 전용 (n=16)</th></tr></thead><tbody>
@@ -196,6 +225,81 @@ tableView(document.getElementById("t-active"),
    { k: "속도 tok/s", num: 1 }, { k: "전문가" }],
   ap.slice().sort((a, b) => b.speed - a.speed).map((m) => [m.family || "—", m.label,
     B(m.active_params), B(m.total_params), fmt(m.speed), m.experts || "—"]));
+
+/* 전체 순위표. 그림은 지형을, 표는 값을 줍니다 -- 둘 다 있어야 "대충 저기쯤" 에서
+   "이 조합" 으로 넘어갑니다. 같은 마크를 써서 그림과 표가 서로 이어집니다. */
+const COLS = [
+  { k: "rank",     t: "#",          n: 1 },
+  { k: "label",    t: "조합" },
+  { k: "family",   t: "계열" },
+  { k: "speed",    t: "속도 tok/s", n: 1 },
+  { k: "quality",  t: "품질 %",     n: 1 },
+  { k: "aggregate",t: "동시 tok/s", n: 1 },
+  { k: "longest",  t: "최장 토큰",  n: 1 },
+  { k: "licence",  t: "라이선스" },
+];
+let sortK = "quality", sortDesc = true, licPick = new Set();
+const cell = (m, k) => {
+  if (k === "label") return `<div class="who">${markSvg(m.family, FAMC(m.family), 18)}<span>${m.label}</span></div>`;
+  if (k === "family") return m.family || "—";
+  if (k === "quality") return m.quality === null ? "—" : (m.quality * 100).toFixed(0);
+  if (k === "licence") return `<span class="pill ${m.licence}" title="${LIC[m.licence].t}">${LIC[m.licence].i} ${LIC[m.licence].s}</span>`;
+  const v = m[k];
+  return v === null || v === undefined ? "—" : fmt(v, 0);
+};
+function drawBoard() {
+  const rows = models
+    .filter((m) => (licPick.size === 0 || licPick.has(m.licence)) && visible(m))
+    .sort((a, b) => {
+      const av = a[sortK], bv = b[sortK];
+      /* 값이 없는 줄은 어느 방향으로 정렬하든 늘 아래로 보냅니다 -- 빈 칸이 1등으로
+         올라오면 표가 거짓말을 합니다. */
+      if (av === null || av === undefined) return 1;
+      if (bv === null || bv === undefined) return -1;
+      const c = typeof av === "string" ? av.localeCompare(bv) : av - bv;
+      return sortDesc ? -c : c;
+    });
+  document.getElementById("board").innerHTML =
+    `<thead><tr>${COLS.map((c) => c.k === "rank"
+      ? `<th class="n">#</th>`
+      : `<th data-k="${c.k}" class="${c.n ? "n" : ""}"${
+          sortK === c.k ? ` aria-sort="${sortDesc ? "descending" : "ascending"}"` : ""
+        }>${c.t}${sortK === c.k ? (sortDesc ? " ↓" : " ↑") : ""}</th>`).join("")}</tr></thead>`
+    + `<tbody>${rows.map((m, i) => `<tr>${COLS.map((c) => c.k === "rank"
+      ? `<td class="n">${i + 1}</td>`
+      : `<td class="${c.n ? "n" : ""}">${cell(m, c.k)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  document.querySelectorAll("#board th[data-k]").forEach((th) => {
+    th.onclick = () => {
+      const k = th.dataset.k;
+      if (sortK === k) sortDesc = !sortDesc; else { sortK = k; sortDesc = k !== "label" && k !== "family"; }
+      drawBoard();
+    };
+  });
+  document.getElementById("board-count").textContent = `${rows.length}개`;
+}
+function buildLicFilter() {
+  const host = document.getElementById("lic-filter");
+  host.innerHTML = "";
+  const mk = (label, key) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = label;
+    b.setAttribute("aria-pressed", key === null ? licPick.size === 0 : licPick.has(key));
+    b.onclick = () => {
+      if (key === null) licPick.clear();
+      else licPick.has(key) ? licPick.delete(key) : licPick.add(key);
+      buildLicFilter(); drawBoard();
+    };
+    host.append(b);
+  };
+  mk("전체", null);
+  for (const [k, v] of Object.entries(LIC))
+    mk(`${v.i} ${v.t} ${models.filter((m) => m.licence === k).length}`, k);
+}
+buildLicFilter();
+/* 처음 그리기는 여기서 -- redraw 가 표까지 그리는데, 표가 쓰는 값들이 이 아래에서
+   초기화되므로 위에서 부르면 아직 없는 것을 읽습니다. */
+redraw();
 
 /* 3. 용도별 파레토 */
 const CASES = [
