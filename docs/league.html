@@ -62,9 +62,9 @@ const short = (s) => s.length > 34 ? s.slice(0, 33) + "…" : s;
 
 /* 판정 수를 점 크기로 — 면적이 양에 비례하도록 반지름은 제곱근을 씁니다 */
 const maxJ = Math.max(...L.map((m) => m.judgments));
-const rOf = (j) => 4 + 6 * Math.sqrt(j / maxJ);
+const rOf = (j) => 5.5 + 8 * Math.sqrt(j / maxJ);
 document.getElementById("sz-legend").innerHTML = [24, 120, maxJ].map((j) =>
-  `<span><svg width="26" height="26" style="width:26px"><circle cx="13" cy="13" r="${rOf(j)}"
+  `<span><svg width="32" height="32" style="width:32px"><circle cx="16" cy="16" r="${rOf(j)}"
    fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"/></svg>판정 ${j}</span>`).join("");
 
 dotplot(document.getElementById("c-league"), {

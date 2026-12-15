@@ -101,19 +101,59 @@ export function scatter(host, o) {
       stroke: "var(--text-2)", "stroke-width": 2, "stroke-dasharray": "5 4", opacity: .55,
       "clip-path": `url(#${cid})` }));
   }
-  o.points.forEach((p) => {
-    const x = xs.s(p.x), y = ys.s(p.y), r = 5.5;
-    let n;
-    /* 상태를 색으로만 구분하지 않습니다 — 색각 이상이나 흑백 인쇄에서도 모양이 남습니다 */
-    if (p.shape === "triangle") n = el("path", { class: "mark", fill: p.color,
+  /* 이름표를 먼저, 자리가 없으면 점으로.
+     점 47개가 전부 똑같이 생기면 어느 모델인지 올려 봐야 알 수 있습니다. 그렇다고 전부에
+     이름표를 달면 빽빽한 구간에서 서로 겹쳐 아무것도 읽히지 않습니다. 그래서 자리가 있는
+     곳에만 이름표를 두고 나머지는 점으로 남깁니다 -- 빽빽한 구간은 필터로 걸러 보면 됩니다. */
+  const glyph = (x, y, r, p) => {
+    if (p.shape === "triangle") return el("path", { fill: p.color,
       d: `M${x} ${y - r - 1}L${x + r + 1} ${y + r}L${x - r - 1} ${y + r}Z` });
-    else if (p.shape === "square") n = el("rect", { class: "mark", fill: p.color,
+    if (p.shape === "square") return el("rect", { fill: p.color,
       x: x - r, y: y - r, width: r * 2, height: r * 2, rx: 1.5 });
-    else if (p.shape === "ring") n = el("circle", { class: "mark", cx: x, cy: y, r: r - 1,
+    if (p.shape === "ring") return el("circle", { cx: x, cy: y, r: r - 1,
       fill: "none", stroke: p.color, "stroke-width": 2.5 });
-    else n = el("circle", { class: "mark", cx: x, cy: y, r, fill: p.color });
-    hover(n, p.tip); g.append(n);
-  });
+    return el("circle", { cx: x, cy: y, r, fill: p.color });
+  };
+  const R = o.r || 7;
+  const placed = [];
+  const free = (b) => !placed.some((q) => b.x < q.x + q.w + 3 && b.x + b.w + 3 > q.x &&
+                                          b.y < q.y + q.h + 3 && b.y + b.h + 3 > q.y);
+  const ordered = o.points.map((p, i) => ({ p, i }))
+    .sort((a, b) => (b.p.priority || 0) - (a.p.priority || 0) || b.p.y - a.p.y);
+  const chips = [];
+  for (const { p } of ordered) {
+    const x = xs.s(p.x), y = ys.s(p.y);
+    const name = o.badge ? o.badge(p) : null;
+    if (name) {
+      /* 이름표는 점에서 오른쪽으로 펼치고, 그 안의 작은 도형이 정확히 데이터 위치에 옵니다.
+         이름표를 점 가운데에 두면 도형이 실제 좌표에서 20px 넘게 밀려나는데, 그 도형은
+         데이터 점처럼 보이기 때문에 그만큼 그림이 거짓말을 하게 됩니다. */
+      const w = name.length * 6.6 + 26, h = 20;
+      /* 가장자리에서는 밀어 넣습니다. 그림 밖으로 나간다고 이름표를 포기하면 축 끝에 있는
+         점들이 이름을 잃는데, 가장 빠르거나 가장 못한 조합이 거기 있습니다. */
+      const box = { x: Math.min(Math.max(x - 11, 0), iw - w), y: Math.min(Math.max(y - h / 2, 0), ih - h), w, h };
+      if (free(box) && w < iw) {
+        placed.push(box);
+        const node = el("g", { class: "chip" });
+        node.append(el("rect", { x: box.x, y: box.y, width: w, height: h, rx: 6,
+          fill: "var(--surface-1)", stroke: p.color, "stroke-width": 2 }));
+        node.append(glyph(x, y, 4, p));   /* 도형은 언제나 실제 좌표에 */
+        const tx = el("text", { x: box.x + 21, y: box.y + 14, "font-size": 11.5, fill: "var(--text-1)" });
+        tx.textContent = name;
+        node.append(tx);
+        hover(node, p.tip);
+        chips.push(node);
+        continue;
+      }
+    }
+    /* 점을 먼저 전부 깔고 이름표를 그 위에 올립니다. 순서를 섞으면 나중에 그려진 점이
+       먼저 놓인 이름표의 글자를 덮습니다. */
+    const dot = glyph(x, y, R, p);
+    dot.setAttribute("class", "mark");
+    hover(dot, p.tip);
+    g.append(dot);
+  }
+  chips.forEach((c) => g.append(c));
   (o.callouts || []).forEach((p) => {   /* 라벨은 선별적으로만 — 모든 점에 숫자를 붙이지 않습니다 */
     const t = el("text", { x: xs.s(p.x) + 9, y: ys.s(p.y) + 4, fill: "var(--text-1)", "font-size": 11.5 });
     t.textContent = p.name; g.append(t);
@@ -172,6 +212,17 @@ export function bars(host, o) {
     hover(b, r.tip); g.append(b);
     const lb = el("text", { x: -12, y: y + bh / 2 + 4, "text-anchor": "end", fill: "var(--text-1)", "font-size": 12.5 });
     lb.textContent = r.label; g.append(lb);
+    if (r.chip) {   /* 막대 안쪽 머리에 패밀리 이름을 둡니다 — 막대는 자리가 넉넉합니다 */
+      const cw = r.chip.length * 6.4 + 14;
+      if (xs.s(r.value) - x0 > cw + 10) {
+        const cg = el("g");
+        cg.append(el("rect", { x: x0 + 6, y: y + 3, width: cw, height: bh - 6, rx: 5,
+          fill: "var(--surface-1)", opacity: .92 }));
+        const ct = el("text", { x: x0 + 6 + cw / 2, y: y + bh / 2 + 4, "text-anchor": "middle",
+          "font-size": 11, fill: "var(--text-1)" });
+        ct.textContent = r.chip; cg.append(ct); g.append(cg);
+      }
+    }
     const vl = el("text", { x: xs.s(r.value) + 8, y: y + bh / 2 + 4, fill: "var(--text-2)", "font-size": 11.5 });
     vl.textContent = r.right; g.append(vl);
   });
