@@ -50,6 +50,45 @@
 - **크기 말고 활성 파라미터를 보십시오.** 디코드 속도는 총 크기가 아니라 토큰마다 실제로 읽는 가중치에 지배됩니다. 순위상관이 활성 파라미터 -0.82 대 총 크기 -0.42 입니다. MoE 는 속도를 주지 **메모리를 아껴주지 않습니다** — 전문가 전부가 상주합니다. → [`results/ARCHITECTURE.md`](results/ARCHITECTURE.md)
 - **라이선스를 먼저 봐야 합니다.** 품질 1위 모델은 Apache 2.0이 아니고, 후보 중 하나는 상업적 사용이 금지돼 있습니다.
 
+## 결과 페이지
+
+`docs/` 에 정적 사이트가 있습니다 — 개요·리그·측정 방법 세 장이고, 숫자는 전부
+`results/` 에서 생성됩니다. 표보다 그림을 앞에 둔 구성입니다.
+
+```bash
+python3 automation/tools/make_site_data.py   # results/ → docs/data/site.json
+cd docs && python3 -m http.server 8777       # http://localhost:8777
+```
+
+새 측정이 들어오면 생성기를 다시 돌려야 사이트 숫자가 따라옵니다. 사이트는 계산을
+스스로 하지 않고 생성된 JSON 만 읽습니다 — 자바스크립트에서 다시 계산하면 표와 사이트가
+서로 다른 숫자를 내놓게 되고, 그러면 어느 쪽이 맞는지 알 방법이 없습니다.
+
+GitHub Pages 는 아직 켜져 있지 않습니다. 켜려면 저장소 설정에서 `main` 브랜치의
+`/docs` 를 지정하면 됩니다.
+
+## 공개 저장소 규칙
+
+이 저장소는 공개입니다. 커밋 전에 검사를 돌리십시오.
+
+```bash
+python3 automation/tools/check_public_leak.py               # 추적 파일 전체 검사
+python3 automation/tools/check_public_leak.py selftest      # 패턴 자체를 검증
+python3 automation/tools/check_public_leak.py install-hook  # pre-commit 훅으로 건다
+```
+
+**조직 고유 패턴은 이 저장소에 두지 않습니다.** 호스트명·도메인·그룹 경로·사람 식별자·
+문서명 같은 것은 `~/.config/gb10-lab/leak-patterns.txt`(또는 `LAB_LEAK_PATTERNS`)에서
+읽습니다. 찾아야 할 문자열을 품은 검사기를 공개 저장소에 올리면 그 검사기가 곧 유출원이
+되기 때문입니다. 저장소에 남는 것은 형태만 기술하는 일반 패턴(키 모양, 주소 대역)입니다.
+
+새 클론에서는 패턴 파일이 없다고 경고가 뜹니다. 조용히 통과하는 검사는 없는 검사보다
+나쁘기 때문에 일부러 시끄럽게 했습니다.
+
+`results/` 는 모델이 실제로 낸 출력이라 **다른 규칙으로 봅니다** — 명백한 비밀만 찾고,
+모델이 스스로 썼을 수 있는 말은 보지 않습니다. 측정 기록은 증거라 검사를 통과시키려고
+고치지 않습니다.
+
 ## 측정 방식
 
 ### 자동 실행

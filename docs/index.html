@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GB10 LLM 측정 기록</title>
+<meta name="description" content="한 대의 GB10 에서 모델과 추론 엔진 조합을 실제로 돌려 본 속도·품질·구조 기록">
+<link rel="stylesheet" href="assets/site.css">
+</head><body>
+<header class="top"><div class="wrap">
+  <strong>GB10 LLM 측정 기록</strong>
+  <nav><a href="./" aria-current="page">개요</a><a href="league.html">리그</a><a href="method.html">측정 방법</a></nav>
+  <button id="theme" type="button">표시</button>
+</div></header>
+
+<div class="wrap">
+<h1>한 대의 박스에서,<br>모델과 엔진을 실제로 돌려 봤습니다</h1>
+<p>Dell GB10 한 대(통합 메모리 121.6 GiB)에서 오픈 모델과 추론 엔진 조합을 돌리고
+속도·품질·메모리·구조를 같은 조건으로 기록한 것입니다. 목적은 순위를 매기는 것이 아니라
+<strong>어떤 조합이 어떤 역할에 맞는지</strong>를 고르는 것입니다.</p>
+
+<div class="note"><p><strong>LLM Arena 가 아닙니다.</strong> 품질 비교의 판정자는 사람 수만 명이 아니라
+LLM 심판 한 종류이고, 판정 수도 비교가 안 되게 적습니다. 여기서 품질 순위는 <strong>참고용 신호</strong>이지
+공식 벤치마크 점수가 아닙니다. 대신 Arena 에 없는 축이 있습니다 — 같은 하드웨어에서 실제로 잰
+속도와 메모리입니다.</p></div>
+
+<div class="tiles" id="tiles"></div>
+
+<div class="card">
+  <h2>속도와 품질은 바꿔 먹는 관계입니다</h2>
+  <p>가로는 단일 요청 처리 속도, 세로는 객관식 품질 과제 정답률입니다. 오른쪽 위가 좋지만,
+  거기에 아무도 없다는 것이 이 그림의 요점입니다. <strong>색은 라이선스 상태</strong>입니다 —
+  품질이 높아도 납품에 못 쓰는 조합이 있어서, 고를 때 가장 먼저 걸러야 할 축입니다.</p>
+  <div class="legend" id="lic-legend"></div>
+  <figure><div id="c-tradeoff"></div>
+  <figcaption>점 하나가 모델 × 엔진 × 설정 묶음 하나입니다. 점 위에 올리면 세부가 나옵니다.</figcaption></figure>
+  <div id="t-tradeoff"></div>
+</div>
+
+<div class="card">
+  <h2>속도를 정하는 것은 모델 크기가 아니라 활성 파라미터입니다</h2>
+  <p>MoE 모델은 전체 가중치를 메모리에 올리지만 토큰마다 일부 전문가만 씁니다. 그래서
+  <strong>속도는 활성 파라미터를 따라가고, 메모리는 총 파라미터를 따라갑니다.</strong>
+  가로축은 로그 눈금입니다.</p>
+  <figure><div id="c-active"></div>
+  <figcaption>점선은 로그 가로축 위의 최소제곱 추세선입니다.</figcaption></figure>
+  <div id="corr-note"></div>
+  <div id="t-active"></div>
+</div>
+
+<div class="card">
+  <h2>용도별로 고르면</h2>
+  <p>각 용도에서 <strong>파레토 최적</strong>인 조합만 남긴 것입니다 — 두 축 모두에서 더 나은
+  다른 조합이 없는 경우입니다. 라이선스가 막힌 조합은 표시해 두었습니다.</p>
+  <div id="usecases"></div>
+</div>
+
+<footer>
+  측정 기록·스크립트 전부: <a href="https://github.com/JDeun/gb10-llm-lab">github.com/JDeun/gb10-llm-lab</a> ·
+  이 페이지의 숫자는 저장소의 <code>results/</code> 에서 생성됩니다.
+</footer>
+</div>
+
+<script type="module">
+import { scatter, tableView, fmt } from "./assets/charts.js";
+
+const themeBtn = document.getElementById("theme");
+const apply = (t) => { document.documentElement.dataset.theme = t; localStorage.theme = t;
+  themeBtn.textContent = t === "dark" ? "밝게" : "어둡게"; };
+apply(localStorage.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+themeBtn.onclick = () => apply(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+
+const LIC = {
+  free:        { c: "var(--good)",     t: "자유 (Apache/MIT 계열)", i: "●", s: "circle" },
+  conditional: { c: "var(--warning)",  t: "조건부 — 확인 필요",     i: "▲", s: "triangle" },
+  blocked:     { c: "var(--critical)", t: "제한 — 납품 불가",       i: "■", s: "square" },
+  unknown:     { c: "var(--mid)",      t: "미확인",                 i: "○", s: "ring" },
+};
+const B = (n) => n >= 1e9 ? (n / 1e9).toFixed(1) + "B" : (n / 1e6).toFixed(0) + "M";
+
+const d = await (await fetch("data/site.json")).json();
+const models = d.models;
+
+document.getElementById("tiles").innerHTML = [
+  [d.counts.bundles, "측정 묶음"], [d.counts.repos, "모델 저장소"],
+  [d.counts.judgments.toLocaleString(), "쌍대 판정"],
+  [new Set(models.map((m) => m.engine).filter(Boolean)).size, "추론 엔진"],
+].map(([n, k]) => `<div class="tile"><div class="n">${n}</div><div class="k">${k}</div></div>`).join("");
+
+document.getElementById("lic-legend").innerHTML = Object.entries(LIC)
+  .map(([k, v]) => `<span><span class="swatch" style="background:${v.c};${
+    v.s === "circle" ? "border-radius:99px" : v.s === "ring"
+      ? "border-radius:99px;background:none;border:2px solid " + v.c : ""
+  }"></span>${v.t}</span>`).join("");
+
+/* 1. 속도 × 품질 */
+const tr = models.filter((m) => m.speed && m.quality !== null);
+scatter(document.getElementById("c-tradeoff"), {
+  points: tr.map((m) => ({ x: m.speed, y: m.quality * 100, color: LIC[m.licence].c,
+    shape: LIC[m.licence].s,
+    tip: `<b>${m.label}</b><i>${fmt(m.speed)} tok/s · 품질 ${(m.quality * 100).toFixed(0)}%<br>
+      ${m.arch || "구조 미상"} · ${m.total_params ? B(m.total_params) : "—"}<br>
+      라이선스: ${LIC[m.licence].t}</i>` })),
+  xLabel: "단일 요청 속도 (tok/s)", yLabel: "품질 정답률 (%)", height: 440,
+  yBounds: { min: 0, max: 100 }, xBounds: { min: 0 }, fmtY: (v) => v.toFixed(0),
+});
+tableView(document.getElementById("t-tradeoff"),
+  [{ k: "조합" }, { k: "속도 tok/s", num: 1 }, { k: "품질 %", num: 1 }, { k: "구조" }, { k: "라이선스" }],
+  tr.sort((a, b) => b.quality - a.quality).map((m) => [m.label, fmt(m.speed), (m.quality * 100).toFixed(0),
+    m.arch || "—", LIC[m.licence].t]));
+
+/* 2. 활성 파라미터 × 속도 */
+const ap = models.filter((m) => m.active_params && m.speed);
+const lx = ap.map((m) => Math.log10(m.active_params)), ly = ap.map((m) => m.speed);
+const mx = lx.reduce((a, b) => a + b) / lx.length, my = ly.reduce((a, b) => a + b) / ly.length;
+const slope = lx.reduce((s, x, i) => s + (x - mx) * (ly[i] - my), 0) / lx.reduce((s, x) => s + (x - mx) ** 2, 0);
+const at = (x) => my + slope * (Math.log10(x) - mx);
+const xmin = Math.min(...ap.map((m) => m.active_params)), xmax = Math.max(...ap.map((m) => m.active_params));
+scatter(document.getElementById("c-active"), {
+  points: ap.map((m) => ({ x: m.active_params, y: m.speed, color: LIC[m.licence].c,
+    shape: LIC[m.licence].s,
+    tip: `<b>${m.label}</b><i>활성 ${B(m.active_params)} / 총 ${B(m.total_params)}<br>
+      ${fmt(m.speed)} tok/s${m.experts ? ` · 전문가 ${m.experts}` : ""}<br>${m.arch || ""}</i>` })),
+  logX: true, trend: [[xmin, at(xmin)], [xmax, at(xmax)]],
+  xLabel: "토큰당 활성 파라미터 (로그)", yLabel: "속도 (tok/s)", height: 420,
+  yBounds: { min: 0 },
+  fmtX: (v) => B(v),
+});
+document.getElementById("corr-note").innerHTML = `
+  <table><thead><tr><th>예측 변수</th><th class="num">e2e 속도 (n=${ap.length})</th>
+  <th class="num">디코드 전용 (n=16)</th></tr></thead><tbody>
+  <tr><td>총 파라미터</td><td class="num">${d.corr.total_vs_speed}</td><td class="num">−0.42</td></tr>
+  <tr><td><strong>활성 파라미터</strong></td><td class="num"><strong>${d.corr.active_vs_speed}</strong></td>
+  <td class="num"><strong>−0.82</strong></td></tr></tbody></table>
+  <p style="margin-top:10px">Spearman 순위상관입니다. 두 지표에서 값이 다른 것은
+  <strong>e2e 속도가 프리필을 포함</strong>하기 때문입니다 — 프리필은 활성이 아니라 총 가중치를 따라가서
+  관계를 흐립니다. 그래도 표본이 2.5배 큰 쪽에서 방향과 간격이 그대로 재현됩니다.
+  표본이 작으니 시사적이지 확정은 아닙니다.</p>`;
+tableView(document.getElementById("t-active"),
+  [{ k: "조합" }, { k: "활성", num: 1 }, { k: "총", num: 1 }, { k: "속도 tok/s", num: 1 }, { k: "전문가" }],
+  ap.sort((a, b) => b.speed - a.speed).map((m) => [m.label, B(m.active_params), B(m.total_params),
+    fmt(m.speed), m.experts || "—"]));
+
+/* 3. 용도별 파레토 */
+const CASES = [
+  { k: "대화 응답 속도", x: "speed", y: "quality", xl: "tok/s", yl: "품질" },
+  { k: "동시 처리량",     x: "aggregate", y: "quality", xl: "tok/s(합계)", yl: "품질" },
+  { k: "긴 입력",         x: "longest", y: "quality", xl: "토큰", yl: "품질" },
+];
+document.getElementById("usecases").innerHTML = CASES.map((c) => {
+  const rows = models.filter((m) => m[c.x] && m.quality !== null);
+  const front = rows.filter((m) => !rows.some((o) => o[c.x] >= m[c.x] && o.quality >= m.quality &&
+    (o[c.x] > m[c.x] || o.quality > m.quality))).sort((a, b) => b[c.x] - a[c.x]).slice(0, 5);
+  return `<h3>${c.k}</h3><table><thead><tr><th>조합</th><th class="num">${c.xl}</th>
+    <th class="num">${c.yl}</th><th>라이선스</th></tr></thead><tbody>${front.map((m) =>
+    `<tr><td>${m.label}</td><td class="num">${fmt(m[c.x], 0)}</td>
+     <td class="num">${(m.quality * 100).toFixed(0)}%</td>
+     <td><span class="lic ${m.licence}">${LIC[m.licence].i} ${LIC[m.licence].t}</span></td></tr>`).join("")}
+    </tbody></table>`;
+}).join("");
+</script>
+</body></html>
