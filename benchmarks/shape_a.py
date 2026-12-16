@@ -45,6 +45,7 @@ import statistics
 import sys
 import threading
 import time
+import urllib.parse
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -246,7 +247,9 @@ def main(argv=None) -> int:
     args = parse_args(argv)
     out = Path(args.output_dir)
     out.mkdir(parents=True)  # 기존 디렉터리는 거부한다 — 섞인 결과는 둘 다 못 쓴다
-    args.url = args.base_url.rstrip("/") + "/chat/completions"
+    # bench.py 와 같은 규칙: /v1 로 끝나면 그대로, 아니면 /v1 을 붙인다 (호출자가 둘 다 쓴다)
+    path = urllib.parse.urlsplit(args.base_url).path.rstrip("/")
+    args.url = args.base_url.rstrip("/") + ("/chat/completions" if path.endswith("/v1") else "/v1/chat/completions")
     args.secret = os.environ.get(args.api_key_env, "") if args.api_key_env else ""
     extra = json.loads(Path(args.extra_body).read_text(encoding="utf-8")) if args.extra_body else {}
     if not args.keep_eos:
