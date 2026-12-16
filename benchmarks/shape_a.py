@@ -24,13 +24,17 @@ So this tool measures the other shape, on purpose, with the units that shape is 
   measured.
 * **Both token accountings, side by side.** Total (input+output) tokens/s and output-only
   tokens/s, plus calls/hour. A throughput number is meaningless without saying which it is.
+* **Steady state separated from the whole run.** A closed loop ramps up and drains; both stretches
+  run below saturation. The summary reports the whole-run average *and* the rate over the stretch
+  where every session was busy, because the ramp's weight grows with latency -- which is precisely
+  where session counts are compared.
 
 The request path itself -- SSE handling, TTFT, usage extraction, redaction -- is `bench.py`'s,
 imported rather than rewritten, so both shapes are measured by the same client code.
 
 Usage:
     shape_a.py --base-url http://127.0.0.1:8000/v1 --model <alias> --output-dir runs/shape-a
-               [--sessions 8,16,32,64] [--window-s 120] [--input-tokens 6479]
+               [--sessions 8,16,32,64] [--window-s 600] [--input-tokens 6479]
 """
 from __future__ import annotations
 
@@ -177,6 +181,49 @@ def percentile(values, q):
     return round(ordered[low] + (ordered[min(low + 1, len(ordered) - 1)] - ordered[low]) * (pos - low), 4)
 
 
+def steady_state(ok: list[dict], sessions: int) -> dict:
+    """Throughput over the stretch where **every** session was busy.
+
+    A closed loop ramps up and drains: at the start the sessions are still issuing their first
+    request, and after the window closes the last requests finish one by one with fewer and fewer
+    in flight. Both stretches run below saturation, and a whole-run average that includes them
+    reports the box as slower than it is -- the more so the longer each call takes, which is
+    exactly where the comparison between session counts happens. Counting the ramp as if it were
+    steady state is how a benchmark quietly measures its own window length.
+
+    A worker is busy from its first start to its last end without gaps, so the interval where all
+    of them overlap is `[max(first start), min(last end)]`. Calls that *finish* inside it are
+    counted against its duration.
+    """
+    by_slot: dict[int, list[dict]] = {}
+    for record in ok:
+        by_slot.setdefault(record["session_slot"], []).append(record)
+    if len(by_slot) < sessions:
+        return {"steady_state": None, "steady_state_note": "a session completed no call"}
+    start = max(min(r["start_mono_s"] for r in rs) for rs in by_slot.values())
+    end = min(max(r["end_mono_s"] for r in rs) for rs in by_slot.values())
+    inside = [r for r in ok if start < r["end_mono_s"] <= end]
+    rounds = min(len(rs) for rs in by_slot.values())
+    # 세션당 1 회전이면 그 한 번이 곧 ramp-up 이자 drain 이다 — 안쪽이 없다.
+    if end <= start or rounds < 2:
+        return {"steady_state": None, "rounds_per_session_min": rounds,
+                "steady_state_note": "세션당 회전이 모자라 정상 상태 구간이 없다 — --window-s 를 늘릴 것"}
+    span = round(end - start, 3)
+    produced = sum(r["completion_tokens"] for r in inside if r.get("completion_tokens"))
+    prompted = sum(p for p in (prompt_tokens(r) for r in inside) if p)
+    return {
+        "steady_state": {
+            "window_s": span,
+            "calls": len(inside),
+            "calls_per_hour": round(len(inside) / span * 3600, 1),
+            "total_tokens_per_s": round((prompted + produced) / span, 2),
+            "output_tokens_per_s": round(produced / span, 2),
+        },
+        "rounds_per_session_min": rounds,
+        "steady_state_note": "모든 세션이 쉬지 않고 물고 있던 구간만 집계 (ramp-up·drain 제외)",
+    }
+
+
 def summarize(records: list[dict], sessions: int, window: dict) -> dict:
     ok = [r for r in records if not r.get("error")]
     errors = [r for r in records if r.get("error")]
@@ -209,6 +256,7 @@ def summarize(records: list[dict], sessions: int, window: dict) -> dict:
         "latency_s_p50": percentile(latency, 0.5), "latency_s_p95": percentile(latency, 0.95),
         "answers_cut_at_max_tokens": truncated,
         "token_accounting": "total = prompt + completion, as reported by the server's usage field",
+        **steady_state(ok, sessions),
     }
 
 
@@ -227,7 +275,8 @@ def parse_args(argv=None):
     p.add_argument("--model", required=True, help="Exact alias already served; this tool loads nothing")
     p.add_argument("--output-dir", required=True, help="New directory; an existing one is refused")
     p.add_argument("--sessions", default="8,16,32,64", help="Comma-separated session counts, run in order")
-    p.add_argument("--window-s", type=float, default=120.0, help="Measured seconds per session count")
+    p.add_argument("--window-s", type=float, default=600.0,
+               help="Measured seconds per session count; short windows under-report at high concurrency")
     p.add_argument("--warmup", type=int, default=1, help="Unrecorded requests per session before the window")
     p.add_argument("--input-tokens", type=int, default=6479)
     p.add_argument("--output-tokens", type=int, default=256)
@@ -267,9 +316,12 @@ def main(argv=None) -> int:
         summary = summarize(records, sessions, window)
         write_run(out, sessions, records, summary)
         runs.append(summary)
-        print(json.dumps({k: summary[k] for k in
-                          ("sessions", "calls_completed", "calls_per_hour", "total_tokens_per_s",
-                           "output_tokens_per_s", "ttft_s_p50")}, ensure_ascii=False))
+        steady = summary.get("steady_state") or {}
+        print(json.dumps({"sessions": sessions, "calls": summary["calls_completed"],
+                          "calls_per_hour": summary["calls_per_hour"],
+                          "calls_per_hour_steady": steady.get("calls_per_hour"),
+                          "total_tokens_per_s_steady": steady.get("total_tokens_per_s"),
+                          "ttft_s_p50": summary["ttft_s_p50"]}, ensure_ascii=False))
 
     report = {
         "shape": "long input, short output, closed loop, unique prefix per request",

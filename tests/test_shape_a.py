@@ -164,5 +164,43 @@ class ShapeA(unittest.TestCase):
             self.run_harness()
 
 
+
+class SteadyState(unittest.TestCase):
+    """닫힌 루프는 올라가고 빠진다 — 그 구간을 포함한 평균은 박스를 실제보다 느리게 적는다."""
+
+    @staticmethod
+    def record(slot, start, end, prompt=6479, completion=256):
+        return {"session_slot": slot, "start_mono_s": start, "end_mono_s": end,
+                "elapsed_s": end - start, "ttft_semantic_s": 1.0, "finish_reason": "length",
+                "usage": {"prompt_tokens": prompt}, "completion_tokens": completion}
+
+    def test_window_is_where_every_session_was_busy(self):
+        # 2 세션: 1 번은 0 부터, 2 번은 5 부터 시작해 각각 10 초짜리 호출을 3 번
+        ok = [self.record(1, 0, 10), self.record(1, 10, 20), self.record(1, 20, 30),
+              self.record(2, 5, 15), self.record(2, 15, 25), self.record(2, 25, 35)]
+        steady = shape_a.steady_state(ok, 2)["steady_state"]
+        self.assertEqual(steady["window_s"], 25.0)  # max(첫 시작)=5 → min(마지막 종료)=30
+        self.assertEqual(steady["calls"], 5)        # 5 초에 끝난 것은 없고, 35 초 종료는 밖
+        self.assertAlmostEqual(steady["calls_per_hour"], round(5 / 25 * 3600, 1), places=1)
+
+    def test_drag_from_the_drain_is_excluded(self):
+        """마지막 호출만 길게 끄는 경우, 전체 평균은 내려가지만 정상 상태는 버틴다."""
+        ok = [self.record(1, 0, 10), self.record(1, 10, 20),
+              self.record(2, 0, 10), self.record(2, 10, 120)]
+        summary = shape_a.summarize(ok, 2, {})
+        self.assertLess(summary["calls_per_hour"], summary["steady_state"]["calls_per_hour"])
+
+    def test_too_few_rounds_reports_nothing_rather_than_a_number(self):
+        ok = [self.record(1, 0, 10), self.record(2, 0, 10)]
+        result = shape_a.steady_state(ok, 2)
+        self.assertIsNone(result["steady_state"])
+        self.assertIn("window-s", result["steady_state_note"])
+        self.assertEqual(result["rounds_per_session_min"], 1)
+
+    def test_a_silent_session_is_reported_not_averaged_away(self):
+        ok = [self.record(1, 0, 10), self.record(1, 10, 20)]
+        self.assertIsNone(shape_a.steady_state(ok, 2)["steady_state"])
+
+
 if __name__ == "__main__":
     unittest.main()
