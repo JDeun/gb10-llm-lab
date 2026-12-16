@@ -8,6 +8,7 @@ GB10 한 대가 [실행 큐](../configs/queue.json)를 사람 개입 없이 순�
 |---|---|
 | `tools/lab_runner.py` | 큐 실행기. 항목마다 디스크 확보 → 다운로드 → 서버 시작 → 측정 → 내보내기·로컬 커밋 → 서버 종료 → 파일 삭제 |
 | `tools/lab_suite.py` | 측정 단계 계획·실행, manifest 생성, 결과 내보내기와 자동 README·로컬 커밋 |
+| `tools/export_queue_public.py` | 실행기가 읽는 큐에서 사내 문자열을 치환해 `configs/queue.json`을 만듭니다. 치환 규칙은 저장소 밖 파일에서 읽습니다 |
 | `tools/export_public.py` | 공개용 내보내기: 경로·호스트명·사설 IP 마스킹, 긴 프롬프트를 sha256+앞부분으로 축약, 단계별 요약표(`TABLE.md`) |
 | `tools/make_manifest.py` | 장비 정보(메모리·OS·커널·드라이버·저장장치·여유 공간)와 항목 정보를 합친 manifest |
 | `tools/gen_context_cases.py` | 긴 입력 검색 문제 생성기 (`results/_shared/prompts/ctx-*.jsonl`과 같은 결과) |
@@ -27,6 +28,8 @@ GB10 한 대가 [실행 큐](../configs/queue.json)를 사람 개입 없이 순�
 | `~/llm/host.env` | `TS_IP=<Tailscale IP>` |
 | `~/llm/redact-terms.txt` | 마스킹할 사용자 이름·호스트명 (한 줄에 하나) |
 | `~/llm/vllm.env` | 상시 서빙 API 키 (권한 600) |
+| `~/.config/gb10-lab/leak-patterns.txt` | 공개 반입 금지 문자열 (검사기 `check_public_leak.py`가 읽음) |
+| `~/.config/gb10-lab/leak-redactions.txt` | 공개 스냅샷을 만들 때의 치환 규칙 (`regex<TAB>치환문`) |
 
 ## 측정 프로필
 
@@ -107,9 +110,9 @@ GB10에서 `echo <항목 ID> >> ~/llm/queue-reset.txt`를 실행하면 실행기
 ## 다운로드 예산 (2026-11-16, 회사 네트워크 사용량 제한)
 
 - 첫 4일간 약 3.3 TB를 받아 회사 네트워크 사용량 제한에 걸린 뒤 도입했습니다.
-- **주당 500 GB 단일 예산**(초대형 모델 약 1개 분량, `configs/queue.json`의 `defaults.download_budget.weekly_bytes`). 기록은 GB10의 `~/llm/download-ledger.json`.
-- 실행 가능한 항목 중 **필요한 다운로드가 가장 작은 것부터** 실행합니다. 이미 받은 파일을 쓰는 항목은 0으로 계산되어 먼저 실행되므로, 같은 GGUF를 쓰는 엔진 묶음이 이어서 진행됩니다.
-- 500 GB보다 큰 항목은 그 주에 다른 다운로드가 없을 때만 시작합니다. 받을 수 있는 항목이 없으면 6시간마다 다시 확인합니다.
+- **주당 600 GB 단일 예산**(초대형 모델 약 1개 분량, `configs/queue.json`의 `defaults.download_budget.weekly_bytes`). 2026-12-04에 500 GB에서 올렸습니다 — 500 GB에서는 남은 항목이 하나도 출발하지 못했습니다. 회사 네트워크 사용량 제한보다 높은 값이라 더 올리려면 네트워크 담당과 합의가 필요합니다. 기록은 GB10의 `~/llm/download-ledger.json`.
+- 순서는 **①이미 받아 둔 파일을 쓰는 항목 → ②`priority`(기본 50, 작을수록 먼저) → ③납품 가능한 라이선스 → ④가장 작은 다운로드** 입니다. ①때문에 같은 GGUF를 쓰는 엔진 묶음이 끊기지 않고 이어집니다. ②는 2026-12-08 엔진 전개 백필이 들어오면서 생겼습니다 — 크기만으로는 "일주일치 예산을 먹는 초대형 파일"과 "이미 납품 후보인 19 GB 파일"의 순서를 정할 수 없습니다.
+- 600 GB보다 큰 항목은 그 주에 다른 다운로드가 없을 때만 시작합니다. 받을 수 있는 항목이 없으면 6시간마다 다시 확인합니다.
 - 일부만 받은 파일(예상 크기의 95% 미만)은 받아 둔 것으로 보지 않습니다.
 
 ### 2026-11-16 오후 사건
