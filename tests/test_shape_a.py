@@ -1,0 +1,168 @@
+"""형상 A 하네스를 가짜 서버에 걸어 검증한다.
+
+실제 엔진 없이 확인할 수 있는 것이 이 하네스의 핵심이다. 측정값 자체가 아니라 **측정이
+약속한 형상대로 요청을 보내는가**가 쟁점이기 때문이다.
+
+- 입력 길이를 글자 수로 짐작하지 않고 서버가 돌려준 `usage.prompt_tokens` 로 맞추는가
+- 요청마다 prefix 가 실제로 다른가 (같으면 캐시를 재는 것이 된다)
+- `ignore_eos` 가 실제 요청 본문에 실리는가
+- 세션 N 개가 각각 하나씩만 물고 있는가 (버스트로 던지면 다른 측정이 된다)
+- 워밍업이 집계에서 빠지는가
+"""
+import importlib.util
+import json
+import math
+import tempfile
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("shape_a", ROOT / "benchmarks" / "shape_a.py")
+shape_a = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(shape_a)
+
+CHARS_PER_TOKEN = 3.7  # 가짜 토크나이저: 실제 토크나이저처럼 글자 수에 정비례하지만 비율은 다르다
+
+
+class Fake:
+    """요청 본문·동시성·prefix 를 기록하는 최소 OpenAI 호환 SSE 서버."""
+
+    def __init__(self):
+        self.bodies, self.prefixes = [], []
+        self.lock = threading.Lock()
+        self.in_flight, self.peak_in_flight = 0, 0
+        harness = self
+
+        class Handler(BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def log_message(self, *_args):
+                pass
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                prompt = body["messages"][0]["content"]
+                with harness.lock:
+                    harness.bodies.append(body)
+                    harness.prefixes.append(prompt[:34])
+                    harness.in_flight += 1
+                    harness.peak_in_flight = max(harness.peak_in_flight, harness.in_flight)
+                try:
+                    produced = body["max_tokens"]
+                    usage = {"prompt_tokens": math.ceil(len(prompt) / CHARS_PER_TOKEN),
+                             "completion_tokens": produced, "total_tokens": 0}
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/event-stream")
+                    self.send_header("Transfer-Encoding", "chunked")
+                    self.end_headers()
+                    for _ in range(min(produced, 3)):
+                        self.write_event({"choices": [{"delta": {"content": "x"}, "finish_reason": None}]})
+                    self.write_event({"choices": [{"delta": {}, "finish_reason": "length"}], "usage": usage})
+                    self.write_chunk(b"data: [DONE]\n\n")
+                    self.write_chunk(b"")
+                finally:
+                    with harness.lock:
+                        harness.in_flight -= 1
+
+            def write_event(self, payload):
+                self.write_chunk(("data: " + json.dumps(payload) + "\n\n").encode())
+
+            def write_chunk(self, data):
+                self.wfile.write(b"%x\r\n%s\r\n" % (len(data), data))
+                self.wfile.flush()
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+
+    @property
+    def base_url(self):
+        return f"http://127.0.0.1:{self.server.server_address[1]}/v1"
+
+    def close(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+    def measured(self):
+        """보정 탐침을 뺀 실제 측정 요청."""
+        return [b for b in self.bodies if b["max_tokens"] > 1]
+
+
+class ShapeA(unittest.TestCase):
+    def setUp(self):
+        self.fake = Fake()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.out = Path(self.tmp.name) / "run"
+
+    def tearDown(self):
+        self.fake.close()
+        self.tmp.cleanup()
+
+    def run_harness(self, *extra):
+        argv = ["--base-url", self.fake.base_url, "--model", "fake", "--output-dir", str(self.out),
+                "--sessions", "2", "--window-s", "0.6", "--warmup", "1", "--input-tokens", "500",
+                "--output-tokens", "8", *extra]
+        self.assertEqual(shape_a.main(argv), 0)
+        return json.loads((self.out / "shape-a-summary.json").read_text(encoding="utf-8"))
+
+    def test_input_length_is_calibrated_against_the_server(self):
+        """글자 수로 짐작하지 않는다 — 서버가 센 prompt_tokens 가 목표에 들어와야 한다."""
+        report = self.run_harness()
+        calibration = report["calibration"]
+        self.assertTrue(calibration["within_tolerance"], calibration)
+        self.assertLessEqual(abs(calibration["achieved_prompt_tokens"] - 500), calibration["tolerance_tokens"])
+        self.assertGreaterEqual(len(calibration["probes"]), 1)
+
+    def test_every_request_carries_a_different_prefix(self):
+        self.run_harness()
+        prefixes = self.fake.prefixes
+        self.assertGreater(len(prefixes), 2)
+        self.assertEqual(len(set(prefixes)), len(prefixes))
+
+    def test_ignore_eos_rides_on_every_request_by_default(self):
+        self.run_harness()
+        self.assertTrue(all(b.get("ignore_eos") is True for b in self.fake.bodies))
+
+    def test_keep_eos_removes_it(self):
+        self.run_harness("--keep-eos")
+        self.assertTrue(all("ignore_eos" not in b for b in self.fake.bodies))
+
+    def test_sessions_hold_one_request_each(self):
+        """닫힌 루프다 — 2 세션이면 동시에 2 개를 넘지 않는다."""
+        self.run_harness()
+        self.assertLessEqual(self.fake.peak_in_flight, 2)
+        self.assertGreaterEqual(self.fake.peak_in_flight, 1)
+
+    def test_warmup_is_not_counted(self):
+        report = self.run_harness()
+        run = report["runs"][0]
+        self.assertEqual(run["calls_completed"] + run["calls_failed"] + 2, len(self.fake.measured()))
+
+    def test_both_token_accountings_are_reported_and_differ(self):
+        report = self.run_harness()
+        run = report["runs"][0]
+        self.assertGreater(run["total_tokens_per_s"], run["output_tokens_per_s"])
+        expected = run["prompt_tokens_total"] + run["completion_tokens_total"]
+        self.assertAlmostEqual(run["total_tokens_per_s"], round(expected / run["wall_s"], 2), places=1)
+        self.assertAlmostEqual(run["calls_per_hour"], round(run["calls_completed"] / run["wall_s"] * 3600, 1),
+                               places=1)
+
+    def test_records_land_next_to_the_summary(self):
+        self.run_harness()
+        lines = (self.out / "sessions-2" / "results.jsonl").read_text(encoding="utf-8").splitlines()
+        self.assertTrue(lines)
+        record = json.loads(lines[0])
+        self.assertIn("session_slot", record)
+        self.assertIn("prompt_sha256", record["request"])
+        self.assertNotIn("messages", record["request"])  # 6,479 토큰짜리 프롬프트를 통째로 남기지 않는다
+
+    def test_an_existing_output_directory_is_refused(self):
+        self.out.mkdir(parents=True)
+        with self.assertRaises(FileExistsError):
+            self.run_harness()
+
+
+if __name__ == "__main__":
+    unittest.main()

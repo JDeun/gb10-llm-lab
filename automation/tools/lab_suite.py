@@ -23,6 +23,8 @@ PROFILES = {
     "quality": {"caps": [], "sanity": [], "throughput": 0, "conc": False},  # answer-quality step only
     # final candidates: 3x larger quality subsets, 5 speed repeats, concurrency (protocol confirmation stage)
     "confirm": {"caps": [], "sanity": [("sanity", 2048)], "throughput": 5, "conc": True},
+    # shape-a: 표준 단계를 돌리지 않는다. 긴 입력·짧은 출력 닫힌 루프만 재는 항목용 (entry["shape_a"]).
+    "shape-a": {"caps": [], "sanity": [], "throughput": 0, "conc": False},
 }
 CASE_FILES = {"sanity": LAB / "prompts/sanity.jsonl", "sanity-mini": LLM / "prompts/sanity-mini.jsonl"}
 THROUGHPUT = LAB / "prompts/throughput_ko.txt"
@@ -149,6 +151,49 @@ def run_concurrency(port: int, alias: str, base: Path, timeout_s: int, clients: 
     return "ok"
 
 
+def shape_a_command(entry: dict, alias: str, port: int, base: Path, base_path: str, extra: list) -> list[str]:
+    """Build the shape-A command. Separate from running it so the arguments can be tested."""
+    cfg = entry["shape_a"]
+    sessions = ",".join(str(n) for n in cfg.get("sessions", [8, 16, 32, 64]))
+    return ["python3", str(LAB / "benchmarks/shape_a.py"),
+            "--base-url", f"http://127.0.0.1:{port}{base_path}", "--model", alias,
+            "--output-dir", str(base / "shape-a"), "--sessions", sessions,
+            "--window-s", str(cfg.get("window_s", 120)),
+            "--input-tokens", str(cfg.get("input_tokens", 6479)),
+            "--output-tokens", str(cfg.get("output_tokens", 256)),
+            "--warmup", str(cfg.get("warmup", 1)),
+            "--manifest", str(manifest_path(entry["id"])), *extra]
+
+
+def flatten_shape_a(out: Path, base: Path) -> None:
+    """Lift the harness's own tree up one level.
+
+    The public export walks only the top level of a result directory: sibling folders become runs
+    and top-level `*.json` files are copied as they are. Nested output would be published as an
+    empty folder, so the per-session runs and the summary are moved up before the export sees them.
+    """
+    if not out.exists():
+        return
+    summary = out / "shape-a-summary.json"
+    if summary.exists():
+        summary.rename(base / "shape-a-summary.json")
+    for run_dir in sorted(out.glob("sessions-*")):
+        run_dir.rename(base / f"shape-a-{run_dir.name}")
+    if not any(out.iterdir()):
+        out.rmdir()
+
+
+def run_shape_a(entry: dict, alias: str, port: int, base: Path, timeout_s: int, base_path: str, extra: list) -> str:
+    cmd = shape_a_command(entry, alias, port, base, base_path, extra)
+    try:
+        subprocess.run(cmd, capture_output=True, timeout=timeout_s, check=False)
+        return "ok"
+    except subprocess.TimeoutExpired:
+        return f"step_timeout_{timeout_s}s"
+    finally:
+        flatten_shape_a(base / "shape-a", base)
+
+
 QUALITY_DIR = LLM / "quality"
 QUALITY_SETS = ["gsm8k", "hrm8k-gsm8k", "mmlu-pro", "kmmlu", "humaneval", "tools-ko", "open-ko"]
 CONFIRM_SETS = ["gsm8k-l", "hrm8k-gsm8k-l", "mmlu-pro-l", "kmmlu-l", "humaneval", "tools-ko", "open-ko"]
@@ -210,6 +255,9 @@ def run_suite(entry: dict, alias: str, port: int, step_timeout_s: int, base_path
         for n in levels:
             if server_up(port, base_path):
                 outcomes[f"concurrency{n}"] = run_concurrency(port, alias, base, step_timeout_s, n, extra, base_path)
+        if entry.get("shape_a") and server_up(port, base_path):
+            log(f"{entry['id']} step shape-a")
+            outcomes["shape-a"] = run_shape_a(entry, alias, port, base, step_timeout_s, base_path, extra)
         if quality_wanted(entry) and server_up(port, base_path):
             log(f"{entry['id']} step quality")
             outcomes["quality"] = run_quality(entry, alias, port, base, step_timeout_s, base_path)
