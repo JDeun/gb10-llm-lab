@@ -165,6 +165,24 @@ def shape_a_command(entry: dict, alias: str, port: int, base: Path, base_path: s
             "--manifest", str(manifest_path(entry["id"])), *extra]
 
 
+def flatten_shape_a(out: Path, base: Path) -> None:
+    """Lift the harness's own tree up one level.
+
+    The public export walks only the top level of a result directory: sibling folders become runs
+    and top-level `*.json` files are copied as they are. Nested output would be published as an
+    empty folder, so the per-session runs and the summary are moved up before the export sees them.
+    """
+    if not out.exists():
+        return
+    summary = out / "shape-a-summary.json"
+    if summary.exists():
+        summary.rename(base / "shape-a-summary.json")
+    for run_dir in sorted(out.glob("sessions-*")):
+        run_dir.rename(base / f"shape-a-{run_dir.name}")
+    if not any(out.iterdir()):
+        out.rmdir()
+
+
 def run_shape_a(entry: dict, alias: str, port: int, base: Path, timeout_s: int, base_path: str, extra: list) -> str:
     cmd = shape_a_command(entry, alias, port, base, base_path, extra)
     try:
@@ -172,6 +190,8 @@ def run_shape_a(entry: dict, alias: str, port: int, base: Path, timeout_s: int, 
         return "ok"
     except subprocess.TimeoutExpired:
         return f"step_timeout_{timeout_s}s"
+    finally:
+        flatten_shape_a(base / "shape-a", base)
 
 
 QUALITY_DIR = LLM / "quality"

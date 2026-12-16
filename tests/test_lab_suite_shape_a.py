@@ -5,6 +5,7 @@
 """
 import importlib.util
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -56,6 +57,34 @@ class ShapeAStep(unittest.TestCase):
         """shape-a 프로필은 표준 단계를 돌리지 않는다 -- 같은 서버를 두 형상이 나눠 쓰지 않게."""
         self.assertEqual(lab_suite.plan_steps({"profile": "shape-a", "context": []}), [])
         self.assertFalse(lab_suite.PROFILES["shape-a"]["conc"])
+
+
+
+class FlattenOutput(unittest.TestCase):
+    """공개 내보내기는 결과 디렉터리의 최상위만 훑는다 — 중첩된 채로 두면 빈 폴더만 올라간다."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.base = Path(self.tmp.name)
+        self.out = self.base / "shape-a"
+        (self.out / "sessions-8").mkdir(parents=True)
+        (self.out / "sessions-8" / "results.jsonl").write_text("{}\n", encoding="utf-8")
+        (self.out / "sessions-16").mkdir()
+        (self.out / "shape-a-summary.json").write_text("{}", encoding="utf-8")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_runs_and_summary_move_up_one_level(self):
+        lab_suite.flatten_shape_a(self.out, self.base)
+        self.assertTrue((self.base / "shape-a-summary.json").exists())
+        self.assertTrue((self.base / "shape-a-sessions-8" / "results.jsonl").exists())
+        self.assertTrue((self.base / "shape-a-sessions-16").is_dir())
+        self.assertFalse(self.out.exists())
+
+    def test_a_missing_directory_is_not_an_error(self):
+        """측정기가 시작도 못 하고 죽은 경우에도 정리 단계가 항목을 실패시키면 안 된다."""
+        lab_suite.flatten_shape_a(self.base / "없음", self.base)
 
 
 if __name__ == "__main__":
