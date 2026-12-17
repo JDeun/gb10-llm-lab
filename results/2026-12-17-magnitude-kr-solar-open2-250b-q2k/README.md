@@ -20,7 +20,7 @@
 ## 실패 정보
 
 - 종류: `command_failed`
-- 내용: <user-home>/.magnitude/bin/magnitude models load hf:prometheusAIR/Solar-Open2-250B-GGUF/Q2_K/Solar-Open2-250B-Q2_K-00001-of-00003.gguf rc=1 model not found: hf:prometheusAIR/Solar-Open2-250B-GGUF/Q2_K/Solar-Open2-250B-Q2_K-00001-of-00003.gguf
+- 내용: <user-home>/.magnitude/bin/magnitude models load hf:prometheusAIR/Solar-Open2-250B-GGUF/Q2_K/Solar-Open2-250B-Q2_K-00001-of-00003.gguf rc=1 Magnitude can't run hf:prometheusAIR/Solar-Open2-250B-GGUF/Q2_K/Solar-Open2-250B-Q2_K-00001-of-00003.gguf: No kernels for the solar-open2 architecture; Uses a tokenizer Magnitude doesn't support.
 
 
 엔진 로그 끝부분:
