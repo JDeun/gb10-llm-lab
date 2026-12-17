@@ -39,12 +39,12 @@ Layer 48:    630.00,    264.00,    894.00 MiB (output layer)
 --------------------------------------------------------------------------
 Total   :  58302.21,  12552.00,  70854.21 MiB
 Memory required for model tensors + cache: 71484 MiB
-Memory available on all devices - compute: 34224 MiB
+Memory available on all devices - compute: 34108 MiB
 llm_load_tensors: ggml ctx size =    0.65 MiB
 llama_model_load: error loading model: check_tensor_dims: tensor 'blk.0.attn_q.bias' not found
 llama_model_load_from_file: failed to load model
 llama_init_from_gpt_params: error: failed to load model '<user-home>/.cache/huggingface/hub/models--mradermacher--Solar-Open-100B-GGUF/snapshots/246791d34801f26e406ef33a02601dc301f83a76/Solar-Open-100B.Q4_K_M.gguf'
- ERR [              load_model] unable to load model | tid="259737559480512" timestamp=1797479710 model="<user-home>/.cache/huggingface/hub/models--mradermacher--Solar-Open-100B-GGUF/snapshots/246791d34801f26e406ef33a02601dc301f83a76/Solar-Open-100B.Q4_K_M.gguf"
+ ERR [              load_model] unable to load model | tid="248637021010112" timestamp=1797479751 model="<user-home>/.cache/huggingface/hub/models--mradermacher--Solar-Open-100B-GGUF/snapshots/246791d34801f26e406ef33a02601dc301f83a76/Solar-Open-100B.Q4_K_M.gguf"
 
 ```
 
