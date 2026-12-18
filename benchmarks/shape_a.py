@@ -80,6 +80,23 @@ class Discard:
         return None
 
 
+def tenants(rows: list[dict]) -> dict:
+    """Summarise who held GPU memory during the window.
+
+    A number measured while another job held the card is a number about two jobs. The box this was
+    written for turned out to be running an unrelated training loop around the clock, which is the
+    first thing that has to be on the page next to any capacity figure.
+    """
+    seen, most = {}, 0
+    for row in rows:
+        apps = row.get("compute_apps") or []
+        most = max(most, len(apps))
+        for app in apps:
+            seen.setdefault(app["pid"], {"pid": app["pid"], "name": app["name"], "memory_mib": app["memory_mib"]})
+    return {"gpu_processes": sorted(seen.values(), key=lambda a: a["pid"]),
+            "gpu_processes_max_concurrent": most}
+
+
 GPU_FIELDS = ("clocks.sm", "clocks.mem", "utilization.gpu", "temperature.gpu", "power.draw",
               "memory.used", "clocks_event_reasons.active")
 
@@ -107,6 +124,17 @@ class GpuSampler(threading.Thread):
         line = out.stdout.strip().splitlines()
         return [v.strip() for v in line[0].split(",")] if line else None
 
+    def compute_apps(self) -> list[dict]:
+        """Who else is on the GPU. A benchmark that does not record this reports the neighbours too."""
+        out = subprocess.run(["nvidia-smi", "--query-compute-apps=pid,used_memory,process_name",
+                              "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=20)
+        apps = []
+        for row in out.stdout.strip().splitlines():
+            parts = [v.strip() for v in row.split(",", 2)]
+            if len(parts) == 3 and parts[0].isdigit():
+                apps.append({"pid": int(parts[0]), "memory_mib": parts[1], "name": parts[2]})
+        return apps
+
     def run(self):
         while not self.stopped.is_set():
             try:
@@ -115,7 +143,8 @@ class GpuSampler(threading.Thread):
                 self.error = f"{type(exc).__name__}: {exc}"
                 return
             if values:
-                self.rows.append({"t": time.monotonic(), **dict(zip(GPU_FIELDS, values))})
+                self.rows.append({"t": time.monotonic(), **dict(zip(GPU_FIELDS, values)),
+                                  "compute_apps": self.compute_apps()})
             self.stopped.wait(self.interval)
 
     def between(self, start: float, end: float) -> dict:
@@ -147,6 +176,7 @@ class GpuSampler(threading.Thread):
             "temp_c_max": max(temps) if temps else None,
             "util_pct_mean": round(statistics.fmean(util), 1) if util else None,
             "throttle_words": throttles,  # 드라이버가 보고한 사유 비트. 비어 있으면 스로틀 없음
+            **tenants(rows),
         }}
 
 

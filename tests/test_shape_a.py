@@ -245,6 +245,16 @@ class GpuTelemetry(unittest.TestCase):
         self.assertIsNone(result["gpu"])
         self.assertIn("nvidia-smi", result["gpu_note"])
 
+    def test_other_jobs_on_the_card_are_named(self):
+        """옆에서 돌던 작업을 적지 않은 처리량은 두 작업에 대한 숫자다."""
+        rows = self.rows((0, "2400", "50", "0x0"), (5, "1800", "70", "0x0"))
+        rows[0]["compute_apps"] = [{"pid": 10, "memory_mib": "18000", "name": "python3"}]
+        rows[1]["compute_apps"] = [{"pid": 10, "memory_mib": "18000", "name": "python3"},
+                                   {"pid": 20, "memory_mib": "40000", "name": "vllm"}]
+        gpu = self.sampler(rows).between(0, 10)["gpu"]
+        self.assertEqual([a["pid"] for a in gpu["gpu_processes"]], [10, 20])
+        self.assertEqual(gpu["gpu_processes_max_concurrent"], 2)
+
     def test_an_empty_window_says_so(self):
         self.assertIsNone(self.sampler().between(0, 10)["gpu"])
 
