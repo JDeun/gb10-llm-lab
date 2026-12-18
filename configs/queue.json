@@ -7996,6 +7996,764 @@
         "NariQ 포크도 qwen4exp를 싣고 있으나 본래 목적은 자사 trellis PTQ 텐서다. 체인의 마지막이라 keep_for가 없고 여기서 파일이 정리된다."
       ],
       "hold": "nariq 포크에 'qwen4' pre-tokenizer가 없다 (llama-vocab.cpp). 아키텍처는 있으나 12-08 실행이 unknown pre-tokenizer type으로 종료됐다."
+    },
+    {
+      "id": "shape-a-vllm-qwen38-27b-nvfp4-mtp-deploypin",
+      "engine": "vllm",
+      "profile": "shape-a",
+      "priority": 30,
+      "vision": false,
+      "repository": "RedHatAI/Qwen3.8-27B-NVFP4",
+      "size_bytes": 24710000000,
+      "context": [],
+      "vllm_args": [
+        "--max-model-len",
+        "131072",
+        "--gpu-memory-utilization",
+        "0.45",
+        "--max-num-seqs",
+        "8",
+        "--enable-prefix-caching",
+        "--tool-call-parser",
+        "qwen3_xml",
+        "--enable-auto-tool-choice",
+        "--reasoning-parser",
+        "qwen3",
+        "--speculative-config",
+        "{\"method\":\"mtp\",\"num_speculative_tokens\":3}"
+      ],
+      "shape_a": {
+        "sessions": [
+          8,
+          16,
+          32,
+          64
+        ],
+        "window_s": 120,
+        "input_tokens": 6479,
+        "output_tokens": 256,
+        "warmup": 1
+      },
+      "keep_for": [
+        "vllm"
+      ],
+      "license_class": "free",
+      "notes": [
+        "긴 입력·짧은 출력 닫힌 루프(형상 A): 입력 6,479 토큰(서버 usage 기준 보정) + 출력 256 토큰 · ignore_eos · 요청마다 고유 prefix.",
+        "배포 재현 설정 그대로: util 0.45 · max_num_seqs 8 · 128k · prefix caching · MTP-3. 세션 8/16/32/64 를 각각 120 초.",
+        "주 지표는 시간당 호출 수. 기존 측정(짧은 입력·출력 전용 집계)과 상수배로 환산되지 않아 따로 잰다.",
+        "priority 30: 같은 파일을 쓰는 뒤 항목(openko30 재측정)에 keep_for 로 넘긴다."
+      ]
+    },
+    {
+      "id": "shape-a-vllm-qwen38-27b-nvfp4-mtp-deploypin-w600",
+      "engine": "vllm",
+      "profile": "shape-a",
+      "priority": 30,
+      "vision": false,
+      "repository": "RedHatAI/Qwen3.8-27B-NVFP4",
+      "size_bytes": 24710000000,
+      "context": [],
+      "vllm_args": [
+        "--max-model-len",
+        "131072",
+        "--gpu-memory-utilization",
+        "0.45",
+        "--max-num-seqs",
+        "8",
+        "--enable-prefix-caching",
+        "--tool-call-parser",
+        "qwen3_xml",
+        "--enable-auto-tool-choice",
+        "--reasoning-parser",
+        "qwen3",
+        "--speculative-config",
+        "{\"method\":\"mtp\",\"num_speculative_tokens\":3}"
+      ],
+      "shape_a": {
+        "sessions": [
+          8,
+          16,
+          32,
+          64
+        ],
+        "window_s": 600,
+        "input_tokens": 6479,
+        "output_tokens": 256,
+        "warmup": 1
+      },
+      "keep_for": [
+        "vllm"
+      ],
+      "license_class": "free",
+      "notes": [
+        "형상 A 재측정: 창 600 초 + 정상 상태 집계(모든 세션이 쉬지 않고 물고 있던 구간만 따로).",
+        "첫 실측(창 120 초)에서 세션 8 → 16 사이 처리량이 떨어졌다. 세션당 2 회전뿐이라 drain 구간이 벽시계의 큰 몫을 차지한 탓으로, 엔진이 아니라 창 길이 문제였다.",
+        "배포 재현 설정 그대로: util 0.45 · max_num_seqs 8 · 128k · prefix caching · MTP-3.",
+        "모델 파일이 디스크에 있어 다운로드 예산을 쓰지 않는다."
+      ]
+    },
+    {
+      "id": "shape-a-vllm-qwen38-27b-nvfp4-mtp-deploypin-rep1",
+      "engine": "vllm",
+      "profile": "shape-a",
+      "priority": 30,
+      "vision": false,
+      "repository": "RedHatAI/Qwen3.8-27B-NVFP4",
+      "size_bytes": 24710000000,
+      "context": [],
+      "vllm_args": [
+        "--max-model-len",
+        "131072",
+        "--gpu-memory-utilization",
+        "0.45",
+        "--max-num-seqs",
+        "8",
+        "--enable-prefix-caching",
+        "--tool-call-parser",
+        "qwen3_xml",
+        "--enable-auto-tool-choice",
+        "--reasoning-parser",
+        "qwen3",
+        "--speculative-config",
+        "{\"method\":\"mtp\",\"num_speculative_tokens\":3}"
+      ],
+      "shape_a": {
+        "sessions": [
+          8
+        ],
+        "window_s": 600,
+        "input_tokens": 6479,
+        "output_tokens": 256,
+        "warmup": 1
+      },
+      "keep_for": [
+        "vllm"
+      ],
+      "license_class": "free",
+      "notes": [
+        "형상 A 실행 간 분산 측정 1/3: 세션 8 · 창 600 초. 서버를 새로 띄워 독립 실행으로 잰다.",
+        "같은 박스·같은 설정에서 실행마다 얼마나 갈리는지를 모르면 다른 측정과의 비교가 성립하지 않는다. 120 초 창에서는 조각마다 240~690 호출/시간으로 2.9 배 갈렸다.",
+        "모델 파일이 디스크에 있어 다운로드 예산을 쓰지 않는다."
+      ]
+    },
+    {
+      "id": "shape-a-vllm-qwen38-27b-nvfp4-mtp-deploypin-rep2",
+      "engine": "vllm",
+      "profile": "shape-a",
+      "priority": 30,
+      "vision": false,
+      "repository": "RedHatAI/Qwen3.8-27B-NVFP4",
+      "size_bytes": 24710000000,
+      "context": [],
+      "vllm_args": [
+        "--max-model-len",
+        "131072",
+        "--gpu-memory-utilization",
+        "0.45",
+        "--max-num-seqs",
+        "8",
+        "--enable-prefix-caching",
+        "--tool-call-parser",
+        "qwen3_xml",
+        "--enable-auto-tool-choice",
+        "--reasoning-parser",
+        "qwen3",
+        "--speculative-config",
+        "{\"method\":\"mtp\",\"num_speculative_tokens\":3}"
+      ],
+      "shape_a": {
+        "sessions": [
+          8
+        ],
+        "window_s": 600,
+        "input_tokens": 6479,
+        "output_tokens": 256,
+        "warmup": 1
+      },
+      "keep_for": [
+        "vllm"
+      ],
+      "license_class": "free",
+      "notes": [
+        "형상 A 실행 간 분산 측정 2/3: 세션 8 · 창 600 초. 서버를 새로 띄워 독립 실행으로 잰다.",
+        "같은 박스·같은 설정에서 실행마다 얼마나 갈리는지를 모르면 다른 측정과의 비교가 성립하지 않는다. 120 초 창에서는 조각마다 240~690 호출/시간으로 2.9 배 갈렸다.",
+        "모델 파일이 디스크에 있어 다운로드 예산을 쓰지 않는다."
+      ]
+    },
+    {
+      "id": "shape-a-vllm-qwen38-27b-nvfp4-mtp-deploypin-rep3",
+      "engine": "vllm",
+      "profile": "shape-a",
+      "priority": 30,
+      "vision": false,
+      "repository": "RedHatAI/Qwen3.8-27B-NVFP4",
+      "size_bytes": 24710000000,
+      "context": [],
+      "vllm_args": [
+        "--max-model-len",
+        "131072",
+        "--gpu-memory-utilization",
+        "0.45",
+        "--max-num-seqs",
+        "8",
+        "--enable-prefix-caching",
+        "--tool-call-parser",
+        "qwen3_xml",
+        "--enable-auto-tool-choice",
+        "--reasoning-parser",
+        "qwen3",
+        "--speculative-config",
+        "{\"method\":\"mtp\",\"num_speculative_tokens\":3}"
+      ],
+      "shape_a": {
+        "sessions": [
+          8
+        ],
+        "window_s": 600,
+        "input_tokens": 6479,
+        "output_tokens": 256,
+        "warmup": 1
+      },
+      "keep_for": [
+        "vllm"
+      ],
+      "license_class": "free",
+      "notes": [
+        "형상 A 실행 간 분산 측정 3/3: 세션 8 · 창 600 초. 서버를 새로 띄워 독립 실행으로 잰다.",
+        "같은 박스·같은 설정에서 실행마다 얼마나 갈리는지를 모르면 다른 측정과의 비교가 성립하지 않는다. 120 초 창에서는 조각마다 240~690 호출/시간으로 2.9 배 갈렸다.",
+        "모델 파일이 디스크에 있어 다운로드 예산을 쓰지 않는다."
+      ]
+    },
+    {
+      "id": "shape-a-vllm-qwen38-27b-nvfp4-mtp-deploypin-rep4",
+      "engine": "vllm",
+      "profile": "shape-a",
+      "priority": 30,
+      "vision": false,
+      "repository": "RedHatAI/Qwen3.8-27B-NVFP4",
+      "size_bytes": 24710000000,
+      "context": [],
+      "vllm_args": [
+        "--max-model-len",
+        "131072",
+        "--gpu-memory-utilization",
+        "0.45",
+        "--max-num-seqs",
+        "8",
+        "--enable-prefix-caching",
+        "--tool-call-parser",
+        "qwen3_xml",
+        "--enable-auto-tool-choice",
+        "--reasoning-parser",
+        "qwen3",
+        "--speculative-config",
+        "{\"method\":\"mtp\",\"num_speculative_tokens\":3}"
+      ],
+      "shape_a": {
+        "sessions": [
+          8
+        ],
+        "window_s": 600,
+        "input_tokens": 6479,
+        "output_tokens": 256,
+        "warmup": 1
+      },
+      "license_class": "free",
+      "notes": [
+        "형상 A 실행 간 분산 측정 1/3: 세션 8 · 창 600 초. 서버를 새로 띄워 독립 실행으로 잰다.",
+        "같은 박스·같은 설정에서 실행마다 얼마나 갈리는지를 모르면 다른 측정과의 비교가 성립하지 않는다. 120 초 창에서는 조각마다 240~690 호출/시간으로 2.9 배 갈렸다.",
+        "모델 파일이 디스크에 있어 다운로드 예산을 쓰지 않는다."
+      ],
+      "note": "계측 포함 반복 — GPU 클럭·전력·스로틀·동거 프로세스 기록. 같은 설정의 네 실행이 322~791 호출/시간으로 갈린 뒤 원인 구분용."
+    },
+    {
+      "id": "shape-a-vllm-qwen38-27b-nvfp4-mtp-deploypin-rep5",
+      "engine": "vllm",
+      "profile": "shape-a",
+      "priority": 30,
+      "vision": false,
+      "repository": "RedHatAI/Qwen3.8-27B-NVFP4",
+      "size_bytes": 24710000000,
+      "context": [],
+      "vllm_args": [
+        "--max-model-len",
+        "131072",
+        "--gpu-memory-utilization",
+        "0.45",
+        "--max-num-seqs",
+        "8",
+        "--enable-prefix-caching",
+        "--tool-call-parser",
+        "qwen3_xml",
+        "--enable-auto-tool-choice",
+        "--reasoning-parser",
+        "qwen3",
+        "--speculative-config",
+        "{\"method\":\"mtp\",\"num_speculative_tokens\":3}"
+      ],
+      "shape_a": {
+        "sessions": [
+          8
+        ],
+        "window_s": 600,
+        "input_tokens": 6479,
+        "output_tokens": 256,
+        "warmup": 1
+      },
+      "license_class": "free",
+      "notes": [
+        "형상 A 실행 간 분산 측정 1/3: 세션 8 · 창 600 초. 서버를 새로 띄워 독립 실행으로 잰다.",
+        "같은 박스·같은 설정에서 실행마다 얼마나 갈리는지를 모르면 다른 측정과의 비교가 성립하지 않는다. 120 초 창에서는 조각마다 240~690 호출/시간으로 2.9 배 갈렸다.",
+        "모델 파일이 디스크에 있어 다운로드 예산을 쓰지 않는다."
+      ],
+      "note": "계측 포함 반복 — GPU 클럭·전력·스로틀·동거 프로세스 기록. 같은 설정의 네 실행이 322~791 호출/시간으로 갈린 뒤 원인 구분용."
+    },
+    {
+      "id": "shape-a-vllm-qwen38-27b-nvfp4-mtp-deploypin-rep6",
+      "engine": "vllm",
+      "profile": "shape-a",
+      "priority": 30,
+      "vision": false,
+      "repository": "RedHatAI/Qwen3.8-27B-NVFP4",
+      "size_bytes": 24710000000,
+      "context": [],
+      "vllm_args": [
+        "--max-model-len",
+        "131072",
+        "--gpu-memory-utilization",
+        "0.45",
+        "--max-num-seqs",
+        "8",
+        "--enable-prefix-caching",
+        "--tool-call-parser",
+        "qwen3_xml",
+        "--enable-auto-tool-choice",
+        "--reasoning-parser",
+        "qwen3",
+        "--speculative-config",
+        "{\"method\":\"mtp\",\"num_speculative_tokens\":3}"
+      ],
+      "shape_a": {
+        "sessions": [
+          8
+        ],
+        "window_s": 600,
+        "input_tokens": 6479,
+        "output_tokens": 256,
+        "warmup": 1
+      },
+      "license_class": "free",
+      "notes": [
+        "형상 A 실행 간 분산 측정 1/3: 세션 8 · 창 600 초. 서버를 새로 띄워 독립 실행으로 잰다.",
+        "같은 박스·같은 설정에서 실행마다 얼마나 갈리는지를 모르면 다른 측정과의 비교가 성립하지 않는다. 120 초 창에서는 조각마다 240~690 호출/시간으로 2.9 배 갈렸다.",
+        "모델 파일이 디스크에 있어 다운로드 예산을 쓰지 않는다."
+      ],
+      "note": "계측 포함 반복 — GPU 클럭·전력·스로틀·동거 프로세스 기록. 같은 설정의 네 실행이 322~791 호출/시간으로 갈린 뒤 원인 구분용."
+    },
+    {
+      "id": "vllm-qwen4-35b-a3b-nvfp4",
+      "engine": "vllm",
+      "repository": "nvidia/Qwen4-35B-A3B-NVFP4",
+      "vision": false,
+      "size_bytes": 46900000000,
+      "context": [],
+      "vllm_args": [
+        "--max-model-len",
+        "65536",
+        "--trust-remote-code",
+        "--gpu-memory-utilization",
+        "0.6",
+        "--max-num-seqs",
+        "16",
+        "--enable-chunked-prefill",
+        "--enable-prefix-caching"
+      ],
+      "profile": "standard",
+      "concurrency_levels": [
+        1,
+        4,
+        8,
+        16
+      ],
+      "quality": true,
+      "notes": [
+        "Qwen4-35B-A3B 는 큐에 FP8·GGUF·Strata 만 있었다. NVFP4 는 배포 핀과 같은 형식이고 Blackwell 네이티브라 비교 기준이 된다."
+      ],
+      "license_class": "free"
+    },
+    {
+      "id": "vllm-minicpm5-15b-a2.5b",
+      "engine": "vllm",
+      "repository": "openbmb/MiniCPM5-15B-A2.5B",
+      "vision": false,
+      "size_bytes": 30000000000,
+      "context": [],
+      "vllm_args": [
+        "--max-model-len",
+        "32768",
+        "--trust-remote-code",
+        "--gpu-memory-utilization",
+        "0.5",
+        "--max-num-seqs",
+        "16",
+        "--enable-chunked-prefill",
+        "--enable-prefix-caching"
+      ],
+      "profile": "standard",
+      "concurrency_levels": [
+        1,
+        4,
+        8,
+        16
+      ],
+      "quality": true,
+      "notes": [
+        "활성 2.5B MoE — 한 박스에 에이전트 여럿이라는 전제에 맞는 체급이 큐에 없었다."
+      ],
+      "license_class": "free"
+    },
+    {
+      "id": "vllm-nanbeige4.3-3b",
+      "engine": "vllm",
+      "repository": "Nanbeige/Nanbeige4.3-3B",
+      "vision": false,
+      "size_bytes": 8400000000,
+      "context": [],
+      "vllm_args": [
+        "--max-model-len",
+        "32768",
+        "--trust-remote-code",
+        "--gpu-memory-utilization",
+        "0.3",
+        "--max-num-seqs",
+        "16",
+        "--enable-chunked-prefill",
+        "--enable-prefix-caching"
+      ],
+      "profile": "standard",
+      "concurrency_levels": [
+        1,
+        4,
+        8,
+        16
+      ],
+      "quality": true,
+      "notes": [
+        "3B 체급 공백."
+      ],
+      "license_class": "free"
+    },
+    {
+      "id": "vllm-kr-zoro-1",
+      "engine": "vllm",
+      "repository": "trillionlabs/Zoro-1",
+      "vision": false,
+      "size_bytes": 9100000000,
+      "context": [],
+      "vllm_args": [
+        "--max-model-len",
+        "32768",
+        "--trust-remote-code",
+        "--gpu-memory-utilization",
+        "0.3",
+        "--max-num-seqs",
+        "16",
+        "--enable-chunked-prefill",
+        "--enable-prefix-caching"
+      ],
+      "profile": "standard",
+      "concurrency_levels": [
+        1,
+        4,
+        8,
+        16
+      ],
+      "quality": true,
+      "notes": [
+        "한국어. 트릴리온랩스는 Gravity 만 들어가 있었다."
+      ],
+      "license_class": "free"
+    },
+    {
+      "id": "vllm-kr-kanana-2-o-1.3b",
+      "engine": "vllm",
+      "repository": "kakaocorp/kanana-2-o-1.3b",
+      "vision": false,
+      "size_bytes": 3100000000,
+      "context": [],
+      "vllm_args": [
+        "--max-model-len",
+        "32768",
+        "--trust-remote-code",
+        "--gpu-memory-utilization",
+        "0.25",
+        "--max-num-seqs",
+        "16",
+        "--enable-chunked-prefill"
+      ],
+      "profile": "standard",
+      "concurrency_levels": [
+        1,
+        4,
+        8,
+        16
+      ],
+      "quality": true,
+      "notes": [
+        "한국어 최소 체급. omni 계열이라 vLLM 아키텍처 미지원 가능성 있음 — 실패해도 그 자체가 답이다."
+      ],
+      "license_class": "unknown"
+    },
+    {
+      "id": "llamacpp-minicpm5-15b-a2.5b-q4km",
+      "engine": "llamacpp",
+      "profile": "standard",
+      "vision": false,
+      "repository": "openbmb/MiniCPM5-15B-A2.5B-GGUF",
+      "hf_include": [
+        "MiniCPM5-15B-A2.5B-Q4_K_M.gguf"
+      ],
+      "size_bytes": 9120000000,
+      "context": [
+        "512",
+        "2k",
+        "8k",
+        "32k"
+      ],
+      "llama_args": [
+        "-c",
+        "32768"
+      ],
+      "notes": [
+        "같은 파일로 엔진 전개. 보존은 큐가 정한다(repo_still_queued)."
+      ],
+      "license_class": "free"
+    },
+    {
+      "id": "llamacpp-nanbeige4.3-3b-q4km",
+      "engine": "llamacpp",
+      "profile": "standard",
+      "vision": false,
+      "repository": "Nanbeige/Nanbeige4.3-3B-GGUF",
+      "hf_include": [
+        "Nanbeige4.3-3B-Q4_K_M.gguf"
+      ],
+      "size_bytes": 2790000000,
+      "context": [
+        "512",
+        "2k",
+        "8k",
+        "32k"
+      ],
+      "llama_args": [
+        "-c",
+        "32768"
+      ],
+      "notes": [
+        "같은 파일로 엔진 전개. 보존은 큐가 정한다(repo_still_queued)."
+      ],
+      "license_class": "free"
+    },
+    {
+      "id": "ikllama-minicpm5-15b-a2.5b-q4km",
+      "engine": "ikllama",
+      "profile": "standard",
+      "vision": false,
+      "repository": "openbmb/MiniCPM5-15B-A2.5B-GGUF",
+      "hf_include": [
+        "MiniCPM5-15B-A2.5B-Q4_K_M.gguf"
+      ],
+      "size_bytes": 9120000000,
+      "context": [
+        "512",
+        "2k",
+        "8k",
+        "32k"
+      ],
+      "llama_args": [
+        "-c",
+        "32768"
+      ],
+      "notes": [
+        "같은 파일로 엔진 전개. 보존은 큐가 정한다(repo_still_queued)."
+      ],
+      "license_class": "free"
+    },
+    {
+      "id": "ikllama-nanbeige4.3-3b-q4km",
+      "engine": "ikllama",
+      "profile": "standard",
+      "vision": false,
+      "repository": "Nanbeige/Nanbeige4.3-3B-GGUF",
+      "hf_include": [
+        "Nanbeige4.3-3B-Q4_K_M.gguf"
+      ],
+      "size_bytes": 2790000000,
+      "context": [
+        "512",
+        "2k",
+        "8k",
+        "32k"
+      ],
+      "llama_args": [
+        "-c",
+        "32768"
+      ],
+      "notes": [
+        "같은 파일로 엔진 전개. 보존은 큐가 정한다(repo_still_queued)."
+      ],
+      "license_class": "free"
+    },
+    {
+      "id": "colibri-minicpm5-15b-a2.5b-q4km",
+      "engine": "colibri",
+      "profile": "standard",
+      "vision": false,
+      "repository": "openbmb/MiniCPM5-15B-A2.5B-GGUF",
+      "hf_include": [
+        "MiniCPM5-15B-A2.5B-Q4_K_M.gguf"
+      ],
+      "size_bytes": 9120000000,
+      "context": [
+        "512",
+        "2k",
+        "8k",
+        "32k"
+      ],
+      "llama_args": [
+        "-c",
+        "32768"
+      ],
+      "notes": [
+        "같은 파일로 엔진 전개. 보존은 큐가 정한다(repo_still_queued)."
+      ],
+      "license_class": "free"
+    },
+    {
+      "id": "colibri-nanbeige4.3-3b-q4km",
+      "engine": "colibri",
+      "profile": "standard",
+      "vision": false,
+      "repository": "Nanbeige/Nanbeige4.3-3B-GGUF",
+      "hf_include": [
+        "Nanbeige4.3-3B-Q4_K_M.gguf"
+      ],
+      "size_bytes": 2790000000,
+      "context": [
+        "512",
+        "2k",
+        "8k",
+        "32k"
+      ],
+      "llama_args": [
+        "-c",
+        "32768"
+      ],
+      "notes": [
+        "같은 파일로 엔진 전개. 보존은 큐가 정한다(repo_still_queued)."
+      ],
+      "license_class": "free"
+    },
+    {
+      "id": "magnitude-minicpm5-15b-a2.5b-q4km",
+      "engine": "magnitude",
+      "profile": "standard",
+      "vision": false,
+      "repository": "openbmb/MiniCPM5-15B-A2.5B-GGUF",
+      "hf_include": [
+        "MiniCPM5-15B-A2.5B-Q4_K_M.gguf"
+      ],
+      "size_bytes": 9120000000,
+      "context": [
+        "512",
+        "2k",
+        "8k",
+        "32k"
+      ],
+      "llama_args": [
+        "-c",
+        "32768"
+      ],
+      "notes": [
+        "같은 파일로 엔진 전개. 보존은 큐가 정한다(repo_still_queued)."
+      ],
+      "license_class": "free"
+    },
+    {
+      "id": "magnitude-nanbeige4.3-3b-q4km",
+      "engine": "magnitude",
+      "profile": "standard",
+      "vision": false,
+      "repository": "Nanbeige/Nanbeige4.3-3B-GGUF",
+      "hf_include": [
+        "Nanbeige4.3-3B-Q4_K_M.gguf"
+      ],
+      "size_bytes": 2790000000,
+      "context": [
+        "512",
+        "2k",
+        "8k",
+        "32k"
+      ],
+      "llama_args": [
+        "-c",
+        "32768"
+      ],
+      "notes": [
+        "같은 파일로 엔진 전개. 보존은 큐가 정한다(repo_still_queued)."
+      ],
+      "license_class": "free"
+    },
+    {
+      "id": "inferssd-minicpm5-15b-a2.5b-q4km",
+      "engine": "inferssd",
+      "profile": "standard",
+      "vision": false,
+      "repository": "openbmb/MiniCPM5-15B-A2.5B-GGUF",
+      "hf_include": [
+        "MiniCPM5-15B-A2.5B-Q4_K_M.gguf"
+      ],
+      "size_bytes": 9120000000,
+      "context": [
+        "512",
+        "2k",
+        "8k",
+        "32k"
+      ],
+      "llama_args": [
+        "-c",
+        "32768"
+      ],
+      "notes": [
+        "같은 파일로 엔진 전개. 보존은 큐가 정한다(repo_still_queued)."
+      ],
+      "license_class": "free"
+    },
+    {
+      "id": "inferssd-nanbeige4.3-3b-q4km",
+      "engine": "inferssd",
+      "profile": "standard",
+      "vision": false,
+      "repository": "Nanbeige/Nanbeige4.3-3B-GGUF",
+      "hf_include": [
+        "Nanbeige4.3-3B-Q4_K_M.gguf"
+      ],
+      "size_bytes": 2790000000,
+      "context": [
+        "512",
+        "2k",
+        "8k",
+        "32k"
+      ],
+      "llama_args": [
+        "-c",
+        "32768"
+      ],
+      "notes": [
+        "같은 파일로 엔진 전개. 보존은 큐가 정한다(repo_still_queued)."
+      ],
+      "license_class": "free"
     }
   ],
   "excluded": [
