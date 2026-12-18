@@ -38,7 +38,7 @@ llama_model_loader: - type q6_K:   42 tensors
 llama_model_load: error loading model: error loading model architecture: unknown model architecture: 'minicpm5_moe'
 llama_model_load_from_file: failed to load model
 llama_init_from_gpt_params: error: failed to load model '<user-home>/.cache/huggingface/hub/models--openbmb--MiniCPM5-15B-A2.5B-GGUF/snapshots/b88a7997e986940c7c55bb6f584ff73d2322ae66/MiniCPM5-15B-A2.5B-Q4_K_M.gguf'
- ERR [              load_model] unable to load model | tid="272023900698816" timestamp=1797619095 model="<user-home>/.cache/huggingface/hub/models--openbmb--MiniCPM5-15B-A2.5B-GGUF/snapshots/b88a7997e986940c7c55bb6f584ff73d2322ae66/MiniCPM5-15B-A2.5B-Q4_K_M.gguf"
+ ERR [              load_model] unable to load model | tid="248280234965184" timestamp=1797619135 model="<user-home>/.cache/huggingface/hub/models--openbmb--MiniCPM5-15B-A2.5B-GGUF/snapshots/b88a7997e986940c7c55bb6f584ff73d2322ae66/MiniCPM5-15B-A2.5B-Q4_K_M.gguf"
 
 ```
 
