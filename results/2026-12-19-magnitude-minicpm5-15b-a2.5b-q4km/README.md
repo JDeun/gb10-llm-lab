@@ -20,12 +20,42 @@
 ## 실패 정보
 
 - 종류: `command_failed`
-- 내용: <user-home>/.magnitude/bin/magnitude models load hf:openbmb/MiniCPM5-15B-A2.5B-GGUF/MiniCPM5-15B-A2.5B-Q4_K_M.gguf rc=1 No Magnitude service is running. Run `magnitude serve`, or open the Magnitude desktop app if it's installed.
+- 내용: <user-home>/.magnitude/bin/magnitude models load hf:openbmb/MiniCPM5-15B-A2.5B-GGUF/MiniCPM5-15B-A2.5B-Q4_K_M.gguf rc=1 Magnitude can't run hf:openbmb/MiniCPM5-15B-A2.5B-GGUF/MiniCPM5-15B-A2.5B-Q4_K_M.gguf: no registered model family recognizes architecture "minicpm5_moe"
 
 
 엔진 로그 끝부분:
 
 ```
+8] WARN (#3655): ICN inference event stream terminated
+  cause: GeneratedClientIncompleteStreamError: An error has occurred
+    at <anonymous> (/$bunfs/root/magnitude-service:241493:58)
+Installed Magnitude 0.3.39. Restarting.
+[03:40:48.375] INFO (#12): Network access resolved
+  remoteApp: false
+  bind: 127.0.0.1
+  requireApiKey: true
+[03:40:48.408] INFO (#61): Model store resolved
+  root: <user-home>/.magnitude/models
+  source: Default
+Magnitude is ready.
+On this computer:   http://127.0.0.1:10100
+Only this computer can reach it. To use it from other devices, turn on network access in the browser app
+(http://127.0.0.1:10100, Settings → Network), or set "network": { "enabled": true } in <user-home>/.magnitude/config.json and restart.
+Or reach it through an SSH tunnel: ssh -N -L 10100:127.0.0.1:10100 <you>@<this machine>
+Press Ctrl+C to stop.
+[03:40:54.392] INFO (#12): Network access resolved
+  remoteApp: false
+  bind: 127.0.0.1
+  requireApiKey: true
+[03:40:54.420] INFO (#61): Model store resolved
+  root: <user-home>/.magnitude/models
+  source: Default
+Magnitude is ready.
+On this computer:   http://127.0.0.1:10100
+Only this computer can reach it. To use it from other devices, turn on network access in the browser app
+(http://127.0.0.1:10100, Settings → Network), or set "network": { "enabled": true } in <user-home>/.magnitude/config.json and restart.
+Or reach it through an SSH tunnel: ssh -N -L 10100:127.0.0.1:10100 <you>@<this machine>
+Press Ctrl+C to stop.
 
 ```
 
