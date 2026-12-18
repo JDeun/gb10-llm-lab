@@ -527,7 +527,10 @@ def run_entry(entry: dict, defaults: dict, state: dict) -> None:
     keep_for = [keep_for] if isinstance(keep_for, str) else keep_for
     # an engine with no binary path (vLLM runs in docker) is always available, so its files are always reused
     reuse = any(name not in ENGINE_BINARIES or ENGINE_BINARIES[name].exists() for name in keep_for)
-    removed = [] if entry.get("keep") or retry or reuse else delete_paths(entry_files(entry, new_dirs))
+    needed = repo_still_queued(entry)
+    if needed and not reuse:
+        log(f"{eid} keeping weights: another queued entry uses {entry.get('repository')}")
+    removed = [] if entry.get("keep") or retry or reuse or needed else delete_paths(entry_files(entry, new_dirs))
     status = "retry" if retry else ("failed" if failure else "done")
     record.update(status=status, attempts=attempts, failure=failure, removed=removed, evicted=evicted,
                   finished=datetime.now().isoformat(timespec="seconds"), result_dir=result_dir.name)
@@ -573,6 +576,27 @@ def order_key(entry: dict):
     to the licence and size terms exactly as before."""
     need = download_bytes(entry)
     return (need > 0, entry.get("priority", 50), LICENSE_RANK.get(entry.get("license_class", "unknown"), 1), need)
+
+
+def repo_still_queued(entry: dict) -> bool:
+    """True when an entry that can still run needs the same weights.
+
+    `keep_for` says this by hand, and by hand it gets missed: on 2026-12-17 an entry failed, deleted
+    its weights on the way out, and the next entry on the same repository fetched the same 66.6 GB
+    again -- 11% of the weekly budget, for a file that had been on the disk minutes earlier. The
+    queue already knows the answer, so ask it instead of relying on every entry being annotated.
+
+    Held entries do not count. They may never run, and keeping a 286 GB file for one of them fills
+    the disk for everything else. Entries that *can* run are cheap to keep for: weights already on
+    disk make an entry's download zero, which sorts it to the front of the queue -- so it is usually
+    the very next thing to run.
+    """
+    queue, state = load_json(QUEUE, {"entries": []}), load_json(STATE, {})
+    repo = entry.get("repository")
+    if not repo:
+        return False
+    return any(other["id"] != entry["id"] and other.get("repository") == repo and engine_ready(other)
+               for other in pending_entries(queue, state))
 
 
 def pending_entries(queue: dict, state: dict) -> list[dict]:

@@ -149,6 +149,14 @@ class ShapeA(unittest.TestCase):
         self.assertAlmostEqual(run["calls_per_hour"], round(run["calls_completed"] / run["wall_s"] * 3600, 1),
                                places=1)
 
+    def test_the_summary_carries_a_gpu_block_even_without_nvidia_smi(self):
+        """계측이 안 되는 기계에서도 자리는 남는다 — 없었다는 사실이 기록이다."""
+        report = self.run_harness("--gpu-sample-s", "0.2")
+        run = report["runs"][0]
+        self.assertIn("gpu", run)
+        if run["gpu"] is None:
+            self.assertIn("gpu_note", run)
+
     def test_records_land_next_to_the_summary(self):
         self.run_harness()
         lines = (self.out / "sessions-2" / "results.jsonl").read_text(encoding="utf-8").splitlines()
@@ -200,6 +208,45 @@ class SteadyState(unittest.TestCase):
     def test_a_silent_session_is_reported_not_averaged_away(self):
         ok = [self.record(1, 0, 10), self.record(1, 10, 20)]
         self.assertIsNone(shape_a.steady_state(ok, 2)["steady_state"])
+
+
+class GpuTelemetry(unittest.TestCase):
+    """숫자 옆에 기계 상태가 없으면, 반복 측정은 설명 없는 숫자를 하나 더 만들 뿐이다."""
+
+    @staticmethod
+    def rows(*triples):
+        return [{"t": t, "clocks.sm": c, "clocks.mem": "3200", "utilization.gpu": "99",
+                 "temperature.gpu": temp, "power.draw": "80.5", "memory.used": "100000",
+                 "clocks_event_reasons.active": word}
+                for t, c, temp, word in triples]
+
+    def sampler(self, rows=(), error=None):
+        s = shape_a.GpuSampler()
+        s.rows, s.error = list(rows), error
+        return s
+
+    def test_stats_come_from_the_samples_inside_the_window(self):
+        s = self.sampler(self.rows((0, "2400", "50", "0x0"), (5, "1800", "70", "0x0"), (99, "900", "88", "0x0")))
+        gpu = s.between(0, 10)["gpu"]
+        self.assertEqual(gpu["samples"], 2)            # t=99 는 창 밖
+        self.assertEqual(gpu["sm_clock_mhz_min"], 1800)
+        self.assertEqual(gpu["sm_clock_mhz_mean"], 2100.0)
+        self.assertEqual(gpu["temp_c_max"], 70)
+
+    def test_throttle_words_are_kept_verbatim(self):
+        """스로틀 사유는 드라이버가 준 비트 그대로 남긴다 — 해석은 읽는 사람 몫이다."""
+        s = self.sampler(self.rows((0, "2400", "50", "0x0000000000000000"),
+                                   (5, "1200", "85", "0x0000000000000004")))
+        self.assertEqual(s.between(0, 10)["gpu"]["throttle_words"], ["0x0000000000000004"])
+
+    def test_a_missing_nvidia_smi_is_reported_not_hidden(self):
+        s = self.sampler(error="FileNotFoundError: nvidia-smi")
+        result = s.between(0, 10)
+        self.assertIsNone(result["gpu"])
+        self.assertIn("nvidia-smi", result["gpu_note"])
+
+    def test_an_empty_window_says_so(self):
+        self.assertIsNone(self.sampler().between(0, 10)["gpu"])
 
 
 if __name__ == "__main__":

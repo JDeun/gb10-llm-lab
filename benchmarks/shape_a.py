@@ -46,6 +46,7 @@ import json
 import os
 import random
 import statistics
+import subprocess
 import sys
 import threading
 import time
@@ -77,6 +78,76 @@ class Discard:
 
     def flush(self):
         return None
+
+
+GPU_FIELDS = ("clocks.sm", "clocks.mem", "utilization.gpu", "temperature.gpu", "power.draw",
+              "memory.used", "clocks_event_reasons.active")
+
+
+class GpuSampler(threading.Thread):
+    """Sample the GPU while the benchmark runs, because the same run twice is not the same run.
+
+    Four runs of this shape at one session count, same box, same engine arguments, came out between
+    322 and 791 calls/hour (2026-12-17). The difference sat in decode, and the fast run also loaded
+    its weights in two thirds of the time, which points at the machine's state rather than at the
+    client. Without clocks, power, temperature and the driver's own throttle word recorded beside
+    the measurement, the next repeat produces one more number and no explanation.
+
+    Sampling costs one subprocess every few seconds and is never allowed to interrupt a run: a
+    missing or failing `nvidia-smi` disables the sampler and is reported as such.
+    """
+
+    def __init__(self, interval: float = 5.0):
+        super().__init__(daemon=True)
+        self.interval, self.rows, self.stopped, self.error = interval, [], threading.Event(), None
+
+    def sample(self) -> list[str] | None:
+        out = subprocess.run(["nvidia-smi", f"--query-gpu={','.join(GPU_FIELDS)}",
+                              "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=20)
+        line = out.stdout.strip().splitlines()
+        return [v.strip() for v in line[0].split(",")] if line else None
+
+    def run(self):
+        while not self.stopped.is_set():
+            try:
+                values = self.sample()
+            except (OSError, subprocess.SubprocessError, ValueError) as exc:
+                self.error = f"{type(exc).__name__}: {exc}"
+                return
+            if values:
+                self.rows.append({"t": time.monotonic(), **dict(zip(GPU_FIELDS, values))})
+            self.stopped.wait(self.interval)
+
+    def between(self, start: float, end: float) -> dict:
+        """What the GPU was doing while one session count was measured."""
+        if self.error:
+            return {"gpu": None, "gpu_note": f"nvidia-smi 실패 — {self.error}"}
+        rows = [r for r in self.rows if start <= r["t"] <= end]
+        if not rows:
+            return {"gpu": None, "gpu_note": "표본 없음"}
+
+        def nums(field):
+            out = []
+            for r in rows:
+                try:
+                    out.append(float(r[field]))
+                except (TypeError, ValueError):
+                    pass
+            return out
+
+        clocks, power, temps, util = nums("clocks.sm"), nums("power.draw"), nums("temperature.gpu"), nums("utilization.gpu")
+        throttles = sorted({r["clocks_event_reasons.active"] for r in rows
+                            if r.get("clocks_event_reasons.active") not in (None, "", "0x0000000000000000")})
+        return {"gpu": {
+            "samples": len(rows),
+            "sm_clock_mhz_mean": round(statistics.fmean(clocks), 1) if clocks else None,
+            "sm_clock_mhz_min": min(clocks) if clocks else None,
+            "sm_clock_mhz_max": max(clocks) if clocks else None,
+            "power_w_mean": round(statistics.fmean(power), 1) if power else None,
+            "temp_c_max": max(temps) if temps else None,
+            "util_pct_mean": round(statistics.fmean(util), 1) if util else None,
+            "throttle_words": throttles,  # 드라이버가 보고한 사유 비트. 비어 있으면 스로틀 없음
+        }}
 
 
 def filler(words: int, seed: int = 0) -> str:
@@ -169,7 +240,10 @@ def run_sessions(bench, args, extra, body_words: int, sessions: int) -> tuple[li
         t.start()
     for t in threads:
         t.join()
-    return records, {"window_started_utc": window_start, "window_s": args.window_s, "warmup_per_session": args.warmup}
+    measured = [r["start_mono_s"] for r in records] + [r["end_mono_s"] for r in records]
+    return records, {"window_started_utc": window_start, "window_s": args.window_s,
+                     "warmup_per_session": args.warmup,
+                     "_from": min(measured, default=0.0), "_to": max(measured, default=0.0)}
 
 
 def percentile(values, q):
@@ -286,6 +360,8 @@ def parse_args(argv=None):
     p.add_argument("--timeout", type=float, default=600.0, help="Socket inactivity timeout, not a run deadline")
     p.add_argument("--omit-params", default="", help="Comma-separated request fields to drop")
     p.add_argument("--extra-body", help="JSON object merged into every request body")
+    p.add_argument("--gpu-sample-s", type=float, default=5.0,
+                   help="nvidia-smi 표본 간격(초). 0 이면 계측하지 않는다")
     p.add_argument("--keep-eos", action="store_true", help="Do not send ignore_eos (answers may end early)")
     p.add_argument("--api-key-env", help="Read the API key from this environment variable; never logged")
     p.add_argument("--manifest", help="JSON file of model/engine/settings provenance, copied into the summary")
@@ -304,6 +380,9 @@ def main(argv=None) -> int:
     if not args.keep_eos:
         extra.setdefault("ignore_eos", True)
     bench = load_bench()
+    gpu = GpuSampler(args.gpu_sample_s)
+    if args.gpu_sample_s > 0:
+        gpu.start()
 
     calibration = calibrate(bench, args, extra)
     if not calibration["within_tolerance"]:
@@ -313,7 +392,8 @@ def main(argv=None) -> int:
     runs = []
     for sessions in [int(s) for s in args.sessions.split(",") if s.strip()]:
         records, window = run_sessions(bench, args, extra, calibration["body_words"], sessions)
-        summary = summarize(records, sessions, window)
+        span = (window.pop("_from"), window.pop("_to"))
+        summary = {**summarize(records, sessions, window), **gpu.between(*span)}
         write_run(out, sessions, records, summary)
         runs.append(summary)
         steady = summary.get("steady_state") or {}
@@ -333,6 +413,9 @@ def main(argv=None) -> int:
         "manifest": json.loads(Path(args.manifest).read_text(encoding="utf-8")) if args.manifest else None,
         "runs": runs,
     }
+    gpu.stopped.set()
+    if gpu.rows:
+        (out / "gpu-samples.json").write_text(json.dumps(gpu.rows, indent=1) + "\n", encoding="utf-8")
     (out / "shape-a-summary.json").write_text(
         json.dumps(bench.redact(report, args.secret), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return 0
