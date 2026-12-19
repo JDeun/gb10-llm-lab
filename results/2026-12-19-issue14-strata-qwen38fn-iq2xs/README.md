@@ -35,7 +35,7 @@ strata generate: session is up (engine 0.1.59)
 strata generate: token graph hit path: 24576 resident experts, decided on the device
 strata serve: every expert is in the GPU cache (24576 of 24576): the CPU prefill share has nothing to take, so it is not armed by default (STRATA_PREFILL_CPU_SHARE=auto forces it)
 strata serve: the prompt path allocates its own buffers (too few cache slots to borrow)
-strata serve: a 8192-token chunk's prompt buffers need 3929 MiB on CUDA0, 3532 MiB free: 4096-token chunks
+strata serve: a 8192-token chunk's prompt buffers need 3929 MiB on CUDA0, 4389 MiB free: 6144-token chunks
 prefill: the GGUF experts are 100% in the page cache; the stager takes the RAM profile
 strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 0 for the earlier ones)
 strata verify: window up to 6 tokens, 57.2 MiB of device buffers (100% VRAM resident: zero-doorbell graph)
