@@ -1,0 +1,23 @@
+{
+  "sessions": 64,
+  "window_started_utc": "2026-12-16T13:21:13.003813+00:00",
+  "window_s": 120.0,
+  "warmup_per_session": 1,
+  "calls_completed": 82,
+  "calls_failed": 0,
+  "error_kinds": [],
+  "wall_s": 415.873,
+  "calls_per_hour": 709.8,
+  "prompt_tokens_total": 532099,
+  "completion_tokens_total": 20992,
+  "total_tokens_per_s": 1329.95,
+  "output_tokens_per_s": 50.48,
+  "prompt_tokens_mean": 6489.0,
+  "completion_tokens_mean": 256.0,
+  "ttft_s_p50": 223.4658,
+  "ttft_s_p95": 303.181,
+  "latency_s_p50": 255.4028,
+  "latency_s_p95": 334.5456,
+  "answers_cut_at_max_tokens": 82,
+  "token_accounting": "total = prompt + completion, as reported by the server's usage field"
+}

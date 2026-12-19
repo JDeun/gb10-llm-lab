@@ -4,6 +4,7 @@
 결과는 멀쩡해 보이면서 다른 형상을 잰 것이 된다 -- 그게 이 저장소가 한 번 겪은 실패다.
 """
 import importlib.util
+import json
 import sys
 import tempfile
 import unittest
@@ -85,6 +86,50 @@ class FlattenOutput(unittest.TestCase):
     def test_a_missing_directory_is_not_an_error(self):
         """측정기가 시작도 못 하고 죽은 경우에도 정리 단계가 항목을 실패시키면 안 된다."""
         lab_suite.flatten_shape_a(self.base / "없음", self.base)
+
+
+
+class EngineLogExcerpt(unittest.TestCase):
+    """엔진 로그에서 실행마다 갈릴 수 있는 줄만 결과 옆에 남긴다."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.base = Path(self.tmp.name) / "bundle"
+        self.base.mkdir()
+        self.logs = Path(self.tmp.name) / "logs"
+        self.logs.mkdir()
+        self.original, lab_suite.LLM = lab_suite.LLM, Path(self.tmp.name)
+
+    def tearDown(self):
+        lab_suite.LLM = self.original
+        self.tmp.cleanup()
+
+    def write(self, text):
+        (self.logs / "demo.server.log").write_text(text, encoding="utf-8")
+
+    def read(self):
+        return json.loads((self.base / "shape-a-engine.json").read_text(encoding="utf-8"))
+
+    def test_only_the_telling_lines_are_kept(self):
+        self.write("시작합니다\nCUDA graph capturing 끝\n무관한 줄\nAvg prompt throughput: 100\n")
+        kept = lab_suite.engine_log_excerpt({"id": "demo", "engine": "vllm"}, self.base)
+        self.assertEqual(kept, 2)
+        self.assertEqual(self.read()["lines"],
+                         ["CUDA graph capturing 끝", "Avg prompt throughput: 100"])
+
+    def test_a_long_log_keeps_both_ends(self):
+        """기동 때의 설정과 끝 무렵의 처리량이 둘 다 필요하다 — 가운데를 버린다."""
+        self.write("\n".join(f"Avg prompt throughput: {i}" for i in range(50)))
+        lab_suite.engine_log_excerpt({"id": "demo", "engine": "vllm"}, self.base, limit=10)
+        kept = self.read()
+        self.assertEqual(kept["matched_lines"], 50)
+        self.assertEqual(kept["lines"][0], "Avg prompt throughput: 0")
+        self.assertEqual(kept["lines"][-1], "Avg prompt throughput: 49")
+        self.assertEqual(len(kept["lines"]), 10)
+
+    def test_a_missing_log_is_not_an_error(self):
+        self.assertEqual(lab_suite.engine_log_excerpt({"id": "없음", "engine": "vllm"}, self.base), 0)
+        self.assertFalse((self.base / "shape-a-engine.json").exists())
 
 
 if __name__ == "__main__":
