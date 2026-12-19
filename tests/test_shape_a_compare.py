@@ -32,6 +32,10 @@ class ForeignMemory(unittest.TestCase):
         self.assertIsNone(sac.foreign_memory_mib(None))
         self.assertEqual(sac.foreign_memory_mib({"gpu_processes": []}), 0)
 
+    def test_clocks_without_a_process_list_is_still_no_telemetry(self):
+        """프로세스 목록을 적기 전 판으로 돈 실행을 0 으로 세면 없는 사실이 만들어진다."""
+        self.assertIsNone(sac.foreign_memory_mib({"sm_clock_mhz_mean": 2400.0}))
+
     def test_an_unreadable_memory_value_is_skipped_not_crashed(self):
         gpu = {"gpu_processes": [{"name": "python3", "memory_mib": "[N/A]"},
                                  {"name": "python3", "memory_mib": "100"}]}
@@ -88,6 +92,34 @@ class Report(unittest.TestCase):
     def test_two_measured_runs_are_not_enough_for_a_relation(self):
         paths = [self.bundle("rep1", 322.0, 18000), self.bundle("rep2", 791.0, 0)]
         self.assertIn("상관을 내기엔 부족하다", sac.report(sac.rows(paths)))
+
+
+class KvCacheSize(unittest.TestCase):
+    """엔진이 기동 때 정한 KV 캐시 크기 — 그 실행의 처리량을 수명 내내 묶는 값."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.summary = self.dir / "shape-a-summary.json"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def write_engine(self, *lines):
+        (self.dir / "shape-a-engine.json").write_text(
+            json.dumps({"lines": list(lines)}), encoding="utf-8")
+
+    def test_the_token_count_is_read_from_the_engine_log(self):
+        self.write_engine("INFO [core.py:99] GPU KV cache size: 1,160,730 tokens")
+        self.assertEqual(sac.kv_cache_tokens(self.summary), 1160730)
+
+    def test_the_last_report_wins(self):
+        """엔진이 여러 번 적으면 마지막이 실제로 쓰인 값이다."""
+        self.write_engine("GPU KV cache size: 100 tokens", "GPU KV cache size: 679,682 tokens")
+        self.assertEqual(sac.kv_cache_tokens(self.summary), 679682)
+
+    def test_a_bundle_without_an_engine_log_gives_nothing(self):
+        self.assertIsNone(sac.kv_cache_tokens(self.summary))
 
 
 if __name__ == "__main__":

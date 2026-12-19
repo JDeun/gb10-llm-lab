@@ -8,6 +8,7 @@
 컴파일 경로나 전력 상태 쪽에서 다시 찾아야 한다 -- 그 구분이 이 도구의 목적이다.
 """
 import json
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -21,8 +22,12 @@ def is_foreign(name: str) -> bool:
 
 
 def foreign_memory_mib(gpu: dict | None) -> int | None:
-    """측정 중 남의 작업이 쥐고 있던 GPU 메모리 합. 계측이 없으면 None."""
-    if not gpu:
+    """측정 중 남의 작업이 쥐고 있던 GPU 메모리 합. 계측이 없으면 None.
+
+    프로세스 목록을 적기 전 판으로 돈 실행이 있다. 그 실행의 `gpu` 에는 클럭은 있고 목록만
+    없는데, 이것을 0 으로 세면 "혼자 썼다"는 없는 사실이 만들어진다. 키가 없으면 None 이다.
+    """
+    if not gpu or "gpu_processes" not in gpu:
         return None
     total = 0
     for app in gpu.get("gpu_processes", []):
@@ -32,6 +37,23 @@ def foreign_memory_mib(gpu: dict | None) -> int | None:
             except (TypeError, ValueError):
                 pass
     return total
+
+
+KV_TOKENS = re.compile(r"KV cache size: ([\d,]+) tokens")
+
+
+def kv_cache_tokens(bundle: Path) -> int | None:
+    """엔진이 기동 때 잡은 KV 캐시 크기.
+
+    vLLM 은 이 값을 기동 시점의 여유 메모리에서 한 번 정하고, 그 뒤로 바꾸지 않는다. 그래서
+    기동하는 그 순간 카드에 누가 있었느냐가 그 실행의 수명 내내 처리량을 결정한다 -- 측정 중의
+    동거 여부보다 이 값이 먼저다.
+    """
+    path = bundle.parent / "shape-a-engine.json"
+    if not path.exists():
+        return None
+    found = KV_TOKENS.findall(path.read_text(encoding="utf-8"))
+    return int(found[-1].replace(",", "")) if found else None
 
 
 def rows(bundles: list[Path]) -> list[dict]:
@@ -51,6 +73,7 @@ def rows(bundles: list[Path]) -> list[dict]:
                 "temp_c_max": (gpu or {}).get("temp_c_max"),
                 "throttle_words": (gpu or {}).get("throttle_words") or [],
                 "foreign_mib": foreign_memory_mib(gpu),
+                "kv_tokens": kv_cache_tokens(path),
             })
     return out
 
@@ -76,13 +99,13 @@ def spread(values: list[float]) -> dict:
 
 
 def report(data: list[dict]) -> str:
-    lines = ["%-46s %4s %9s %9s %9s %9s %10s" %
-             ("실행", "세션", "호출/시간", "출력tok/s", "SM클럭", "전력W", "동거MiB")]
+    lines = ["%-32s %4s %9s %9s %11s %9s %9s" %
+             ("실행", "세션", "호출/시간", "출력tok/s", "KV토큰", "전력W", "동거MiB")]
     for r in data:
-        lines.append("%-46s %4s %9s %9s %9s %9s %10s" % (
-            r["run"][-46:], r["sessions"] or "-",
+        lines.append("%-32s %4s %9s %9s %11s %9s %9s" % (
+            r["run"][-32:], r["sessions"] or "-",
             r["calls_per_hour"] or "-", r["output_tokens_per_s"] or "-",
-            r["sm_clock_mhz_mean"] or "-", r["power_w_mean"] or "-",
+            f'{r["kv_tokens"]:,}' if r["kv_tokens"] else "-", r["power_w_mean"] or "-",
             "계측없음" if r["foreign_mib"] is None else r["foreign_mib"]))
 
     calls = spread([r["calls_per_hour"] for r in data])
@@ -97,6 +120,12 @@ def report(data: list[dict]) -> str:
     else:
         rho = correlation([p[0] for p in pairs], [p[1] for p in pairs])
         lines.append("동거 점유 대 처리량: 표본 %d개, 상관 %s (상관은 원인이 아니다)" % (len(pairs), rho))
+
+    kv_pairs = [(float(r["kv_tokens"]), float(r["calls_per_hour"])) for r in data
+                if r["kv_tokens"] and r["calls_per_hour"]]
+    if len(kv_pairs) >= 3:
+        lines.append("KV 캐시 크기 대 처리량: 표본 %d개, 상관 %s" % (
+            len(kv_pairs), correlation([p[0] for p in kv_pairs], [p[1] for p in kv_pairs])))
 
     throttled = [r["run"] for r in data if r["throttle_words"]]
     lines.append("드라이버 스로틀 보고: %s" % (", ".join(throttled) if throttled else "없음"))
