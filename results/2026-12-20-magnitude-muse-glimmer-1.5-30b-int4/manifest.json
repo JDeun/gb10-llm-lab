@@ -14,12 +14,12 @@
   "storage_model": "BG7 KIOXIA 1024GB",
   "storage_path": "<user-home>/.",
   "filesystem": "ext4",
-  "available_storage_bytes": 226177433600,
+  "available_storage_bytes": 225929285632,
   "power_profile": "default (not changed)",
   "ambient_temperature_c": null
  },
  "model": {
-  "api_alias": null,
+  "api_alias": "hf:google/gemma-4-31B-it-qat-q4_0-gguf/gemma-4-31B_q4_0-it.gguf",
   "repository": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
   "revision": null,
   "artifact_fingerprint": null,
