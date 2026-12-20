@@ -66,5 +66,76 @@ class RepoStillQueued(unittest.TestCase):
         self.assertFalse(lab_runner.repo_still_queued({"id": "first", "engine": "strata"}))
 
 
+
+class DraftModel(unittest.TestCase):
+    """투기 디코딩용 드래프트 모델도 실행기가 받고, 세고, 치운다.
+
+    엔진에 맡기면 기동할 때 제가 알아서 내려받는다 -- 아무도 세지 않은 주간 예산을 쓰고,
+    아무도 지우지 않는 디렉터리를 남긴다.
+    """
+
+    def test_a_draft_repository_is_part_of_the_entry(self):
+        entry = {"id": "x", "repository": "vendor/Model", "draft_repository": "vendor/Model-draft"}
+        self.assertEqual(lab_runner.repositories(entry), ["vendor/Model", "vendor/Model-draft"])
+
+    def test_an_entry_without_one_is_unchanged(self):
+        self.assertEqual(lab_runner.repositories({"id": "x", "repository": "vendor/Model"}), ["vendor/Model"])
+
+    def test_sharing_only_the_draft_repo_still_keeps_the_files(self):
+        """드래프트를 같이 쓰는 항목이 뒤에 있으면 그 파일도 남겨야 한다."""
+        self.queue([{"id": "first", "engine": "vllm", "repository": "vendor/A", "draft_repository": "vendor/D"},
+                    {"id": "second", "engine": "vllm", "repository": "vendor/B", "draft_repository": "vendor/D"}])
+        self.assertTrue(lab_runner.repo_still_queued(
+            {"id": "first", "engine": "vllm", "repository": "vendor/A", "draft_repository": "vendor/D"}))
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.saved = (lab_runner.QUEUE, lab_runner.STATE)
+        lab_runner.QUEUE, lab_runner.STATE = self.dir / "queue.json", self.dir / "state.json"
+
+    def tearDown(self):
+        lab_runner.QUEUE, lab_runner.STATE = self.saved
+        self.tmp.cleanup()
+
+    def queue(self, entries):
+        lab_runner.QUEUE.write_text(json.dumps({"entries": entries}), encoding="utf-8")
+        lab_runner.STATE.write_text("{}", encoding="utf-8")
+
+
+class ShardSelection(unittest.TestCase):
+    """서빙할 파일과 드래프트 파일을 이름순 우연이 아니라 명시로 가른다."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.snap = Path(self.tmp.name) / "snap"
+        self.snap.mkdir(parents=True)
+        self.saved = lab_runner.hf_snapshot
+        lab_runner.hf_snapshot = lambda repo: self.snap
+
+    def tearDown(self):
+        lab_runner.hf_snapshot = self.saved
+        self.tmp.cleanup()
+
+    def make(self, *names):
+        for n in names:
+            (self.snap / n).write_bytes(b"")
+
+    def test_the_draft_file_is_never_served_as_the_model(self):
+        self.make("aaa-draft.gguf", "Model-Q4.gguf")   # 이름순으로는 드래프트가 먼저다
+        entry = {"id": "x", "repository": "v/R", "draft_file": "aaa-draft.gguf"}
+        self.assertEqual(lab_runner.first_shard(entry).name, "Model-Q4.gguf")
+        self.assertEqual(lab_runner.draft_shard(entry).name, "aaa-draft.gguf")
+
+    def test_a_missing_draft_file_fails_loudly(self):
+        self.make("Model-Q4.gguf")
+        with self.assertRaises(lab_runner.EntryFailed):
+            lab_runner.draft_shard({"id": "x", "repository": "v/R", "draft_file": "nope.gguf"})
+
+    def test_no_draft_asked_for_means_none_used(self):
+        self.make("Model-Q4.gguf")
+        self.assertIsNone(lab_runner.draft_shard({"id": "x", "repository": "v/R"}))
+
+
 if __name__ == "__main__":
     unittest.main()

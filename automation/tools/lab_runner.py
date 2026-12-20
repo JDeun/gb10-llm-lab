@@ -167,8 +167,8 @@ def entry_files(entry: dict, new_dirs: set[Path]) -> set[Path]:
     paths |= {COLI_MODELS / (entry["id"] + ".parts")}
     # InferSSD with -hf (and any non-Strata engine) also lands in the HF cache's shared blob store
     if entry["engine"] != "strata":
-        repo_dir = HF_HUB / ("models--" + entry["repository"].replace("/", "--"))
-        paths |= link_targets(repo_dir) | {repo_dir}
+        for repo in repositories(entry):
+            paths |= link_targets(repo_dir(repo)) | {repo_dir(repo)}
     return paths
 
 
@@ -188,14 +188,16 @@ def hf_download(entry: dict) -> None:
     # measured before the fetch: afterwards every entry looks complete, so resume and re-fetch
     # are indistinguishable and the second transfer would go uncounted.
     resumed = bool(bytes_on_disk(entry))
-    cmd = [str(HOME / ".local/bin/uvx"), "--from", "huggingface_hub[hf_xet]", "hf", "download", entry["repository"]]
-    for pat in entry.get("hf_include", []):
-        cmd += ["--include", pat]
-    for pat in entry.get("hf_exclude", []):
-        cmd += ["--exclude", pat]
-    log(f"download {entry['repository']}")
     try:
-        run(cmd, timeout=DOWNLOAD_TIMEOUT_S)
+        for repo in repositories(entry):
+            cmd = [str(HOME / ".local/bin/uvx"), "--from", "huggingface_hub[hf_xet]", "hf", "download", repo]
+            if repo == entry["repository"]:  # 패턴은 본체에만 적용된다. 드래프트는 통째로 작다.
+                for pat in entry.get("hf_include", []):
+                    cmd += ["--include", pat]
+                for pat in entry.get("hf_exclude", []):
+                    cmd += ["--exclude", pat]
+            log(f"download {repo}")
+            run(cmd, timeout=DOWNLOAD_TIMEOUT_S)
     except EntryFailed as exc:  # slow/flaky network: resumable, retried separately from engine failures
         if not internet_up():
             # the whole network is down (2026-11-27: a 3-day outage burned 16 entries and 478 GB of
@@ -271,6 +273,8 @@ def start_vllm(entry: dict):
     run(["docker", "run", "-d", "--name", "lab-vllm", "--gpus", "all", "--ipc=host", "--memory", "108g", "--memory-swap", "112g",
          "-v", f"{HOME}/.cache/huggingface:/root/.cache/huggingface",
          # a model whose support is not in a vLLM release yet can name its own image (see docs/automation.md)
+         # the draft model is already on disk; offline keeps the engine from fetching an uncounted copy
+         *(["-e", "HF_HUB_OFFLINE=1"] if entry.get("draft_repository") else []),
          "-p", f"127.0.0.1:{PORTS['vllm']}:8000", entry.get("vllm_image", VLLM_IMAGE), entry["repository"],
          "--served-model-name", entry["id"], "--host", "0.0.0.0", "--port", "8000", *entry.get("vllm_args", [])])
     # Keep the whole log like every other engine. vLLM prints the real cause long before the end, so a
@@ -293,10 +297,26 @@ def start_strata(entry: dict):
 
 def first_shard(entry: dict) -> Path:
     snap = hf_snapshot(entry["repository"])
-    shards = sorted(snap.rglob("*-00001-of-*.gguf")) or sorted(f for f in snap.rglob("*.gguf") if "mmproj" not in f.name)
+    draft = entry.get("draft_file")
+    def servable(f: Path) -> bool:
+        # mmproj is a vision projector, draft_file is the speculative-decoding draft: neither is the model
+        return "mmproj" not in f.name and f.name != draft
+    shards = sorted(f for f in snap.rglob("*-00001-of-*.gguf") if servable(f)) \
+        or sorted(f for f in snap.rglob("*.gguf") if servable(f))
     if not shards:
         raise EntryFailed("download_missing", "no gguf file")
     return shards[0]
+
+
+def draft_shard(entry: dict) -> Path | None:
+    """The draft model for speculative decoding, when the entry names one in its own repo."""
+    name = entry.get("draft_file")
+    if not name:
+        return None
+    found = [f for f in hf_snapshot(entry["repository"]).rglob("*.gguf") if f.name == name]
+    if not found:
+        raise EntryFailed("download_missing", f"draft {name}")
+    return found[0]
 
 
 def server_log(entry: dict):
@@ -312,8 +332,10 @@ def start_gguf_server(entry: dict, binary: Path, port: int):
     """llama.cpp-compatible server (mainline or ik_llama.cpp) on the entry's first GGUF shard."""
     require(binary)
     shard = first_shard(entry)
+    draft = draft_shard(entry)
     proc = subprocess.Popen([str(binary), "-m", str(shard), "--host", "127.0.0.1", "--port", str(port),
-                             "-ngl", "999", "-fa", "on", "--jinja", "--alias", entry["id"], *entry.get("llama_args", [])],
+                             "-ngl", "999", "-fa", "on", "--jinja", "--alias", entry["id"],
+                             *(["-md", str(draft)] if draft else []), *entry.get("llama_args", [])],
                             stdout=server_log(entry), stderr=subprocess.STDOUT)
     return lambda: proc.poll() is None
 
@@ -592,10 +614,10 @@ def repo_still_queued(entry: dict) -> bool:
     the very next thing to run.
     """
     queue, state = load_json(QUEUE, {"entries": []}), load_json(STATE, {})
-    repo = entry.get("repository")
-    if not repo:
+    mine = set(repositories(entry))
+    if not mine:
         return False
-    return any(other["id"] != entry["id"] and other.get("repository") == repo and engine_ready(other)
+    return any(other["id"] != entry["id"] and mine & set(repositories(other)) and engine_ready(other)
                for other in pending_entries(queue, state))
 
 
@@ -607,10 +629,25 @@ LEDGER = LLM / "download-ledger.json"  # [{"id", "bytes", "at"}] of downloads th
 WEEK_S = 7 * 86400
 
 
+def repositories(entry: dict) -> list[str]:
+    """Every HF repo this entry needs: its weights, and a speculative-decoding draft model if it has one.
+
+    A draft model is a second set of weights that has to be on disk before the server starts. Left to
+    itself the engine would fetch it over the network at startup, which spends weekly budget nobody
+    counted and leaves a directory nobody deletes. The runner fetches it, charges it and cleans it up
+    with the rest of the entry.
+    """
+    return [r for r in (entry.get("repository"), entry.get("draft_repository")) if r]
+
+
+def repo_dir(repo: str) -> Path:
+    return HF_HUB / ("models--" + repo.replace("/", "--"))
+
+
 def bytes_on_disk(entry: dict) -> int:
-    """Bytes of this entry's HF repo already fetched. 0 means a fetch transfers the whole file again."""
-    repo_dir = HF_HUB / ("models--" + entry["repository"].replace("/", "--"))
-    return sum(t.stat().st_size for t in link_targets(repo_dir) if t.exists())
+    """Bytes of this entry's HF repos already fetched. 0 means a fetch transfers the whole file again."""
+    return sum(t.stat().st_size for repo in repositories(entry)
+               for t in link_targets(repo_dir(repo)) if t.exists())
 
 
 def needs_download(entry: dict) -> bool:
