@@ -37,7 +37,7 @@ llama_model_loader: - type q4_K:  418 tensors
 llama_model_load: error loading model: error loading model vocabulary: unknown pre-tokenizer type: 'inkling2'
 llama_model_load_from_file: failed to load model
 llama_init_from_gpt_params: error: failed to load model '<user-home>/.cache/huggingface/hub/models--meta-models--Muse-Glimmer-1.5-30B-GGUF/snapshots/916bf4e6737f6e99751310a7d4c569f21da516aa/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf'
- ERR [              load_model] unable to load model | tid="264339966376128" timestamp=1797746164 model="<user-home>/.cache/huggingface/hub/models--meta-models--Muse-Glimmer-1.5-30B-GGUF/snapshots/916bf4e6737f6e99751310a7d4c569f21da516aa/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf"
+ ERR [              load_model] unable to load model | tid="269837566064832" timestamp=1797746204 model="<user-home>/.cache/huggingface/hub/models--meta-models--Muse-Glimmer-1.5-30B-GGUF/snapshots/916bf4e6737f6e99751310a7d4c569f21da516aa/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf"
 
 ```
 
