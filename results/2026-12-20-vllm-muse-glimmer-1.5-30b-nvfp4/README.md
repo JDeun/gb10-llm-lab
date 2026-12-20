@@ -25,23 +25,23 @@
 엔진 로그 끝부분:
 
 ```
-20T12:24:09.798761211Z RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+20T12:25:19.847526660Z RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
 --- last lines ---
-2026-12-20T12:24:09.798501982Z            ^^^^^^^^^^^^^^
-2026-12-20T12:24:09.798503246Z   File "/usr/local/lib/python3.12/dist-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
-2026-12-20T12:24:09.798504238Z     return func(*args, **kwargs)
-2026-12-20T12:24:09.798505150Z            ^^^^^^^^^^^^^^^^^^^^^
-2026-12-20T12:24:09.798505918Z   File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/core_client.py", line 1120, in __init__
-2026-12-20T12:24:09.798507006Z     super().__init__(
-2026-12-20T12:24:09.798507806Z   File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/core_client.py", line 682, in __init__
-2026-12-20T12:24:09.798508781Z     with launch_core_engines(
-2026-12-20T12:24:09.798509613Z   File "/usr/lib/python3.12/contextlib.py", line 144, in __exit__
-2026-12-20T12:24:09.798510573Z     next(self.gen)
-2026-12-20T12:24:09.798511293Z   File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/utils.py", line 1351, in launch_core_engines
-2026-12-20T12:24:09.798748076Z     wait_for_engine_startup(
-2026-12-20T12:24:09.798758971Z   File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/utils.py", line 1431, in wait_for_engine_startup
-2026-12-20T12:24:09.798760347Z     raise RuntimeError(
-2026-12-20T12:24:09.798761211Z RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+2026-12-20T12:25:19.846717257Z            ^^^^^^^^^^^^^^
+2026-12-20T12:25:19.846718137Z   File "/usr/local/lib/python3.12/dist-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+2026-12-20T12:25:19.846764953Z     return func(*args, **kwargs)
+2026-12-20T12:25:19.846765961Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-20T12:25:19.846766729Z   File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/core_client.py", line 1120, in __init__
+2026-12-20T12:25:19.846885400Z     super().__init__(
+2026-12-20T12:25:19.846886504Z   File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/core_client.py", line 682, in __init__
+2026-12-20T12:25:19.847093799Z     with launch_core_engines(
+2026-12-20T12:25:19.847103031Z   File "/usr/lib/python3.12/contextlib.py", line 144, in __exit__
+2026-12-20T12:25:19.847144278Z     next(self.gen)
+2026-12-20T12:25:19.847145430Z   File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/utils.py", line 1351, in launch_core_engines
+2026-12-20T12:25:19.847336437Z     wait_for_engine_startup(
+2026-12-20T12:25:19.847337925Z   File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/utils.py", line 1431, in wait_for_engine_startup
+2026-12-20T12:25:19.847525364Z     raise RuntimeError(
+2026-12-20T12:25:19.847526660Z RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
 ```
 
 측정이 끝난 모델 파일은 결과 커밋 후 디스크 확보를 위해 삭제합니다.
