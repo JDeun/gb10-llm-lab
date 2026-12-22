@@ -9128,10 +9128,11 @@
       ],
       "quality": true,
       "notes": [
-        "Muse-Glimmer 1.5 (2026-12-10, apache-2.0). 30B 급이 큐에 없었고 NVFP4·GGUF·보조 드래프트 모델이 모두 공개돼 있다. KV 캐시를 고정해 둔다 -- 고정하지 않으면 같은 설정이 3 배까지 갈린다(12-19 확인)."
+        "Muse-Glimmer 1.5 (2026-12-10, apache-2.0). 30B 급이 큐에 없었고 NVFP4·GGUF·보조 드래프트 모델이 모두 공개돼 있다. KV 캐시를 고정해 둔다 -- 고정하지 않으면 같은 설정이 3 배까지 갈린다(12-19 확인). v0.32.0 은 이 가중치를 못 읽는다(텐서 6656 vs 3328, 12-20). 모델 전용 이미지 vllm/vllm-openai:muse-glimmer-15-arm64-cu130 로 재시도한다."
       ],
       "license_class": "free",
-      "priority": 26
+      "priority": 26,
+      "vllm_image": "vllm/vllm-openai:muse-glimmer-15-arm64-cu130"
     },
     {
       "id": "llamacpp-muse-glimmer-1.5-30b-int4",
@@ -9360,10 +9361,11 @@
       ],
       "quality": true,
       "notes": [
-        "투기 디코딩: 같은 공개본에 딸려 온 드래프트 모델을 붙인다. 배포 핀이 쓰는 MTP 와 직접 비교할 자리다. 드래프트 없는 같은 항목이 짝이다. 드래프트 가중치는 실행기가 미리 받아 두고 컨테이너는 오프라인으로 띄운다."
+        "투기 디코딩: 같은 공개본에 딸려 온 드래프트 모델을 붙인다. 배포 핀이 쓰는 MTP 와 직접 비교할 자리다. 드래프트 없는 같은 항목이 짝이다. 드래프트 가중치는 실행기가 미리 받아 두고 컨테이너는 오프라인으로 띄운다. v0.32.0 은 이 가중치를 못 읽는다(텐서 6656 vs 3328, 12-20). 모델 전용 이미지 vllm/vllm-openai:muse-glimmer-15-arm64-cu130 로 재시도한다."
       ],
       "license_class": "free",
-      "priority": 25
+      "priority": 25,
+      "vllm_image": "vllm/vllm-openai:muse-glimmer-15-arm64-cu130"
     }
   ],
   "excluded": [
