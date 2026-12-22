@@ -9284,13 +9284,13 @@
       "llama_args": [
         "-c",
         "32768",
-        "--draft-max",
+        "--spec-draft-n-max",
         "3",
-        "--draft-min",
+        "--spec-draft-n-min",
         "1"
       ],
       "notes": [
-        "투기 디코딩: 같은 공개본에 딸려 온 드래프트 모델을 붙인다. 배포 핀이 쓰는 MTP 와 직접 비교할 자리다. 드래프트 없는 같은 항목이 짝이다. colibri·magnitude·inferssd 는 기동 경로가 달라 -md 를 받지 않는다 -- 따로 배선이 필요하다."
+        "투기 디코딩: 같은 공개본에 딸려 온 드래프트 모델을 붙인다. 배포 핀이 쓰는 MTP 와 직접 비교할 자리다. 드래프트 없는 같은 항목이 짝이다. colibri·magnitude·inferssd 는 기동 경로가 달라 -md 를 받지 않는다 -- 따로 배선이 필요하다. --draft-max 는 이 빌드에서 제거됐다(12-20 실패). --spec-draft-n-max 로 고친다."
       ],
       "license_class": "free",
       "priority": 25
@@ -9325,7 +9325,8 @@
         "투기 디코딩: 같은 공개본에 딸려 온 드래프트 모델을 붙인다. 배포 핀이 쓰는 MTP 와 직접 비교할 자리다. 드래프트 없는 같은 항목이 짝이다. colibri·magnitude·inferssd 는 기동 경로가 달라 -md 를 받지 않는다 -- 따로 배선이 필요하다."
       ],
       "license_class": "free",
-      "priority": 25
+      "priority": 25,
+      "hold": "ik_llama.cpp 가 inkling2 프리토크나이저를 모른다 — 본체 항목이 같은 이유로 실패(12-20)"
     },
     {
       "id": "vllm-muse-glimmer-1.5-30b-nvfp4-spec",
