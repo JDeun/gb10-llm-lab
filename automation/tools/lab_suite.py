@@ -65,8 +65,24 @@ ENGINE_SOURCES = {"llamacpp": LLM / "src/llama.cpp", "ikllama": LLM / "src/ik_ll
                   "prism": LLM / "src/prism-llama.cpp", "nariq": LLM / "src/nari-llama.cpp"}
 
 
-def engine_revision(engine: str) -> str:
-    """Static engine label plus the checked-out commit, so a rebuilt engine is recorded correctly."""
+def image_digest(image: str) -> str | None:
+    """A tag can move under us -- nightly builds reuse the same one. The digest says which build ran."""
+    out = subprocess.run(["docker", "image", "inspect", "--format", "{{index .RepoDigests 0}}", image],
+                         capture_output=True, text=True, check=False).stdout.strip()
+    return out or None
+
+
+def engine_revision(engine: str, entry: dict | None = None) -> str:
+    """Static engine label plus the checked-out commit, so a rebuilt engine is recorded correctly.
+
+    A container engine carries no source tree, so the image is the revision -- and an entry may pin
+    its own image. Recording the default while another image ran makes the manifest say something
+    untrue about the measurement.
+    """
+    if engine == "vllm":
+        image = (entry or {}).get("vllm_image") or ENGINE_REVISIONS["vllm"]
+        digest = image_digest(image)
+        return f"{image} ({digest})" if digest else image
     label = ENGINE_REVISIONS.get(engine, engine)
     src = ENGINE_SOURCES.get(engine)
     if src and (src / ".git").exists():
@@ -81,7 +97,7 @@ def manifest_path(eid: str) -> Path:
 
 
 def write_manifest(entry: dict, alias: str | None) -> Path:
-    engine_rev = engine_revision(entry["engine"])
+    engine_rev = engine_revision(entry["engine"], entry)
     command = (entry.get("launch") or entry.get("vllm_args") or entry.get("llama_args")
                or entry.get("inferssd_args") or entry.get("colibri_args") or [])
     spec = {"experiment_id": f"{datetime.now():%Y-%m-%d}-{entry['id']}",
