@@ -25,20 +25,20 @@
 엔진 로그 끝부분:
 
 ```
-76792Z   File "/usr/local/lib/python3.14/dist-packages/vllm/entrypoints/launchers/frontend_selection.py", line 96, in lookup_model_facts
-2026-12-23T20:17:58.300277784Z     model_config = AsyncEngineArgs.from_cli_args(args).create_model_config()
-2026-12-23T20:17:58.300278600Z   File "/usr/local/lib/python3.14/dist-packages/vllm/engine/arg_utils.py", line 2115, in create_model_config
-2026-12-23T20:17:58.300279624Z     return ModelConfig(
-2026-12-23T20:17:58.300280408Z         model=self.model,
-2026-12-23T20:17:58.300281272Z     ...<74 lines>...
-2026-12-23T20:17:58.300282088Z         renderer_num_workers=self.renderer_num_workers,
-2026-12-23T20:17:58.300282984Z     )
-2026-12-23T20:17:58.300283736Z   File "/usr/local/lib/python3.14/dist-packages/pydantic/_internal/_dataclasses.py", line 121, in __init__
-2026-12-23T20:17:58.300284696Z     s.__pydantic_validator__.validate_python(ArgsKwargs(args, kwargs), self_instance=s)
-2026-12-23T20:17:58.300285608Z     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-23T20:17:58.300297736Z pydantic_core._pydantic_core.ValidationError: 1 validation error for ModelConfig
-2026-12-23T20:17:58.300298616Z   Value error, Unsupported Kanana2OProcessor.from_pretrained argument(s): ['tokenizer']. [type=value_error, input_value=ArgsKwargs((), {'model': ...rer_num_workers': None}), input_type=ArgsKwargs]
-2026-12-23T20:17:58.300300088Z     For further information visit https://errors.pydantic.dev/2.14/v/value_error
+95362Z   File "/usr/local/lib/python3.14/dist-packages/vllm/entrypoints/launchers/frontend_selection.py", line 96, in lookup_model_facts
+2026-12-23T20:18:38.971396306Z     model_config = AsyncEngineArgs.from_cli_args(args).create_model_config()
+2026-12-23T20:18:38.971397122Z   File "/usr/local/lib/python3.14/dist-packages/vllm/engine/arg_utils.py", line 2115, in create_model_config
+2026-12-23T20:18:38.971398082Z     return ModelConfig(
+2026-12-23T20:18:38.971398834Z         model=self.model,
+2026-12-23T20:18:38.971399666Z     ...<74 lines>...
+2026-12-23T20:18:38.971400578Z         renderer_num_workers=self.renderer_num_workers,
+2026-12-23T20:18:38.971401362Z     )
+2026-12-23T20:18:38.971402178Z   File "/usr/local/lib/python3.14/dist-packages/pydantic/_internal/_dataclasses.py", line 121, in __init__
+2026-12-23T20:18:38.971403026Z     s.__pydantic_validator__.validate_python(ArgsKwargs(args, kwargs), self_instance=s)
+2026-12-23T20:18:38.971404018Z     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-23T20:18:38.971419682Z pydantic_core._pydantic_core.ValidationError: 1 validation error for ModelConfig
+2026-12-23T20:18:38.971420642Z   Value error, Unsupported Kanana2OProcessor.from_pretrained argument(s): ['tokenizer']. [type=value_error, input_value=ArgsKwargs((), {'model': ...rer_num_workers': None}), input_type=ArgsKwargs]
+2026-12-23T20:18:38.971421538Z     For further information visit https://errors.pydantic.dev/2.14/v/value_error
 ```
 
 측정이 끝난 모델 파일은 결과 커밋 후 디스크 확보를 위해 삭제합니다.
