@@ -1360,10 +1360,13 @@
         "--max-num-seqs",
         "2",
         "--gpu-memory-utilization",
-        "0.92"
+        "0.92",
+        "--kv-cache-memory-bytes",
+        "28000000000"
       ],
       "notes": [
-        "Answer quality, first 30 items per set (2.5 tok/s dense 128B)."
+        "Answer quality, first 30 items per set (2.5 tok/s dense 128B).",
+        "KV 캐시 고정: 명시하지 않으면 같은 설정이 재시작마다 3 배까지 갈린다(12-19 확인, #1787)."
       ],
       "quality": true,
       "quality_limit": 30,
@@ -1573,11 +1576,14 @@
         "--max-num-seqs",
         "1",
         "--reasoning-parser",
-        "qwen3"
+        "qwen3",
+        "--kv-cache-memory-bytes",
+        "28000000000"
       ],
       "notes": [
         "Capacity attempt: 132.7 GB checkpoint vs 121.6 GiB unified memory; expected to fail (recorded either way). Container memory capped.",
-        "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다."
+        "2026-12-04: capacity 는 납품 후보가 아니라 '돌기는 하는가' 확인이라 deferred 로 내렸다. 남은 전송량의 46%(2.84 TB)를 차지하면서 서비스 결정에는 기여하지 않는다. 정규 항목이 하나도 못 돌 때만 실행된다.",
+        "KV 캐시 고정: 명시하지 않으면 같은 설정이 재시작마다 3 배까지 갈린다(12-19 확인, #1787)."
       ],
       "license_class": "conditional",
       "deferred": true
@@ -1604,10 +1610,13 @@
         "--max-num-seqs",
         "4",
         "--reasoning-parser",
-        "qwen3"
+        "qwen3",
+        "--kv-cache-memory-bytes",
+        "28000000000"
       ],
       "notes": [
-        "Community pruned variant (65B, experts removed): a different model from Qwen3.8-Flash-Next; compare with care."
+        "Community pruned variant (65B, experts removed): a different model from Qwen3.8-Flash-Next; compare with care.",
+        "KV 캐시 고정: 명시하지 않으면 같은 설정이 재시작마다 3 배까지 갈린다(12-19 확인, #1787)."
       ],
       "license_class": "conditional"
     },
@@ -9366,6 +9375,250 @@
       "license_class": "free",
       "priority": 25,
       "vllm_image": "vllm/vllm-openai:muse-glimmer-15-arm64-cu130"
+    },
+    {
+      "id": "kvcontrol-vllm-qwen36-35b-a3b-pin-rep1",
+      "engine": "vllm",
+      "repository": "nvidia/Qwen3.6-35B-A3B-NVFP4",
+      "vision": false,
+      "size_bytes": 23400000000,
+      "context": [],
+      "vllm_args": [
+        "--max-model-len",
+        "65536",
+        "--trust-remote-code",
+        "--kv-cache-dtype",
+        "fp8",
+        "--attention-backend",
+        "flashinfer",
+        "--moe-backend",
+        "marlin",
+        "--gpu-memory-utilization",
+        "0.6",
+        "--max-num-seqs",
+        "16",
+        "--max-num-batched-tokens",
+        "8192",
+        "--enable-chunked-prefill",
+        "--async-scheduling",
+        "--enable-prefix-caching",
+        "--reasoning-parser",
+        "qwen3",
+        "--speculative-config",
+        "{\"method\":\"mtp\",\"num_speculative_tokens\":3,\"moe_backend\":\"triton\"}",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser",
+        "qwen3_xml",
+        "--kv-cache-memory-bytes",
+        "28000000000"
+      ],
+      "profile": "standard",
+      "concurrency_levels": [
+        1,
+        4,
+        8,
+        16
+      ],
+      "quality": false,
+      "notes": [
+        "대조 실험: 리그가 쓰는 표준 형상(짧은 프롬프트·동시 1/4/8/16)에서도 KV 고정이 처리량을 가르는지 본다. 3 배 변동은 형상 A 에서만 확인됐고(#1787), 표준 형상도 같다면 기존 vLLM 속도 숫자 전체에 단서를 달아야 한다. 인자는 원본과 동일하고 고정 유무만 다르다. 가중치가 디스크에 있어 내려받기는 없다."
+      ],
+      "license_class": "free",
+      "priority": 25
+    },
+    {
+      "id": "kvcontrol-vllm-qwen36-35b-a3b-pin-rep2",
+      "engine": "vllm",
+      "repository": "nvidia/Qwen3.6-35B-A3B-NVFP4",
+      "vision": false,
+      "size_bytes": 23400000000,
+      "context": [],
+      "vllm_args": [
+        "--max-model-len",
+        "65536",
+        "--trust-remote-code",
+        "--kv-cache-dtype",
+        "fp8",
+        "--attention-backend",
+        "flashinfer",
+        "--moe-backend",
+        "marlin",
+        "--gpu-memory-utilization",
+        "0.6",
+        "--max-num-seqs",
+        "16",
+        "--max-num-batched-tokens",
+        "8192",
+        "--enable-chunked-prefill",
+        "--async-scheduling",
+        "--enable-prefix-caching",
+        "--reasoning-parser",
+        "qwen3",
+        "--speculative-config",
+        "{\"method\":\"mtp\",\"num_speculative_tokens\":3,\"moe_backend\":\"triton\"}",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser",
+        "qwen3_xml",
+        "--kv-cache-memory-bytes",
+        "28000000000"
+      ],
+      "profile": "standard",
+      "concurrency_levels": [
+        1,
+        4,
+        8,
+        16
+      ],
+      "quality": false,
+      "notes": [
+        "대조 실험: 리그가 쓰는 표준 형상(짧은 프롬프트·동시 1/4/8/16)에서도 KV 고정이 처리량을 가르는지 본다. 3 배 변동은 형상 A 에서만 확인됐고(#1787), 표준 형상도 같다면 기존 vLLM 속도 숫자 전체에 단서를 달아야 한다. 인자는 원본과 동일하고 고정 유무만 다르다. 가중치가 디스크에 있어 내려받기는 없다."
+      ],
+      "license_class": "free",
+      "priority": 25
+    },
+    {
+      "id": "kvcontrol-vllm-qwen36-35b-a3b-nopin-rep1",
+      "engine": "vllm",
+      "repository": "nvidia/Qwen3.6-35B-A3B-NVFP4",
+      "vision": false,
+      "size_bytes": 23400000000,
+      "context": [],
+      "vllm_args": [
+        "--max-model-len",
+        "65536",
+        "--trust-remote-code",
+        "--kv-cache-dtype",
+        "fp8",
+        "--attention-backend",
+        "flashinfer",
+        "--moe-backend",
+        "marlin",
+        "--gpu-memory-utilization",
+        "0.6",
+        "--max-num-seqs",
+        "16",
+        "--max-num-batched-tokens",
+        "8192",
+        "--enable-chunked-prefill",
+        "--async-scheduling",
+        "--enable-prefix-caching",
+        "--reasoning-parser",
+        "qwen3",
+        "--speculative-config",
+        "{\"method\":\"mtp\",\"num_speculative_tokens\":3,\"moe_backend\":\"triton\"}",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser",
+        "qwen3_xml"
+      ],
+      "profile": "standard",
+      "concurrency_levels": [
+        1,
+        4,
+        8,
+        16
+      ],
+      "quality": false,
+      "notes": [
+        "대조 실험: 리그가 쓰는 표준 형상(짧은 프롬프트·동시 1/4/8/16)에서도 KV 고정이 처리량을 가르는지 본다. 3 배 변동은 형상 A 에서만 확인됐고(#1787), 표준 형상도 같다면 기존 vLLM 속도 숫자 전체에 단서를 달아야 한다. 인자는 원본과 동일하고 고정 유무만 다르다. 가중치가 디스크에 있어 내려받기는 없다."
+      ],
+      "license_class": "free",
+      "priority": 25
+    },
+    {
+      "id": "kvcontrol-vllm-qwen36-35b-a3b-nopin-rep2",
+      "engine": "vllm",
+      "repository": "nvidia/Qwen3.6-35B-A3B-NVFP4",
+      "vision": false,
+      "size_bytes": 23400000000,
+      "context": [],
+      "vllm_args": [
+        "--max-model-len",
+        "65536",
+        "--trust-remote-code",
+        "--kv-cache-dtype",
+        "fp8",
+        "--attention-backend",
+        "flashinfer",
+        "--moe-backend",
+        "marlin",
+        "--gpu-memory-utilization",
+        "0.6",
+        "--max-num-seqs",
+        "16",
+        "--max-num-batched-tokens",
+        "8192",
+        "--enable-chunked-prefill",
+        "--async-scheduling",
+        "--enable-prefix-caching",
+        "--reasoning-parser",
+        "qwen3",
+        "--speculative-config",
+        "{\"method\":\"mtp\",\"num_speculative_tokens\":3,\"moe_backend\":\"triton\"}",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser",
+        "qwen3_xml"
+      ],
+      "profile": "standard",
+      "concurrency_levels": [
+        1,
+        4,
+        8,
+        16
+      ],
+      "quality": false,
+      "notes": [
+        "대조 실험: 리그가 쓰는 표준 형상(짧은 프롬프트·동시 1/4/8/16)에서도 KV 고정이 처리량을 가르는지 본다. 3 배 변동은 형상 A 에서만 확인됐고(#1787), 표준 형상도 같다면 기존 vLLM 속도 숫자 전체에 단서를 달아야 한다. 인자는 원본과 동일하고 고정 유무만 다르다. 가중치가 디스크에 있어 내려받기는 없다."
+      ],
+      "license_class": "free",
+      "priority": 25
+    },
+    {
+      "id": "kvcontrol-vllm-qwen36-35b-a3b-nopin-rep3",
+      "engine": "vllm",
+      "repository": "nvidia/Qwen3.6-35B-A3B-NVFP4",
+      "vision": false,
+      "size_bytes": 23400000000,
+      "context": [],
+      "vllm_args": [
+        "--max-model-len",
+        "65536",
+        "--trust-remote-code",
+        "--kv-cache-dtype",
+        "fp8",
+        "--attention-backend",
+        "flashinfer",
+        "--moe-backend",
+        "marlin",
+        "--gpu-memory-utilization",
+        "0.6",
+        "--max-num-seqs",
+        "16",
+        "--max-num-batched-tokens",
+        "8192",
+        "--enable-chunked-prefill",
+        "--async-scheduling",
+        "--enable-prefix-caching",
+        "--reasoning-parser",
+        "qwen3",
+        "--speculative-config",
+        "{\"method\":\"mtp\",\"num_speculative_tokens\":3,\"moe_backend\":\"triton\"}",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser",
+        "qwen3_xml"
+      ],
+      "profile": "standard",
+      "concurrency_levels": [
+        1,
+        4,
+        8,
+        16
+      ],
+      "quality": false,
+      "notes": [
+        "대조 실험: 리그가 쓰는 표준 형상(짧은 프롬프트·동시 1/4/8/16)에서도 KV 고정이 처리량을 가르는지 본다. 3 배 변동은 형상 A 에서만 확인됐고(#1787), 표준 형상도 같다면 기존 vLLM 속도 숫자 전체에 단서를 달아야 한다. 인자는 원본과 동일하고 고정 유무만 다르다. 가중치가 디스크에 있어 내려받기는 없다."
+      ],
+      "license_class": "free",
+      "priority": 25
     }
   ],
   "excluded": [
