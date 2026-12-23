@@ -13,7 +13,9 @@ LLM = HOME / "llm"
 LAB = HOME / "gb10-llm-lab"
 TOOLS = LLM / "tools"
 sys.path.insert(0, str(TOOLS))
+sys.path.insert(0, str(LAB / "benchmarks"))
 from export_public import redact
+from gpu_telemetry import sampling
 
 PROFILES = {
     "full": {"caps": [1, 16, 64, 256], "sanity": [("sanity", 512), ("sanity", 2048)], "throughput": 3, "conc": True},
@@ -118,15 +120,24 @@ def write_manifest(entry: dict, alias: str | None) -> Path:
 
 # ---------- suite ----------
 
+def write_gpu(path: Path, block: dict) -> None:
+    """Record the card's state beside the step it belongs to, so the number is never read alone."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(block, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def bench(port: int, alias: str, out: Path, args: list[str], timeout_s: int, base_path: str = "") -> str:
     cmd = ["python3", str(LAB / "benchmarks/bench.py"), "run", "--base-url", f"http://127.0.0.1:{port}{base_path}",
            "--model", alias, "--manifest", str(manifest_path(out.parent.name)), "--timeout", "1800",
            "--output-dir", str(out), *args]
-    try:
-        subprocess.run(cmd, capture_output=True, timeout=timeout_s, check=False)
-        return "ok"
-    except subprocess.TimeoutExpired:
-        return f"step_timeout_{timeout_s}s"
+    with sampling() as gpu:
+        try:
+            subprocess.run(cmd, capture_output=True, timeout=timeout_s, check=False)
+            outcome = "ok"
+        except subprocess.TimeoutExpired:
+            outcome = f"step_timeout_{timeout_s}s"
+    write_gpu(out / "gpu.json", gpu)
+    return outcome
 
 
 def plan_steps(entry: dict) -> list[tuple[str, list[str]]]:
@@ -145,9 +156,17 @@ def plan_steps(entry: dict) -> list[tuple[str, list[str]]]:
     return steps
 
 
-def run_concurrency(port: int, alias: str, base: Path, timeout_s: int, clients: int = 4, extra: list | None = None, base_path: str = "") -> str:
+def attach_gpu(summary: Path, block: dict) -> None:
+    """Merge the card's state into the step summary, beside the throughput it explains."""
+    if not summary.exists():
+        return
+    data = json.loads(summary.read_text(encoding="utf-8"))
+    summary.write_text(json.dumps({**data, **block}, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def run_clients(port: int, alias: str, base: Path, timeout_s: int, clients: int, extra: list | None,
+                base_path: str, tag: str) -> str:
     procs = []
-    tag = f"concurrency{clients}"
     for c in range(1, clients + 1):
         cmd = ["python3", str(LAB / "benchmarks/bench.py"), "run", "--base-url", f"http://127.0.0.1:{port}{base_path}",
                "--model", alias, "--manifest", str(manifest_path(base.name)), "--prompt-file", str(THROUGHPUT),
@@ -161,9 +180,20 @@ def run_concurrency(port: int, alias: str, base: Path, timeout_s: int, clients: 
         except subprocess.TimeoutExpired:
             p.kill()
             return f"step_timeout_{timeout_s}s"
+    return "ok"
+
+
+def run_concurrency(port: int, alias: str, base: Path, timeout_s: int, clients: int = 4, extra: list | None = None, base_path: str = "") -> str:
+    tag = f"concurrency{clients}"
+    with sampling() as gpu:
+        outcome = run_clients(port, alias, base, timeout_s, clients, extra, base_path, tag)
+    if outcome != "ok":
+        return outcome
     dirs = [str(base / f"{tag}-client{c}") for c in range(1, clients + 1)]
-    subprocess.run(["python3", str(TOOLS / "concurrency.py"), "--out", str(base / f"{tag}-summary.json"), *dirs],
+    summary = base / f"{tag}-summary.json"
+    subprocess.run(["python3", str(TOOLS / "concurrency.py"), "--out", str(summary), *dirs],
                    capture_output=True, check=False)
+    attach_gpu(summary, gpu)
     return "ok"
 
 
