@@ -498,9 +498,12 @@
         "deepseek_r1"
       ],
       "notes": [
-        "Korean model (NAVER)."
+        "Korean model (NAVER).",
+        "v0.32.0(2026-10-18) 로 server_exited 한 항목이다. 근본 원인 로그는 지워졌지만 이미지가 모델보다 오래됐다는 공통점이 있어 최신 nightly 로 한 번 훑는다. 여기서도 실패하면 이미지 문제가 아니다."
       ],
-      "license_class": "conditional"
+      "license_class": "conditional",
+      "vllm_image": "vllm/vllm-openai:nightly-aarch64",
+      "priority": 60
     },
     {
       "id": "vllm-kr-gravity-30b-a5b",
@@ -526,9 +529,12 @@
         "--trust-remote-code"
       ],
       "notes": [
-        "Korean model (Trillion Labs)."
+        "Korean model (Trillion Labs).",
+        "v0.32.0(2026-10-18) 로 server_exited 한 항목이다. 근본 원인 로그는 지워졌지만 이미지가 모델보다 오래됐다는 공통점이 있어 최신 nightly 로 한 번 훑는다. 여기서도 실패하면 이미지 문제가 아니다."
       ],
-      "license_class": "free"
+      "license_class": "free",
+      "vllm_image": "vllm/vllm-openai:nightly-aarch64",
+      "priority": 60
     },
     {
       "id": "llamacpp-kr-solar-open-100b-q4km",
@@ -611,9 +617,12 @@
         "transformers"
       ],
       "notes": [
-        "Retry of vllm-kr-hyperclovax-seed-think-32b: vLLM 0.32 has no native class for this architecture; try the Transformers backend."
+        "Retry of vllm-kr-hyperclovax-seed-think-32b: vLLM 0.32 has no native class for this architecture; try the Transformers backend.",
+        "v0.32.0(2026-10-18) 로 server_exited 한 항목이다. 근본 원인 로그는 지워졌지만 이미지가 모델보다 오래됐다는 공통점이 있어 최신 nightly 로 한 번 훑는다. 여기서도 실패하면 이미지 문제가 아니다."
       ],
-      "license_class": "conditional"
+      "license_class": "conditional",
+      "vllm_image": "vllm/vllm-openai:nightly-aarch64",
+      "priority": 60
     },
     {
       "id": "vllm-kr-gravity-30b-a5b-transformers-impl",
@@ -641,9 +650,12 @@
         "transformers"
       ],
       "notes": [
-        "Retry of vllm-kr-gravity-30b-a5b: vLLM 0.32 has no native class for this architecture; try the Transformers backend."
+        "Retry of vllm-kr-gravity-30b-a5b: vLLM 0.32 has no native class for this architecture; try the Transformers backend.",
+        "v0.32.0(2026-10-18) 로 server_exited 한 항목이다. 근본 원인 로그는 지워졌지만 이미지가 모델보다 오래됐다는 공통점이 있어 최신 nightly 로 한 번 훑는다. 여기서도 실패하면 이미지 문제가 아니다."
       ],
-      "license_class": "free"
+      "license_class": "free",
+      "vllm_image": "vllm/vllm-openai:nightly-aarch64",
+      "priority": 60
     },
     {
       "id": "vllm-kr-hyperclovax-seed-think-32b-transformers-64k",
@@ -3517,7 +3529,8 @@
       ],
       "notes": [
         "Answer-quality re-run of vllm-kr-hyperclovax-seed-think-32b-transformers-64k (same engine args).",
-        "2026-11-24: quality-vllm-kr-hyperclovax-seed-think-32b-transformers-64k quality hit the 8 h step limit after gsm8k/hrm8k/mmlu-pro; this re-runs the missing sets with a 16 h limit."
+        "2026-11-24: quality-vllm-kr-hyperclovax-seed-think-32b-transformers-64k quality hit the 8 h step limit after gsm8k/hrm8k/mmlu-pro; this re-runs the missing sets with a 16 h limit.",
+        "v0.32.0(2026-10-18) 로 server_exited 한 항목이다. 근본 원인 로그는 지워졌지만 이미지가 모델보다 오래됐다는 공통점이 있어 최신 nightly 로 한 번 훑는다. 여기서도 실패하면 이미지 문제가 아니다."
       ],
       "quality": true,
       "quality_sets": [
@@ -3528,7 +3541,9 @@
       ],
       "quality_timeout_factor": 8,
       "quality_max_tokens": 16384,
-      "license_class": "conditional"
+      "license_class": "conditional",
+      "vllm_image": "vllm/vllm-openai:nightly-aarch64",
+      "priority": 60
     },
     {
       "id": "quality-llamacpp-inkling2mini-effort05",
@@ -4225,8 +4240,11 @@
         "The point is persistent memory, not speed: the vendor claims a fixed-size state replaces about 66x the KV cache at 128K history.",
         "Same backbone as our current recommendation, so this isolates what the memory block changes.",
         "Transformers only (custom_code): no vLLM or llama.cpp support, so it is served the way HyperCLOVAX was and will be slow.",
-        "MemT-1.0-Pro (554B, 1,129 GB) and Flash (288B) do not fit this machine and are not queued."
-      ]
+        "MemT-1.0-Pro (554B, 1,129 GB) and Flash (288B) do not fit this machine and are not queued.",
+        "v0.32.0(2026-10-18) 로 server_exited 한 항목이다. 근본 원인 로그는 지워졌지만 이미지가 모델보다 오래됐다는 공통점이 있어 최신 nightly 로 한 번 훑는다. 여기서도 실패하면 이미지 문제가 아니다."
+      ],
+      "vllm_image": "vllm/vllm-openai:nightly-aarch64",
+      "priority": 60
     },
     {
       "id": "magnitude-gemma4-26b-udq4kxl",
@@ -5321,7 +5339,6 @@
       "quality": true,
       "quality_max_tokens": 16384,
       "license_class": "free",
-      "hold": "vllm/vllm-openai:v0.32.0 (2026-10-18) predates Qwen4: the recipes landed 2026-12-03/04 and even the newest release v0.34.0 (2026-11-16) is older. Needs a nightly image (about 35 GB).",
       "vllm_args": [
         "--max-model-len",
         "65536",
@@ -5347,8 +5364,11 @@
         "llama.cpp serves it under the existing qwen4exp architecture (LLM_ARCH_QWEN4EXP), not a new qwen4moe one -- commit 74e7f4465 'model: qwen4 (#33626)' extends src/models/qwen4exp.cpp and adds models/templates/Qwen4-35B-A3B.jinja.",
         "Qwen4MoeForConditionalGeneration is multimodal, but the runner never passes --mmproj, so this measures text only.",
         "Direct successor to Qwen3.6-35B-A3B, which holds three finalist slots. The generational comparison is the point.",
-        "Qwen's own FP8 (60.2 GB). The Qwen3.6-35B vLLM baseline runs NVFP4, so this carries a quantisation difference; third-party Qwen4 NVFP4 builds exist (RadixArk 46.9 GB, local-inference-lab 45.7 GB) but both had 0 downloads on 2026-12-04 and are unproven."
-      ]
+        "Qwen's own FP8 (60.2 GB). The Qwen3.6-35B vLLM baseline runs NVFP4, so this carries a quantisation difference; third-party Qwen4 NVFP4 builds exist (RadixArk 46.9 GB, local-inference-lab 45.7 GB) but both had 0 downloads on 2026-12-04 and are unproven.",
+        "보류 해제: 보류 사유가 이미지 버전이었다(vllm/vllm-openai:v0.32.0 (2026-10-18) predates Qwen4: the recipes land). 최신 nightly 로 시도한다."
+      ],
+      "vllm_image": "vllm/vllm-openai:nightly-aarch64",
+      "priority": 60
     },
     {
       "id": "strata-qwen4-35b-udq4kxl",

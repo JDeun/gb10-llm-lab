@@ -7,7 +7,9 @@ import importlib.util
 import json
 import sys
 import tempfile
+import types
 import unittest
+import unittest.mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -134,3 +136,35 @@ class EngineLogExcerpt(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EngineRevision(unittest.TestCase):
+    """컨테이너 엔진은 소스 트리가 없다 -- 이미지가 곧 리비전이고, 항목이 자기 이미지를 지정할 수 있다."""
+
+    def setUp(self):
+        self.calls = []
+
+        def fake_run(cmd, **kw):
+            self.calls.append(cmd)
+            digest = "vllm/vllm-openai@sha256:abc123" if "inspect" in cmd else ""
+            return types.SimpleNamespace(stdout=digest, returncode=0)
+
+        self.patch = unittest.mock.patch.object(lab_suite.subprocess, "run", fake_run)
+        self.patch.start()
+        self.addCleanup(self.patch.stop)
+
+    def test_entry_image_wins_over_default(self):
+        rev = lab_suite.engine_revision("vllm", {"vllm_image": "vllm/vllm-openai:nightly-aarch64"})
+        self.assertIn("nightly-aarch64", rev)
+        self.assertNotIn("v0.32.0", rev)
+
+    def test_digest_recorded_because_a_tag_can_move(self):
+        rev = lab_suite.engine_revision("vllm", {"vllm_image": "vllm/vllm-openai:nightly-aarch64"})
+        self.assertIn("sha256:abc123", rev)
+
+    def test_falls_back_to_default_image_when_entry_pins_none(self):
+        self.assertIn("v0.32.0", lab_suite.engine_revision("vllm", {}))
+
+    def test_non_container_engine_untouched(self):
+        rev = lab_suite.engine_revision("magnitude", {"vllm_image": "vllm/vllm-openai:nightly-aarch64"})
+        self.assertNotIn("vllm", rev)
