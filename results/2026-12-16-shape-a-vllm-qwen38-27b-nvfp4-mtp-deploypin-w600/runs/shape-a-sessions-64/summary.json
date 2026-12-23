@@ -1,0 +1,32 @@
+{
+  "sessions": 64,
+  "window_started_utc": "2026-12-16T14:22:11.535901+00:00",
+  "window_s": 600.0,
+  "warmup_per_session": 1,
+  "calls_completed": 161,
+  "calls_failed": 0,
+  "error_kinds": [],
+  "wall_s": 914.445,
+  "calls_per_hour": 633.8,
+  "prompt_tokens_total": 1044438,
+  "completion_tokens_total": 41216,
+  "total_tokens_per_s": 1187.23,
+  "output_tokens_per_s": 45.07,
+  "prompt_tokens_mean": 6487.2,
+  "completion_tokens_mean": 256.0,
+  "ttft_s_p50": 324.7211,
+  "ttft_s_p95": 376.6698,
+  "latency_s_p50": 358.7069,
+  "latency_s_p95": 408.8057,
+  "answers_cut_at_max_tokens": 161,
+  "token_accounting": "total = prompt + completion, as reported by the server's usage field",
+  "steady_state": {
+    "window_s": 604.084,
+    "calls": 98,
+    "calls_per_hour": 584.0,
+    "total_tokens_per_s": 1093.91,
+    "output_tokens_per_s": 41.53
+  },
+  "rounds_per_session_min": 2,
+  "steady_state_note": "모든 세션이 쉬지 않고 물고 있던 구간만 집계 (ramp-up·drain 제외)"
+}

@@ -75,6 +75,12 @@ def usable_bundles() -> list[Path]:
     for bundle in sorted(RESULTS.glob("2026-*")):
         if not (bundle / "runs").exists() or (bundle / "EXCLUDED").exists():
             continue
+        # A shape-A bundle is a different harness: long input, short output, closed loop, reported in
+        # calls/hour. It has no sanity, quality or single-stream speed step, so as a league row it is
+        # an empty line that reads like a model that failed to measure. Its numbers live in its own
+        # shape-a-summary.json and are not comparable with the rows here.
+        if (bundle / "shape-a-summary.json").exists():
+            continue
         newest[bundle.name[11:]] = bundle  # later dates overwrite earlier ones
     return sorted(newest.values())
 

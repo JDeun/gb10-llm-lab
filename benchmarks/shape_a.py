@@ -24,13 +24,17 @@ So this tool measures the other shape, on purpose, with the units that shape is 
   measured.
 * **Both token accountings, side by side.** Total (input+output) tokens/s and output-only
   tokens/s, plus calls/hour. A throughput number is meaningless without saying which it is.
+* **Steady state separated from the whole run.** A closed loop ramps up and drains; both stretches
+  run below saturation. The summary reports the whole-run average *and* the rate over the stretch
+  where every session was busy, because the ramp's weight grows with latency -- which is precisely
+  where session counts are compared.
 
 The request path itself -- SSE handling, TTFT, usage extraction, redaction -- is `bench.py`'s,
 imported rather than rewritten, so both shapes are measured by the same client code.
 
 Usage:
     shape_a.py --base-url http://127.0.0.1:8000/v1 --model <alias> --output-dir runs/shape-a
-               [--sessions 8,16,32,64] [--window-s 120] [--input-tokens 6479]
+               [--sessions 8,16,32,64] [--window-s 600] [--input-tokens 6479]
 """
 from __future__ import annotations
 
@@ -42,6 +46,7 @@ import json
 import os
 import random
 import statistics
+import subprocess
 import sys
 import threading
 import time
@@ -73,6 +78,106 @@ class Discard:
 
     def flush(self):
         return None
+
+
+def tenants(rows: list[dict]) -> dict:
+    """Summarise who held GPU memory during the window.
+
+    A number measured while another job held the card is a number about two jobs. The box this was
+    written for turned out to be running an unrelated training loop around the clock, which is the
+    first thing that has to be on the page next to any capacity figure.
+    """
+    seen, most = {}, 0
+    for row in rows:
+        apps = row.get("compute_apps") or []
+        most = max(most, len(apps))
+        for app in apps:
+            seen.setdefault(app["pid"], {"pid": app["pid"], "name": app["name"], "memory_mib": app["memory_mib"]})
+    return {"gpu_processes": sorted(seen.values(), key=lambda a: a["pid"]),
+            "gpu_processes_max_concurrent": most}
+
+
+GPU_FIELDS = ("clocks.sm", "clocks.mem", "utilization.gpu", "temperature.gpu", "power.draw",
+              "memory.used", "clocks_event_reasons.active")
+
+
+class GpuSampler(threading.Thread):
+    """Sample the GPU while the benchmark runs, because the same run twice is not the same run.
+
+    Four runs of this shape at one session count, same box, same engine arguments, came out between
+    322 and 791 calls/hour (2026-12-17). The difference sat in decode, and the fast run also loaded
+    its weights in two thirds of the time, which points at the machine's state rather than at the
+    client. Without clocks, power, temperature and the driver's own throttle word recorded beside
+    the measurement, the next repeat produces one more number and no explanation.
+
+    Sampling costs one subprocess every few seconds and is never allowed to interrupt a run: a
+    missing or failing `nvidia-smi` disables the sampler and is reported as such.
+    """
+
+    def __init__(self, interval: float = 5.0):
+        super().__init__(daemon=True)
+        self.interval, self.rows, self.stopped, self.error = interval, [], threading.Event(), None
+
+    def sample(self) -> list[str] | None:
+        out = subprocess.run(["nvidia-smi", f"--query-gpu={','.join(GPU_FIELDS)}",
+                              "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=20)
+        line = out.stdout.strip().splitlines()
+        return [v.strip() for v in line[0].split(",")] if line else None
+
+    def compute_apps(self) -> list[dict]:
+        """Who else is on the GPU. A benchmark that does not record this reports the neighbours too."""
+        out = subprocess.run(["nvidia-smi", "--query-compute-apps=pid,used_memory,process_name",
+                              "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=20)
+        apps = []
+        for row in out.stdout.strip().splitlines():
+            parts = [v.strip() for v in row.split(",", 2)]
+            if len(parts) == 3 and parts[0].isdigit():
+                apps.append({"pid": int(parts[0]), "memory_mib": parts[1], "name": parts[2]})
+        return apps
+
+    def run(self):
+        while not self.stopped.is_set():
+            try:
+                values = self.sample()
+            except (OSError, subprocess.SubprocessError, ValueError) as exc:
+                self.error = f"{type(exc).__name__}: {exc}"
+                return
+            if values:
+                self.rows.append({"t": time.monotonic(), **dict(zip(GPU_FIELDS, values)),
+                                  "compute_apps": self.compute_apps()})
+            self.stopped.wait(self.interval)
+
+    def between(self, start: float, end: float) -> dict:
+        """What the GPU was doing while one session count was measured."""
+        if self.error:
+            return {"gpu": None, "gpu_note": f"nvidia-smi 실패 — {self.error}"}
+        rows = [r for r in self.rows if start <= r["t"] <= end]
+        if not rows:
+            return {"gpu": None, "gpu_note": "표본 없음"}
+
+        def nums(field):
+            out = []
+            for r in rows:
+                try:
+                    out.append(float(r[field]))
+                except (TypeError, ValueError):
+                    pass
+            return out
+
+        clocks, power, temps, util = nums("clocks.sm"), nums("power.draw"), nums("temperature.gpu"), nums("utilization.gpu")
+        throttles = sorted({r["clocks_event_reasons.active"] for r in rows
+                            if r.get("clocks_event_reasons.active") not in (None, "", "0x0000000000000000")})
+        return {"gpu": {
+            "samples": len(rows),
+            "sm_clock_mhz_mean": round(statistics.fmean(clocks), 1) if clocks else None,
+            "sm_clock_mhz_min": min(clocks) if clocks else None,
+            "sm_clock_mhz_max": max(clocks) if clocks else None,
+            "power_w_mean": round(statistics.fmean(power), 1) if power else None,
+            "temp_c_max": max(temps) if temps else None,
+            "util_pct_mean": round(statistics.fmean(util), 1) if util else None,
+            "throttle_words": throttles,  # 드라이버가 보고한 사유 비트. 비어 있으면 스로틀 없음
+            **tenants(rows),
+        }}
 
 
 def filler(words: int, seed: int = 0) -> str:
@@ -165,7 +270,10 @@ def run_sessions(bench, args, extra, body_words: int, sessions: int) -> tuple[li
         t.start()
     for t in threads:
         t.join()
-    return records, {"window_started_utc": window_start, "window_s": args.window_s, "warmup_per_session": args.warmup}
+    measured = [r["start_mono_s"] for r in records] + [r["end_mono_s"] for r in records]
+    return records, {"window_started_utc": window_start, "window_s": args.window_s,
+                     "warmup_per_session": args.warmup,
+                     "_from": min(measured, default=0.0), "_to": max(measured, default=0.0)}
 
 
 def percentile(values, q):
@@ -175,6 +283,49 @@ def percentile(values, q):
     pos = (len(ordered) - 1) * q
     low = int(pos)
     return round(ordered[low] + (ordered[min(low + 1, len(ordered) - 1)] - ordered[low]) * (pos - low), 4)
+
+
+def steady_state(ok: list[dict], sessions: int) -> dict:
+    """Throughput over the stretch where **every** session was busy.
+
+    A closed loop ramps up and drains: at the start the sessions are still issuing their first
+    request, and after the window closes the last requests finish one by one with fewer and fewer
+    in flight. Both stretches run below saturation, and a whole-run average that includes them
+    reports the box as slower than it is -- the more so the longer each call takes, which is
+    exactly where the comparison between session counts happens. Counting the ramp as if it were
+    steady state is how a benchmark quietly measures its own window length.
+
+    A worker is busy from its first start to its last end without gaps, so the interval where all
+    of them overlap is `[max(first start), min(last end)]`. Calls that *finish* inside it are
+    counted against its duration.
+    """
+    by_slot: dict[int, list[dict]] = {}
+    for record in ok:
+        by_slot.setdefault(record["session_slot"], []).append(record)
+    if len(by_slot) < sessions:
+        return {"steady_state": None, "steady_state_note": "a session completed no call"}
+    start = max(min(r["start_mono_s"] for r in rs) for rs in by_slot.values())
+    end = min(max(r["end_mono_s"] for r in rs) for rs in by_slot.values())
+    inside = [r for r in ok if start < r["end_mono_s"] <= end]
+    rounds = min(len(rs) for rs in by_slot.values())
+    # 세션당 1 회전이면 그 한 번이 곧 ramp-up 이자 drain 이다 — 안쪽이 없다.
+    if end <= start or rounds < 2:
+        return {"steady_state": None, "rounds_per_session_min": rounds,
+                "steady_state_note": "세션당 회전이 모자라 정상 상태 구간이 없다 — --window-s 를 늘릴 것"}
+    span = round(end - start, 3)
+    produced = sum(r["completion_tokens"] for r in inside if r.get("completion_tokens"))
+    prompted = sum(p for p in (prompt_tokens(r) for r in inside) if p)
+    return {
+        "steady_state": {
+            "window_s": span,
+            "calls": len(inside),
+            "calls_per_hour": round(len(inside) / span * 3600, 1),
+            "total_tokens_per_s": round((prompted + produced) / span, 2),
+            "output_tokens_per_s": round(produced / span, 2),
+        },
+        "rounds_per_session_min": rounds,
+        "steady_state_note": "모든 세션이 쉬지 않고 물고 있던 구간만 집계 (ramp-up·drain 제외)",
+    }
 
 
 def summarize(records: list[dict], sessions: int, window: dict) -> dict:
@@ -209,6 +360,7 @@ def summarize(records: list[dict], sessions: int, window: dict) -> dict:
         "latency_s_p50": percentile(latency, 0.5), "latency_s_p95": percentile(latency, 0.95),
         "answers_cut_at_max_tokens": truncated,
         "token_accounting": "total = prompt + completion, as reported by the server's usage field",
+        **steady_state(ok, sessions),
     }
 
 
@@ -227,7 +379,8 @@ def parse_args(argv=None):
     p.add_argument("--model", required=True, help="Exact alias already served; this tool loads nothing")
     p.add_argument("--output-dir", required=True, help="New directory; an existing one is refused")
     p.add_argument("--sessions", default="8,16,32,64", help="Comma-separated session counts, run in order")
-    p.add_argument("--window-s", type=float, default=120.0, help="Measured seconds per session count")
+    p.add_argument("--window-s", type=float, default=600.0,
+               help="Measured seconds per session count; short windows under-report at high concurrency")
     p.add_argument("--warmup", type=int, default=1, help="Unrecorded requests per session before the window")
     p.add_argument("--input-tokens", type=int, default=6479)
     p.add_argument("--output-tokens", type=int, default=256)
@@ -237,6 +390,8 @@ def parse_args(argv=None):
     p.add_argument("--timeout", type=float, default=600.0, help="Socket inactivity timeout, not a run deadline")
     p.add_argument("--omit-params", default="", help="Comma-separated request fields to drop")
     p.add_argument("--extra-body", help="JSON object merged into every request body")
+    p.add_argument("--gpu-sample-s", type=float, default=5.0,
+                   help="nvidia-smi 표본 간격(초). 0 이면 계측하지 않는다")
     p.add_argument("--keep-eos", action="store_true", help="Do not send ignore_eos (answers may end early)")
     p.add_argument("--api-key-env", help="Read the API key from this environment variable; never logged")
     p.add_argument("--manifest", help="JSON file of model/engine/settings provenance, copied into the summary")
@@ -255,6 +410,9 @@ def main(argv=None) -> int:
     if not args.keep_eos:
         extra.setdefault("ignore_eos", True)
     bench = load_bench()
+    gpu = GpuSampler(args.gpu_sample_s)
+    if args.gpu_sample_s > 0:
+        gpu.start()
 
     calibration = calibrate(bench, args, extra)
     if not calibration["within_tolerance"]:
@@ -264,12 +422,16 @@ def main(argv=None) -> int:
     runs = []
     for sessions in [int(s) for s in args.sessions.split(",") if s.strip()]:
         records, window = run_sessions(bench, args, extra, calibration["body_words"], sessions)
-        summary = summarize(records, sessions, window)
+        span = (window.pop("_from"), window.pop("_to"))
+        summary = {**summarize(records, sessions, window), **gpu.between(*span)}
         write_run(out, sessions, records, summary)
         runs.append(summary)
-        print(json.dumps({k: summary[k] for k in
-                          ("sessions", "calls_completed", "calls_per_hour", "total_tokens_per_s",
-                           "output_tokens_per_s", "ttft_s_p50")}, ensure_ascii=False))
+        steady = summary.get("steady_state") or {}
+        print(json.dumps({"sessions": sessions, "calls": summary["calls_completed"],
+                          "calls_per_hour": summary["calls_per_hour"],
+                          "calls_per_hour_steady": steady.get("calls_per_hour"),
+                          "total_tokens_per_s_steady": steady.get("total_tokens_per_s"),
+                          "ttft_s_p50": summary["ttft_s_p50"]}, ensure_ascii=False))
 
     report = {
         "shape": "long input, short output, closed loop, unique prefix per request",
@@ -281,6 +443,9 @@ def main(argv=None) -> int:
         "manifest": json.loads(Path(args.manifest).read_text(encoding="utf-8")) if args.manifest else None,
         "runs": runs,
     }
+    gpu.stopped.set()
+    if gpu.rows:
+        (out / "gpu-samples.json").write_text(json.dumps(gpu.rows, indent=1) + "\n", encoding="utf-8")
     (out / "shape-a-summary.json").write_text(
         json.dumps(bench.redact(report, args.secret), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return 0

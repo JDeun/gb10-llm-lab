@@ -1,0 +1,50 @@
+{
+  "sessions": 8,
+  "window_started_utc": "2026-12-19T10:55:22.769075+00:00",
+  "window_s": 600.0,
+  "warmup_per_session": 1,
+  "calls_completed": 139,
+  "calls_failed": 0,
+  "error_kinds": [],
+  "wall_s": 615.891,
+  "calls_per_hour": 812.5,
+  "prompt_tokens_total": 902438,
+  "completion_tokens_total": 35584,
+  "total_tokens_per_s": 1523.03,
+  "output_tokens_per_s": 57.78,
+  "prompt_tokens_mean": 6492.4,
+  "completion_tokens_mean": 256.0,
+  "ttft_s_p50": 3.5318,
+  "ttft_s_p95": 8.3914,
+  "latency_s_p50": 34.9901,
+  "latency_s_p95": 40.1678,
+  "answers_cut_at_max_tokens": 139,
+  "token_accounting": "total = prompt + completion, as reported by the server's usage field",
+  "steady_state": {
+    "window_s": 602.796,
+    "calls": 132,
+    "calls_per_hour": 788.3,
+    "total_tokens_per_s": 1477.76,
+    "output_tokens_per_s": 56.06
+  },
+  "rounds_per_session_min": 17,
+  "steady_state_note": "모든 세션이 쉬지 않고 물고 있던 구간만 집계 (ramp-up·drain 제외)",
+  "gpu": {
+    "samples": 121,
+    "sm_clock_mhz_mean": 2388.5,
+    "sm_clock_mhz_min": 2379.0,
+    "sm_clock_mhz_max": 2405.0,
+    "power_w_mean": 59.2,
+    "temp_c_max": 72.0,
+    "util_pct_mean": 95.9,
+    "throttle_words": [],
+    "gpu_processes": [
+      {
+        "pid": 859735,
+        "name": "VLLM::EngineCore",
+        "memory_mib": "52962"
+      }
+    ],
+    "gpu_processes_max_concurrent": 1
+  }
+}

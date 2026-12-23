@@ -149,6 +149,14 @@ class ShapeA(unittest.TestCase):
         self.assertAlmostEqual(run["calls_per_hour"], round(run["calls_completed"] / run["wall_s"] * 3600, 1),
                                places=1)
 
+    def test_the_summary_carries_a_gpu_block_even_without_nvidia_smi(self):
+        """계측이 안 되는 기계에서도 자리는 남는다 — 없었다는 사실이 기록이다."""
+        report = self.run_harness("--gpu-sample-s", "0.2")
+        run = report["runs"][0]
+        self.assertIn("gpu", run)
+        if run["gpu"] is None:
+            self.assertIn("gpu_note", run)
+
     def test_records_land_next_to_the_summary(self):
         self.run_harness()
         lines = (self.out / "sessions-2" / "results.jsonl").read_text(encoding="utf-8").splitlines()
@@ -162,6 +170,93 @@ class ShapeA(unittest.TestCase):
         self.out.mkdir(parents=True)
         with self.assertRaises(FileExistsError):
             self.run_harness()
+
+
+
+class SteadyState(unittest.TestCase):
+    """닫힌 루프는 올라가고 빠진다 — 그 구간을 포함한 평균은 박스를 실제보다 느리게 적는다."""
+
+    @staticmethod
+    def record(slot, start, end, prompt=6479, completion=256):
+        return {"session_slot": slot, "start_mono_s": start, "end_mono_s": end,
+                "elapsed_s": end - start, "ttft_semantic_s": 1.0, "finish_reason": "length",
+                "usage": {"prompt_tokens": prompt}, "completion_tokens": completion}
+
+    def test_window_is_where_every_session_was_busy(self):
+        # 2 세션: 1 번은 0 부터, 2 번은 5 부터 시작해 각각 10 초짜리 호출을 3 번
+        ok = [self.record(1, 0, 10), self.record(1, 10, 20), self.record(1, 20, 30),
+              self.record(2, 5, 15), self.record(2, 15, 25), self.record(2, 25, 35)]
+        steady = shape_a.steady_state(ok, 2)["steady_state"]
+        self.assertEqual(steady["window_s"], 25.0)  # max(첫 시작)=5 → min(마지막 종료)=30
+        self.assertEqual(steady["calls"], 5)        # 5 초에 끝난 것은 없고, 35 초 종료는 밖
+        self.assertAlmostEqual(steady["calls_per_hour"], round(5 / 25 * 3600, 1), places=1)
+
+    def test_drag_from_the_drain_is_excluded(self):
+        """마지막 호출만 길게 끄는 경우, 전체 평균은 내려가지만 정상 상태는 버틴다."""
+        ok = [self.record(1, 0, 10), self.record(1, 10, 20),
+              self.record(2, 0, 10), self.record(2, 10, 120)]
+        summary = shape_a.summarize(ok, 2, {})
+        self.assertLess(summary["calls_per_hour"], summary["steady_state"]["calls_per_hour"])
+
+    def test_too_few_rounds_reports_nothing_rather_than_a_number(self):
+        ok = [self.record(1, 0, 10), self.record(2, 0, 10)]
+        result = shape_a.steady_state(ok, 2)
+        self.assertIsNone(result["steady_state"])
+        self.assertIn("window-s", result["steady_state_note"])
+        self.assertEqual(result["rounds_per_session_min"], 1)
+
+    def test_a_silent_session_is_reported_not_averaged_away(self):
+        ok = [self.record(1, 0, 10), self.record(1, 10, 20)]
+        self.assertIsNone(shape_a.steady_state(ok, 2)["steady_state"])
+
+
+class GpuTelemetry(unittest.TestCase):
+    """숫자 옆에 기계 상태가 없으면, 반복 측정은 설명 없는 숫자를 하나 더 만들 뿐이다."""
+
+    @staticmethod
+    def rows(*triples):
+        return [{"t": t, "clocks.sm": c, "clocks.mem": "3200", "utilization.gpu": "99",
+                 "temperature.gpu": temp, "power.draw": "80.5", "memory.used": "100000",
+                 "clocks_event_reasons.active": word}
+                for t, c, temp, word in triples]
+
+    def sampler(self, rows=(), error=None):
+        s = shape_a.GpuSampler()
+        s.rows, s.error = list(rows), error
+        return s
+
+    def test_stats_come_from_the_samples_inside_the_window(self):
+        s = self.sampler(self.rows((0, "2400", "50", "0x0"), (5, "1800", "70", "0x0"), (99, "900", "88", "0x0")))
+        gpu = s.between(0, 10)["gpu"]
+        self.assertEqual(gpu["samples"], 2)            # t=99 는 창 밖
+        self.assertEqual(gpu["sm_clock_mhz_min"], 1800)
+        self.assertEqual(gpu["sm_clock_mhz_mean"], 2100.0)
+        self.assertEqual(gpu["temp_c_max"], 70)
+
+    def test_throttle_words_are_kept_verbatim(self):
+        """스로틀 사유는 드라이버가 준 비트 그대로 남긴다 — 해석은 읽는 사람 몫이다."""
+        s = self.sampler(self.rows((0, "2400", "50", "0x0000000000000000"),
+                                   (5, "1200", "85", "0x0000000000000004")))
+        self.assertEqual(s.between(0, 10)["gpu"]["throttle_words"], ["0x0000000000000004"])
+
+    def test_a_missing_nvidia_smi_is_reported_not_hidden(self):
+        s = self.sampler(error="FileNotFoundError: nvidia-smi")
+        result = s.between(0, 10)
+        self.assertIsNone(result["gpu"])
+        self.assertIn("nvidia-smi", result["gpu_note"])
+
+    def test_other_jobs_on_the_card_are_named(self):
+        """옆에서 돌던 작업을 적지 않은 처리량은 두 작업에 대한 숫자다."""
+        rows = self.rows((0, "2400", "50", "0x0"), (5, "1800", "70", "0x0"))
+        rows[0]["compute_apps"] = [{"pid": 10, "memory_mib": "18000", "name": "python3"}]
+        rows[1]["compute_apps"] = [{"pid": 10, "memory_mib": "18000", "name": "python3"},
+                                   {"pid": 20, "memory_mib": "40000", "name": "vllm"}]
+        gpu = self.sampler(rows).between(0, 10)["gpu"]
+        self.assertEqual([a["pid"] for a in gpu["gpu_processes"]], [10, 20])
+        self.assertEqual(gpu["gpu_processes_max_concurrent"], 2)
+
+    def test_an_empty_window_says_so(self):
+        self.assertIsNone(self.sampler().between(0, 10)["gpu"])
 
 
 if __name__ == "__main__":

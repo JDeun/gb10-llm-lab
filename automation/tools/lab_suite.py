@@ -183,6 +183,34 @@ def flatten_shape_a(out: Path, base: Path) -> None:
         out.rmdir()
 
 
+# vLLM 기동 로그에서 실행마다 갈릴 수 있는 것만 추린다: 컴파일 경로 · CUDA 그래프 · 투기 디코딩
+# 수용률 · 주기적 처리량 보고(Running/Waiting/KV 사용률). 같은 설정의 두 실행이 2.4 배 갈린 뒤
+# 추가했다 -- 그 차이가 클라이언트 밖에 있었고, 기록이 없어서 어느 쪽인지 고를 수 없었다.
+ENGINE_LOG_KEYS = ("torch.compile", "Compiling", "compilation", "CUDA graph", "Capturing",
+                   "Speculative", "spec_decode", "acceptance", "draft", "Avg prompt throughput",
+                   "KV cache", "attention backend", "max_num_seqs", "gpu_memory_utilization")
+ENGINE_LOG_LINES = 400
+
+
+def engine_log_excerpt(entry: dict, base: Path, keys=ENGINE_LOG_KEYS, limit=ENGINE_LOG_LINES) -> int:
+    """Copy the telling lines of the engine's own log next to the measurement.
+
+    Written as JSON, not text, because the export copies top-level `*.json` through its redactor;
+    a `.txt` would stay on the box, which is where it is least useful.
+    """
+    path = LLM / "logs" / f"{entry['id']}.server.log"
+    if not path.exists():
+        return 0
+    lines = [ln.rstrip() for ln in path.read_text(errors="ignore").splitlines()
+             if any(k in ln for k in keys)]
+    kept = lines[:limit // 2] + lines[-(limit // 2):] if len(lines) > limit else lines
+    (base / "shape-a-engine.json").write_text(
+        json.dumps({"source": f"{entry['engine']} server log", "matched_lines": len(lines),
+                    "kept": len(kept), "lines": kept}, ensure_ascii=False, indent=1) + "\n",
+        encoding="utf-8")
+    return len(kept)
+
+
 def run_shape_a(entry: dict, alias: str, port: int, base: Path, timeout_s: int, base_path: str, extra: list) -> str:
     cmd = shape_a_command(entry, alias, port, base, base_path, extra)
     try:
@@ -192,6 +220,7 @@ def run_shape_a(entry: dict, alias: str, port: int, base: Path, timeout_s: int, 
         return f"step_timeout_{timeout_s}s"
     finally:
         flatten_shape_a(base / "shape-a", base)
+        engine_log_excerpt(entry, base)
 
 
 QUALITY_DIR = LLM / "quality"

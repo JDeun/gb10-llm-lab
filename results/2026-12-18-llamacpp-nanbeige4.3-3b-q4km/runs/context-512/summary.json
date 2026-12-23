@@ -1,0 +1,72 @@
+{
+  "request_count": 3,
+  "recorded_requests": 3,
+  "planned_requests": 3,
+  "attempted_requests": 3,
+  "unrecorded_attempts": 0,
+  "unattempted_requests": 0,
+  "request_coverage": 1.0,
+  "run_status": "completed",
+  "final_text_complete_requests": 3,
+  "planned_correctness_requests": 3,
+  "correctness_checked_attempts": 3,
+  "correctness_accuracy_on_completed_answers": 1.0,
+  "correctness_success_rate_on_attempted_requests": 1.0,
+  "correctness_success_rate_on_planned_requests": 1.0,
+  "correctness_evaluation_coverage_on_attempted_requests": 1.0,
+  "transport_failures": 0,
+  "truncated_outputs": 0,
+  "correctness_evaluated": 3,
+  "correctness_passed": 3,
+  "correctness_failed": 0,
+  "correctness_incomplete": 0,
+  "correctness_transport_errors": 0,
+  "correctness_not_evaluated": 0,
+  "metrics": {
+    "elapsed_s": {
+      "n": 3,
+      "median": 3.4521273192949593,
+      "p95": 4.177583407098427,
+      "min": 2.855551629792899,
+      "max": 4.2581896390765905
+    },
+    "ttft_semantic_s": {
+      "n": 3,
+      "median": 0.09307616064324975,
+      "p95": 0.4809302310459315,
+      "min": 0.07923924224451184,
+      "max": 0.5240251277573407
+    },
+    "ttft_visible_answer_s": {
+      "n": 3,
+      "median": 3.072153970133513,
+      "p95": 3.74500277438201,
+      "min": 2.4989631911739707,
+      "max": 3.819763752631843
+    },
+    "end_to_end_completion_tokens_per_s": {
+      "n": 3,
+      "median": 18.082801971379045,
+      "p95": 18.23293512892068,
+      "min": 15.058386460733896,
+      "max": 18.24961659086975
+    },
+    "engine_reported_decode_tokens_per_s": {
+      "n": 3,
+      "median": 18.24833730034578,
+      "p95": 18.36994227839996,
+      "min": 18.222135642974564,
+      "max": 18.383453942628204
+    }
+  },
+  "notes": [
+    "Descriptive summaries, not confidence intervals; a small-n p95 is unstable.",
+    "SSE events are not tokens. Token counts come only from server usage.",
+    "End-to-end throughput includes prefill and network time and is not decode speed.",
+    "Semantic TTFT may be reasoning; visible-answer TTFT is recorded separately.",
+    "Conditional accuracy divides passes by completed, evaluated answers only; always read coverage and success rates alongside it.",
+    "Attempted/planned success rates use ALL requests as their denominators, including incomplete, failed transport and unscored cases. Rates are null if no correctness checks are known.",
+    "Missing planned counts remain null; a detached results file does not establish a complete experiment.",
+    "Repeated identical prompts may reuse server prefix caches; cold cache is never implied."
+  ]
+}
