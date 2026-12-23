@@ -5,6 +5,7 @@
 """
 import importlib.util
 import json
+import shutil
 import sys
 import tempfile
 import types
@@ -168,3 +169,50 @@ class EngineRevision(unittest.TestCase):
     def test_non_container_engine_untouched(self):
         rev = lab_suite.engine_revision("magnitude", {"vllm_image": "vllm/vllm-openai:nightly-aarch64"})
         self.assertNotIn("vllm", rev)
+
+
+class StandardStepTelemetry(unittest.TestCase):
+    """표준 형상에도 계측이 붙어야 한다 -- 인자가 같은 두 번이 2배 갈린 것을 설명할 수 없었다."""
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.dir, True)
+
+    def test_summary_keeps_its_numbers_and_gains_the_card(self):
+        summary = self.dir / "concurrency8-summary.json"
+        summary.write_text(json.dumps({"aggregate_completion_tokens_per_s": 374.7}), encoding="utf-8")
+        lab_suite.attach_gpu(summary, {"gpu": {"samples": 12, "gpu_processes_max_concurrent": 2}})
+        data = json.loads(summary.read_text(encoding="utf-8"))
+        self.assertEqual(data["aggregate_completion_tokens_per_s"], 374.7)
+        self.assertEqual(data["gpu"]["gpu_processes_max_concurrent"], 2)
+
+    def test_missing_summary_is_not_an_error(self):
+        lab_suite.attach_gpu(self.dir / "absent.json", {"gpu": None})
+
+    def test_step_telemetry_written_even_when_the_step_made_no_directory(self):
+        lab_suite.write_gpu(self.dir / "fresh" / "gpu.json", {"gpu": None, "gpu_note": "표본 없음"})
+        data = json.loads((self.dir / "fresh" / "gpu.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["gpu_note"], "표본 없음")
+
+
+class SharedSampler(unittest.TestCase):
+    """두 형상이 같은 필드를 적어야 비교가 된다 -- 복사본이 갈라지면 비교가 깨진다."""
+
+    def test_shape_a_uses_the_shared_module(self):
+        here = Path(__file__).resolve().parents[1] / "benchmarks"
+        sys.path.insert(0, str(here))
+        import gpu_telemetry
+        spec = importlib.util.spec_from_file_location("shape_a_mod", here / "shape_a.py")
+        shape_a = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(shape_a)
+        self.assertIs(shape_a.GpuSampler, gpu_telemetry.GpuSampler)
+        self.assertIs(shape_a.tenants, gpu_telemetry.tenants)
+
+    def test_sampling_always_hands_back_a_block(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
+        import gpu_telemetry
+        with unittest.mock.patch.object(gpu_telemetry.GpuSampler, "sample", side_effect=OSError("nvidia-smi 없음")):
+            with gpu_telemetry.sampling(0.01) as seen:
+                pass
+        self.assertIn("gpu", seen)
+        self.assertIsNone(seen["gpu"])
