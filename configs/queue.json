@@ -8540,7 +8540,8 @@
         "v0.32.0 의 Transformers 가 이 아키텍처를 모른다(model type 미인식, 12-18). 최신 nightly 이미지로 재시도한다."
       ],
       "license_class": "unknown",
-      "vllm_image": "vllm/vllm-openai:nightly-aarch64"
+      "vllm_image": "vllm/vllm-openai:nightly-aarch64",
+      "hold": "nightly 에서도 뜨지 않는다: Kanana2OProcessor 가 vLLM 이 넘기는 tokenizer 인자를 받지 않는다(12-24). 이미지 버전이 아니라 모델 쪽 프로세서 구현 문제라 이미지를 바꿔도 같다."
     },
     {
       "id": "llamacpp-minicpm5-15b-a2.5b-q4km",
