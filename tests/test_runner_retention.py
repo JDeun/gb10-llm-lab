@@ -139,3 +139,18 @@ class ShardSelection(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DoryEngine(unittest.TestCase):
+    """새 엔진은 바이너리·포트·시작 함수가 모두 등록돼야 한다 -- 하나라도 빠지면 조용히 다른 엔진으로 샌다."""
+
+    def test_engine_is_wired_everywhere(self):
+        self.assertIn("dory", lab_runner.PORTS)
+        self.assertIn("dory", lab_runner.STARTERS)
+        self.assertIn("dory", lab_runner.HF_ENGINES)
+        self.assertNotIn(lab_runner.PORTS["dory"],
+                         [p for e, p in lab_runner.PORTS.items() if e != "dory"])
+
+    def test_binary_is_its_own_fork_not_mainline(self):
+        self.assertIn("dory-llama.cpp", str(lab_runner.DORY_SERVER))
+        self.assertNotEqual(lab_runner.DORY_SERVER, lab_runner.LLAMA_SERVER)
