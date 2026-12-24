@@ -40,6 +40,7 @@ ENGINE_REVISIONS = {
     "prism": "PrismML-Eng/llama.cpp prism branch, CUDA sm_121",
     "magnitude": "magnitudedev/magnitude CLI 0.3.8 (tiered GPU/RAM/SSD expert streaming)",
     "nariq": "nari-labs/nari-llama.cpp b12431-nariv0, CUDA sm_121 (built from source: no arm64 release)",
+    "dory": "shan18/llama.cpp nemotron-academia (PR #32766), CUDA sm_121 (built from source: not in a release yet)",
 }
 
 
@@ -64,7 +65,8 @@ def server_up(port: int, base_path: str = "") -> bool:
 
 
 ENGINE_SOURCES = {"llamacpp": LLM / "src/llama.cpp", "ikllama": LLM / "src/ik_llama.cpp", "colibri": LLM / "src/colibri",
-                  "prism": LLM / "src/prism-llama.cpp", "nariq": LLM / "src/nari-llama.cpp"}
+                  "prism": LLM / "src/prism-llama.cpp", "nariq": LLM / "src/nari-llama.cpp",
+                  "dory": LLM / "src/dory-llama.cpp"}
 
 
 def image_digest(image: str) -> str | None:

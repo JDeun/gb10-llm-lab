@@ -8540,7 +8540,8 @@
         "v0.32.0 의 Transformers 가 이 아키텍처를 모른다(model type 미인식, 12-18). 최신 nightly 이미지로 재시도한다."
       ],
       "license_class": "unknown",
-      "vllm_image": "vllm/vllm-openai:nightly-aarch64"
+      "vllm_image": "vllm/vllm-openai:nightly-aarch64",
+      "hold": "nightly 에서도 뜨지 않는다: Kanana2OProcessor 가 vLLM 이 넘기는 tokenizer 인자를 받지 않는다(12-24). 이미지 버전이 아니라 모델 쪽 프로세서 구현 문제라 이미지를 바꿔도 같다."
     },
     {
       "id": "llamacpp-minicpm5-15b-a2.5b-q4km",
@@ -9647,6 +9648,224 @@
       ],
       "license_class": "free",
       "priority": 25
+    },
+    {
+      "id": "dory-dory2.0-4b-loop1",
+      "engine": "dory",
+      "profile": "standard",
+      "vision": false,
+      "repository": "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF",
+      "hf_include": [
+        "NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16.gguf"
+      ],
+      "size_bytes": 8240000000,
+      "context": [
+        "512",
+        "2k",
+        "8k",
+        "32k"
+      ],
+      "llama_args": [
+        "-c",
+        "32768",
+        "--override-kv",
+        "dory2.num_loops=int:1"
+      ],
+      "priority": 30,
+      "hold": "엔진 빌드 대기: Dory2 는 llama.cpp 본가에 없다(PR #32766). automation/tools/build_dory.sh 가 성공하면 자동으로 풀린다.",
+      "notes": [
+        "한 체크포인트로 루프 1~4 회를 돌려 속도-품질을 런타임에 조절한다. 이 연구가 재는 축 위를 모델 하나가 움직이는 첫 사례라 루프마다 따로 잰다. 가중치는 한 번만 받는다(repo_still_queued).",
+        "루프 1 회."
+      ],
+      "license_class": "free"
+    },
+    {
+      "id": "dory-dory2.0-4b-loop2",
+      "engine": "dory",
+      "profile": "standard",
+      "vision": false,
+      "repository": "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF",
+      "hf_include": [
+        "NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16.gguf"
+      ],
+      "size_bytes": 8240000000,
+      "context": [
+        "512",
+        "2k",
+        "8k",
+        "32k"
+      ],
+      "llama_args": [
+        "-c",
+        "32768",
+        "--override-kv",
+        "dory2.num_loops=int:2"
+      ],
+      "priority": 30,
+      "hold": "엔진 빌드 대기: Dory2 는 llama.cpp 본가에 없다(PR #32766). automation/tools/build_dory.sh 가 성공하면 자동으로 풀린다.",
+      "notes": [
+        "한 체크포인트로 루프 1~4 회를 돌려 속도-품질을 런타임에 조절한다. 이 연구가 재는 축 위를 모델 하나가 움직이는 첫 사례라 루프마다 따로 잰다. 가중치는 한 번만 받는다(repo_still_queued).",
+        "루프 2 회."
+      ],
+      "license_class": "free"
+    },
+    {
+      "id": "dory-dory2.0-4b-loop3",
+      "engine": "dory",
+      "profile": "standard",
+      "vision": false,
+      "repository": "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF",
+      "hf_include": [
+        "NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16.gguf"
+      ],
+      "size_bytes": 8240000000,
+      "context": [
+        "512",
+        "2k",
+        "8k",
+        "32k"
+      ],
+      "llama_args": [
+        "-c",
+        "32768",
+        "--override-kv",
+        "dory2.num_loops=int:3"
+      ],
+      "priority": 30,
+      "hold": "엔진 빌드 대기: Dory2 는 llama.cpp 본가에 없다(PR #32766). automation/tools/build_dory.sh 가 성공하면 자동으로 풀린다.",
+      "notes": [
+        "한 체크포인트로 루프 1~4 회를 돌려 속도-품질을 런타임에 조절한다. 이 연구가 재는 축 위를 모델 하나가 움직이는 첫 사례라 루프마다 따로 잰다. 가중치는 한 번만 받는다(repo_still_queued).",
+        "루프 3 회."
+      ],
+      "license_class": "free"
+    },
+    {
+      "id": "dory-dory2.0-4b-loop4",
+      "engine": "dory",
+      "profile": "standard",
+      "vision": false,
+      "repository": "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF",
+      "hf_include": [
+        "NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16.gguf"
+      ],
+      "size_bytes": 8240000000,
+      "context": [
+        "512",
+        "2k",
+        "8k",
+        "32k"
+      ],
+      "llama_args": [
+        "-c",
+        "32768",
+        "--override-kv",
+        "dory2.num_loops=int:4"
+      ],
+      "priority": 30,
+      "hold": "엔진 빌드 대기: Dory2 는 llama.cpp 본가에 없다(PR #32766). automation/tools/build_dory.sh 가 성공하면 자동으로 풀린다.",
+      "notes": [
+        "한 체크포인트로 루프 1~4 회를 돌려 속도-품질을 런타임에 조절한다. 이 연구가 재는 축 위를 모델 하나가 움직이는 첫 사례라 루프마다 따로 잰다. 가중치는 한 번만 받는다(repo_still_queued).",
+        "루프 4 회."
+      ],
+      "license_class": "free"
+    },
+    {
+      "id": "quality-dory-dory2.0-4b-loop1",
+      "engine": "dory",
+      "profile": "quality",
+      "vision": false,
+      "repository": "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF",
+      "hf_include": [
+        "NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16.gguf"
+      ],
+      "size_bytes": 8240000000,
+      "context": [],
+      "llama_args": [
+        "-c",
+        "32768",
+        "--override-kv",
+        "dory2.num_loops=int:1"
+      ],
+      "priority": 30,
+      "hold": "엔진 빌드 대기: Dory2 는 llama.cpp 본가에 없다(PR #32766). automation/tools/build_dory.sh 가 성공하면 자동으로 풀린다.",
+      "notes": [
+        "한 체크포인트로 루프 1~4 회를 돌려 속도-품질을 런타임에 조절한다. 이 연구가 재는 축 위를 모델 하나가 움직이는 첫 사례라 루프마다 따로 잰다. 가중치는 한 번만 받는다(repo_still_queued).",
+        "루프 1 회."
+      ],
+      "license_class": "free"
+    },
+    {
+      "id": "quality-dory-dory2.0-4b-loop2",
+      "engine": "dory",
+      "profile": "quality",
+      "vision": false,
+      "repository": "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF",
+      "hf_include": [
+        "NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16.gguf"
+      ],
+      "size_bytes": 8240000000,
+      "context": [],
+      "llama_args": [
+        "-c",
+        "32768",
+        "--override-kv",
+        "dory2.num_loops=int:2"
+      ],
+      "priority": 30,
+      "hold": "엔진 빌드 대기: Dory2 는 llama.cpp 본가에 없다(PR #32766). automation/tools/build_dory.sh 가 성공하면 자동으로 풀린다.",
+      "notes": [
+        "한 체크포인트로 루프 1~4 회를 돌려 속도-품질을 런타임에 조절한다. 이 연구가 재는 축 위를 모델 하나가 움직이는 첫 사례라 루프마다 따로 잰다. 가중치는 한 번만 받는다(repo_still_queued).",
+        "루프 2 회."
+      ],
+      "license_class": "free"
+    },
+    {
+      "id": "quality-dory-dory2.0-4b-loop4",
+      "engine": "dory",
+      "profile": "quality",
+      "vision": false,
+      "repository": "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF",
+      "hf_include": [
+        "NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16.gguf"
+      ],
+      "size_bytes": 8240000000,
+      "context": [],
+      "llama_args": [
+        "-c",
+        "32768",
+        "--override-kv",
+        "dory2.num_loops=int:4"
+      ],
+      "priority": 30,
+      "hold": "엔진 빌드 대기: Dory2 는 llama.cpp 본가에 없다(PR #32766). automation/tools/build_dory.sh 가 성공하면 자동으로 풀린다.",
+      "notes": [
+        "한 체크포인트로 루프 1~4 회를 돌려 속도-품질을 런타임에 조절한다. 이 연구가 재는 축 위를 모델 하나가 움직이는 첫 사례라 루프마다 따로 잰다. 가중치는 한 번만 받는다(repo_still_queued).",
+        "루프 4 회."
+      ],
+      "license_class": "free"
+    },
+    {
+      "id": "colibri-glm-5.4-compact-iq1m",
+      "engine": "colibri",
+      "profile": "capacity",
+      "vision": false,
+      "repository": "shardiolabs/GLM-5.4-GGUF",
+      "hf_include": [
+        "GLM-5.4-Compact-IQ1M/*"
+      ],
+      "size_bytes": 174500000000,
+      "context": [],
+      "colibri_args": [
+        "--ctx",
+        "32768"
+      ],
+      "priority": 80,
+      "hold": "세 가지가 동시에 막는다. (1) glm-loop 아키텍처를 이 박스의 llama.cpp 계열 5개 중 아무도 모른다 -- 본가도 PR #35707 이 12-23 에 열렸을 뿐 병합 전이다. (2) 가중치 162.5 GiB 가 통합 메모리 121.63 GiB 를 넘는다 -- SSD 티어링으로만 가능하고 그 포크들은 본가보다 더 오래됐다. (3) 납품 전제가 한 박스에 챗봇 여러 개와 앱 스택을 같이 올리는 것인데, 모델 하나가 메모리를 다 쓰고도 모자란다. 재검토 조건: PR #35707 병합 + 이미 큐에 있는 거대 모델 티어링 결과 확인.",
+      "notes": [
+        "라이선스는 막지 않는다 -- Z.AI 자체 라이선스는 MaaS 매출 12개월 10억 달러를 넘을 때만 심사를 요구한다.",
+        "EXL3 2.25bpw 변종(199 GiB)은 DGX Spark 2 대 기준이고 exllamav3 패치 빌드가 필요하다. 이 박스는 1 대다."
+      ],
+      "license_class": "conditional"
     }
   ],
   "excluded": [

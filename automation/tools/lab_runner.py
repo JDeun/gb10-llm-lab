@@ -31,7 +31,7 @@ STRATA_MODELS = HOME / ".local/share/strata/Strata-data/models"
 INFERSSD_MODELS = HOME / ".local/share/inferssd/models"
 COLI_MODELS = HOME / "llm/colibri-models"  # small per-entry model dirs made by `coli import` (point at the GGUF)
 DELETE_ROOTS = (HF_HUB, STRATA_MODELS, INFERSSD_MODELS, COLI_MODELS)
-HF_ENGINES = ("vllm", "llamacpp", "ikllama", "colibri", "prism", "nariq", "magnitude")  # engines whose weights the runner downloads into the HF cache
+HF_ENGINES = ("vllm", "llamacpp", "ikllama", "colibri", "prism", "nariq", "dory", "magnitude")  # engines whose weights the runner downloads into the HF cache
 TRANSIENT = {"timeout", "command_failed", "server_down", "server_exited", "start_timeout", "network_down"}
 MAX_ATTEMPTS = 2
 DOWNLOAD_TIMEOUT_S = 14 * 86400  # ~1 MB/s company network: a 500 GB model needs about 6 days
@@ -40,13 +40,14 @@ KEEP_DIRS = {HF_HUB / "models--nvidia--Qwen3.6-35B-A3B-NVFP4"}
 EVICTABLE = {"strata-qwen38fn-iq3s": [STRATA_MODELS / "IQ3_S"]}
 RESERVE_BYTES = 64 * 2**30
 PORTS = {"vllm": 8001, "strata": 8080, "llamacpp": 8002, "ikllama": 8003, "inferssd": 8080, "colibri": 8005, "prism": 8006,
-         "nariq": 8007, "magnitude": 10100}
+         "nariq": 8007, "dory": 8008, "magnitude": 10100}
 VLLM_IMAGE = "vllm/vllm-openai:v0.32.0"
 LLAMA_SERVER = LLM / "src/llama.cpp/build/bin/llama-server"
 STRATA = HOME / ".local/bin/strata"
 IK_SERVER = LLM / "src/ik_llama.cpp/build/bin/llama-server"
 PRISM_SERVER = LLM / "src/prism-llama.cpp/build/bin/llama-server"  # Prism ML fork (ternary PTQ1_0/PQ2_0 kernels)
 NARI_SERVER = LLM / "src/nari-llama.cpp/build/bin/llama-server"  # Nari Labs fork (NariQ trellis-coded tensor types)
+DORY_SERVER = LLM / "src/dory-llama.cpp/build/bin/llama-server"  # NVIDIA fork: looped Dory2 architecture, loops set per run
 INFERSSD = HOME / ".local/bin/inferssd"
 COLI = LLM / "src/colibri/c/coli"
 MAGNITUDE = HOME / ".magnitude/bin/magnitude"  # Nari-style tiered engine: GPU -> RAM -> SSD expert streaming
@@ -441,6 +442,7 @@ STARTERS = {
     "ikllama": lambda e: start_gguf_server(e, IK_SERVER, PORTS["ikllama"]),
     "prism": lambda e: start_gguf_server(e, PRISM_SERVER, PORTS["prism"]),
     "nariq": lambda e: start_gguf_server(e, NARI_SERVER, PORTS["nariq"]),
+    "dory": lambda e: start_gguf_server(e, DORY_SERVER, PORTS["dory"]),
     "magnitude": lambda e: start_magnitude(e),
     "inferssd": start_inferssd,
     "colibri": start_colibri,
@@ -568,7 +570,7 @@ def finish_queue() -> None:
 
 
 ENGINE_BINARIES = {"strata": STRATA, "llamacpp": LLAMA_SERVER, "ikllama": IK_SERVER, "prism": PRISM_SERVER, "inferssd": INFERSSD,
-                   "colibri": COLI, "nariq": NARI_SERVER, "magnitude": MAGNITUDE}
+                   "colibri": COLI, "nariq": NARI_SERVER, "dory": DORY_SERVER, "magnitude": MAGNITUDE}
 
 
 def engine_ready(entry: dict) -> bool:
